@@ -6,10 +6,10 @@ Base: seção "Experiências e rotas" e "Wizard O Abraço" do documento mestre. 
 
 | Rota | Acesso | Conteúdo |
 |---|---|---|
-| `/` | público | Landing cinematográfica, sem dados reais |
+| `/` | público (redireciona sessão ativa para `/app/personagens`) | Landing cinematográfica, sem dados reais |
 | `/entrar`, `/cadastro`, `/recuperar-senha` | público | Auth email/senha (ADR 0009) |
 | `/app` | autenticado | Dashboard: slots restantes, rascunhos, status, novidades |
-| `/app/personagens` | autenticado | Meu Grimório — até 3 cartões ativos |
+| `/app/personagens` | autenticado | Meu Grimório — 2 slots (1 cartão ativo + 1 bloqueado com cadeado) |
 | `/app/personagens/novo` | autenticado | Etapa 0 do wizard |
 | `/app/personagens/[id]/editar/[etapa]` | dono do personagem | Wizard, etapas 1–9 |
 | `/app/personagens/[id]` | dono + staff da crônica | Ficha Viva (tabs) |
@@ -47,7 +47,7 @@ qualquer estado não-archived --(arquivar, ADR 0006)--> archived  [terminal, sem
 
 ### Etapas
 
-0. **Introdução** — status "recém-abraçado", resumo das regras da crônica, slots disponíveis, CTA "Começar meu Abraço". Se 3 slots ocupados, CTA desabilitado com explicação.
+0. **Introdução** — status "recém-abraçado", resumo das regras da crônica, slots disponíveis (1 liberado, 1 bloqueado com cadeado), CTA "Começar meu Abraço". Se o slot liberado já estiver ocupado, CTA desabilitado com explicação.
 1. **Identidade e conceito** — campos de texto sem limite curto arbitrário; validação mínima é "não vazio" para campos obrigatórios definidos pela crônica.
 2. **Linhagem e sociedade** — `ClanSelector` (13 clãs + Caitiff + Sangue-Ralo, filtrados por `chronicles.settings.allowed_clans`), seita opcional (Independente = ausência, nunca forçado), senhor/data do Abraço, geração/potência de sangue mostradas como somente-leitura quando fixadas pelo preset da crônica.
 3. **Atributos** — `StatBudget` com contador exato do preset (seção 4 da matriz de regras), Saúde/Força de Vontade calculados ao vivo.

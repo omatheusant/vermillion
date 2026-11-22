@@ -12,7 +12,7 @@ O MVP deve ser realmente funcional, não apenas protótipo navegável. Não inve
 
 - Nome: **Vermillion**.
 - Crônica de RPG de texto com múltiplos jogadores e narradores, vinculada a um servidor de Discord.
-- Cada usuário pode possuir **no máximo 3 personagens não arquivados**, incluindo rascunhos, contados e validados no banco. Não dependa de contagem apenas no frontend; garanta atomicamente, mesmo sob requisições simultâneas.
+- Cada usuário tem **2 slots conceituais de personagem por crônica, mas só 1 está liberado por enquanto** (mudança de produto de 2026-11-22; o teto anterior era 3). O 2º slot aparece sempre bloqueado com cadeado na UI — destravar é decisão manual futura, nunca configuração de crônica nem pagamento. Personagens não arquivados (incluindo rascunhos) são contados e validados no banco, nunca só no frontend; garanta atomicamente, mesmo sob requisições simultâneas.
 - Os jogadores começam como **vampiros recém-abraçados (childer/fledglings)**. A geração e as regras do grupo serão configuradas pelos narradores. Tipos de Predador podem ser adiados para quem ainda não estabeleceu hábito de caça; não aplicar bônus indevidos.
 - Seitas/afiliação política: Camarilla, Anarquistas, Sabá, Ashirra ou Independente/sem filiação. Tratar “Independente” como ausência de seita; a seleção NÃO deve forçar um clã ou ser obrigatória em todos os casos. Opções de seita e suas permissões dependem da crônica, não são bônus automáticos.
 - Estados de personagem: draft, submitted, changes_requested, approved, published, archived. Definir transições válidas. O jogador envia para aprovação, o narrador revisa e aprova. A publicação ocorre após aprovação, por ação autorizada ou fluxo explicitamente configurado pelo narrador.
@@ -55,10 +55,10 @@ Mobile-first. Espaços, contraste, foco visível, navegação por teclado, label
 
 ## Experiências e rotas
 
-1. **Landing `/`**: hero inesquecível com wordmark “VERMILLION”, subtítulo “Toda eternidade começa com um nome”, CTA “Entre na noite” e “Conheça a crônica”; teaser do cenário, manifesto curto, linha editorial de personagens e explicação do criador. Navegação discreta; rodapé legal.
+1. **Landing `/`**: hero inesquecível com wordmark “VERMILLION”, subtítulo “Toda eternidade começa com um nome”, CTA “Entre na noite” e “Conheça a crônica”; teaser do cenário, manifesto curto, linha editorial de personagens e explicação do criador. Navegação discreta; rodapé legal. Só é mostrada a visitantes não autenticados — quem já tem sessão ativa é redirecionado direto para o Meu Grimório (`/app/personagens`).
 2. **Autenticação `/entrar`, `/cadastro`, `/recuperar-senha`**: login, registro, logout, reset por email, estados de erro e confirmação; OAuth com Discord só se configurado.
 3. **Dashboard `/app`**: boas-vindas, seus personagens, slots restantes, continuar rascunho, status de avaliação, novidades da crônica.
-4. **Meu Grimório `/app/personagens`**: até 3 cartões de personagens com foto, nome, clã, idade aparente, conceito, status, progresso da ficha; opções de editar, duplicar somente se houver slot, arquivar, visualizar e exportar. Confirmação para ações destrutivas. Busca local, ordenação, estados vazios.
+4. **Meu Grimório `/app/personagens`**: grade de 2 slots — até 1 cartão de personagem ativo (foto, nome, clã, idade aparente, conceito, status, progresso da ficha; opções de editar, duplicar somente se houver slot, arquivar, visualizar e exportar) e 1 slot sempre exibido bloqueado com cadeado. Confirmação para ações destrutivas. Busca local, ordenação, estados vazios.
 5. **O Abraço `/app/personagens/novo` e `/app/personagens/[id]/editar/[etapa]`**: wizard detalhado, descrito abaixo.
 6. **Ficha Viva `/app/personagens/[id]`**: cabeçalho cinematográfico com retrato e detalhes, tabs “Perfil”, “Atributos”, “Perícias”, “Disciplinas”, “Vantagens e Defeitos”, “Condição”, “História”, “Evolução”; elementos numéricos interativos somente quando permitido. Área de visibilidade privada separada.
 7. **Os Condenados `/personagens` e `/personagens/[slug]`**: galeria pública SOMENTE de fichas published e campos permitidos; filtro por clã e busca, cartões inspirados em arquivos de uma sociedade secreta, perfis compartilháveis com metadados OpenGraph sem segredos.

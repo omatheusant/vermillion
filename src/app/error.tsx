@@ -4,7 +4,7 @@ import { LoreDivider } from "@/components/vermillion/lore-divider";
 
 /**
  * Boundary de erro temático — nunca o overlay genérico do Next.js, para
- * manter a identidade gótica mesmo quando algo falha (ex.: limite de 3
+ * manter a identidade gótica mesmo quando algo falha (ex.: limite de
  * slots atingido numa corrida de criação concorrente).
  */
 export default function GlobalError({

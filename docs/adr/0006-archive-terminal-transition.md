@@ -6,7 +6,7 @@ Os critérios de aceite do MVP não mencionam "desarquivar" um personagem. Permi
 
 ## Decisão
 
-No MVP, a transição para `archived` é terminal: não existe caminho de volta para `draft` ou qualquer outro estado. Se o jogador quiser "recuperar" um personagem arquivado, ele cria um rascunho novo e copia manualmente as informações relevantes (sujeito ao limite de 3 slots da ADR 0002). Arquivar sempre libera o `slot_number` do personagem (seta para `NULL`).
+No MVP, a transição para `archived` é terminal: não existe caminho de volta para `draft` ou qualquer outro estado. Se o jogador quiser "recuperar" um personagem arquivado, ele cria um rascunho novo e copia manualmente as informações relevantes (sujeito ao limite de slots da ADR 0002 (hoje 2 slots, só 1 liberado)). Arquivar sempre libera o `slot_number` do personagem (seta para `NULL`).
 
 ## Consequências
 

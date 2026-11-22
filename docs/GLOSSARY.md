@@ -8,7 +8,7 @@ Termos de domínio usados em código (inglês, `snake_case`/`camelCase`) e na UI
 | Narrador | `storyteller` (role em `chronicle_memberships`) | Papel com poder de revisão/aprovação dentro de uma crônica. |
 | O Abraço | wizard de criação (`creation_step`) | Fluxo de 10 etapas (0–9) que produz um personagem submetível. |
 | Rascunho | `status = 'draft'` | Personagem ainda não submetido. |
-| Meu Grimório | rota `/app/personagens` | Listagem dos até 3 personagens ativos do jogador. |
+| Meu Grimório | rota `/app/personagens` | Listagem dos até 2 slots do jogador (1 ativo liberado + 1 bloqueado). |
 | Ficha Viva | rota `/app/personagens/[id]` | Visão pós-criação, com tabs e progressão. |
 | O Conselho | rota `/app/conselho` | Painel de narrador/admin. |
 | Os Condenados | rota `/personagens` | Galeria pública. |
@@ -22,7 +22,7 @@ Termos de domínio usados em código (inglês, `snake_case`/`camelCase`) e na UI
 | Poder verificado | `verification_status = 'verified_from_source'` | Poder de Disciplina com resumo e página conferidos localmente (ADR 0001). |
 | Poder pendente de referência | `verification_status = 'requires_reference'` | Poder mecanicamente necessário mas sem fonte local conferida; só entra via concessão de narrador (ADR 0008). |
 | Snapshot de criação | `character_revisions` (`reason = 'creation_approved'`) | Congelamento dos dados mecânicos no momento da aprovação. |
-| Slot ativo | `slot_number` (1–3) | Posição que um personagem não-arquivado ocupa no limite de 3 por crônica (ADR 0002). |
+| Slot ativo | `slot_number` (1–2) | Posição que um personagem não-arquivado ocupa; teto conceitual de 2 por crônica, mas só o slot 1 é atribuível por ora — o 2 fica bloqueado (ADR 0002, atualizada 2026-11-22). |
 | Link não listado | `public_share_token` | Identificador longo/imprevisível para compartilhar um personagem sem publicá-lo na galeria. |
 
 Ver também `docs/V5_RULES_MATRIX.md` para termos de regra da V5 (clãs, Disciplinas, Bane, Compulsão) e suas fontes.

@@ -20,11 +20,12 @@ export default async function MeuGrimorioPage() {
             Meu Grimório
           </p>
           <h1 className="font-display text-3xl text-foreground md:text-4xl">
-            Até três nomes, sempre à mão.
+            Um nome, sempre à mão.
           </h1>
           <p className="max-w-xl text-sm text-ink-muted">
-            Rascunhos, fichas em avaliação e personagens aprovados — tudo o
-            que você ainda não arquivou.
+            Rascunho, ficha em avaliação ou personagem aprovado — tudo o que
+            você ainda não arquivou. Um segundo slot já existe, mas ainda
+            está bloqueado.
           </p>
         </header>
         <CharacterRoster characters={characters} />

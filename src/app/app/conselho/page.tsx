@@ -54,7 +54,7 @@ export default async function ConselhoPage() {
         <section className="mt-12">
           <h2 className="font-display text-xl text-foreground">Configuração da crônica</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Clãs/seitas habilitados e ponto inicial — o teto de 3 personagens é fixo e não aparece aqui (ADR 0002).
+            Clãs/seitas habilitados e ponto inicial — o teto de slots de personagem é fixo e não aparece aqui (ADR 0002).
           </p>
           <ChronicleSettingsForm
             chronicleId={chronicle.id}

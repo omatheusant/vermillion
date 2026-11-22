@@ -22,3 +22,16 @@ O documento mestre exige, em dois pontos diferentes, regras aparentemente confli
 - **Contar linhas no app antes do insert**: rejeitado — corrida clássica (`SELECT COUNT` + `INSERT` em transações separadas).
 - **`SERIALIZABLE` isolation sem advisory lock**: funciona, mas exige retry logic genérica no app para `serialization_failure`, mais complexo que a trava explícita.
 - **Trigger que faz `COUNT(*)` com `FOR UPDATE` na própria tabela `characters`**: funciona mas exige lock de range mais pesado e é mais sensível a index bloat; o advisory lock por `(owner_id, chronicle_id)` é mais barato e direto.
+
+## Atualização (2026-11-22) — teto reduzido para 2 slots, só 1 liberado
+
+Decisão de produto (não motivada por concorrência nem por regra de V5): o teto deixa de ser 3 e passa a ser **2 slots conceituais** por usuário+crônica, dos quais hoje **só o 1º está liberado**. O 2º é sempre exibido na UI bloqueado com cadeado ("em breve"), sem data ou condição de desbloqueio definida — destravar é uma mudança manual de código futura, nunca uma configuração de crônica (o item 1 desta ADR continua valendo: isso não é algo que o narrador ajusta) e nunca um paywall (projeto é zero monetização).
+
+Implementação (migration `20261122100001_two_slot_limit_second_locked.sql`):
+
+- `characters_slot_number_check` **não muda** e continua `BETWEEN 1 AND 3` — existem linhas de seed/demo (`demo-jogador`) com `slot_number` 2 e 3 de quando o teto era 3; apertar o CHECK agora quebraria esses dados sem necessidade. A restrição de produto vive só na função de atribuição, não no CHECK.
+- `assign_character_slot()` só sorteia dentro de `unnest(array[1])`, não mais `array[1,2,3]` — o 2º slot continua válido no domínio da coluna (por compatibilidade com dados antigos) mas nunca é atribuído a partir desta migration, enquanto esse array não for ampliado de volta para `array[1,2]`. Destravar o 2º slot no futuro é só essa linha, sem nova migration de schema.
+- `uq_active_slot` (índice parcial) e o advisory lock por `(owner_id, chronicle_id)` não mudaram — a garantia atômica contra corrida continua idêntica, só o teto numérico mudou.
+- Mensagens de erro (`assign_character_slot`, `enforce_chronicle_settings_shape`) atualizadas para não citar mais o número 3.
+
+Todo texto de produto/UI que falava em "3 personagens"/"3 slots" (CLAUDE.md, documento mestre, `docs/DATA_MODEL.md`, `docs/GLOSSARY.md`, `docs/PRODUCT_BRIEF.md`, `docs/UX_FLOW.md`, testes de concorrência e E2E) foi atualizado nesta mudança para refletir 2 slots / 1 liberado.

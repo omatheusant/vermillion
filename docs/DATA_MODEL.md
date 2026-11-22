@@ -51,7 +51,7 @@ characters
   lineage character_lineage not null default 'clan'  -- enum: 'clan' | 'caitiff' | 'thin_blood'
   status character_status not null default 'draft'
   visibility character_visibility not null default 'private'  -- enum: 'private' | 'unlisted' | 'public'
-  slot_number smallint check (slot_number between 1 and 3),  -- null quando archived (ADR 0002)
+  slot_number smallint check (slot_number between 1 and 3),  -- null quando archived; CHECK não mudou (linhas de seed legadas em 2/3), só o slot 1 é atribuído a partir de agora, 2 fica bloqueado (ADR 0002, atualizada 2026-11-22)
   creation_step smallint not null default 0
   version integer not null default 1       -- optimistic concurrency (ADR 0003)
   ruleset_version text not null

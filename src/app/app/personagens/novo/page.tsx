@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
@@ -12,7 +13,7 @@ const NAV_ITEMS = [
 
 export default async function NovoPersonagemPage() {
   const characters = await listMyCharacters();
-  const remainingSlots = 3 - characters.length;
+  const remainingSlots = Math.max(0, 1 - characters.length);
   const canStart = remainingSlots > 0;
 
   return (
@@ -40,7 +41,14 @@ export default async function NovoPersonagemPage() {
           <dl className="mt-4 space-y-2 text-sm text-ink-muted">
             <div className="flex justify-between">
               <dt>Slots disponíveis</dt>
-              <dd className="text-foreground">{remainingSlots} de 3</dd>
+              <dd className="text-foreground">{remainingSlots} de 1</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Segundo slot</dt>
+              <dd className="flex items-center gap-1 text-ink-muted">
+                <Lock className="size-3" aria-hidden="true" />
+                Bloqueado (em breve)
+              </dd>
             </div>
             <div className="flex justify-between">
               <dt>Geração / Potência de Sangue</dt>
@@ -65,8 +73,9 @@ export default async function NovoPersonagemPage() {
             </form>
           ) : (
             <p className="text-sm text-accent-crimson-bright">
-              Seus 3 slots já estão ocupados. Arquive um personagem para
-              começar um novo.
+              Seu único slot disponível já está ocupado. Arquive seu
+              personagem atual para começar um novo — o segundo slot ainda
+              está bloqueado.
             </p>
           )}
         </div>

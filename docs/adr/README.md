@@ -9,7 +9,7 @@ ADRs são numeradas sequencialmente e nunca editadas retroativamente para mudar 
 | # | Título | Status |
 |---|--------|--------|
 | [0001](./0001-discipline-power-catalog-verification-status.md) | Catálogo de poderes de Disciplina com status de verificação | Aceita |
-| [0002](./0002-three-slot-limit-concurrency.md) | Limite de 3 personagens ativos via slot_number + advisory lock | Aceita |
+| [0002](./0002-three-slot-limit-concurrency.md) | Limite de personagens ativos via slot_number + advisory lock (atualizada 2026-11-22: 2 slots, só 1 liberado) | Aceita |
 | [0003](./0003-autosave-soft-lock.md) | Autosave multi-aba via soft-lock, sem merge em tempo real | Aceita |
 | [0004](./0004-thin-blood-alchemy-scope.md) | Alquimia de Sangue-Ralo: catálogo completo adiado para Fase 2 | Aceita |
 | [0005](./0005-reference-content-governance.md) | `reference_content` via migration versionada, sem UI admin no MVP | Aceita |

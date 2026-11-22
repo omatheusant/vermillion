@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { createE2eUser, deleteE2eUser, loginAs, signInClient, getDefaultChronicleId, type E2eUser } from "./helpers";
 
-test.describe("Teto de 3 slots e isolamento entre contas (Fase F, item 1)", () => {
+test.describe("Teto de 1 slot usável (2º bloqueado) e isolamento entre contas (Fase F, item 1)", () => {
   let playerA: E2eUser;
   let playerB: E2eUser;
   let activeCharacterId: string;
@@ -13,29 +13,25 @@ test.describe("Teto de 3 slots e isolamento entre contas (Fase F, item 1)", () =
     const client = await signInClient(playerA);
     const chronicleId = await getDefaultChronicleId(client);
 
-    // Ocupa os 3 slots de playerA via API (o que importa aqui é o
-    // bloqueio, não repetir o wizard inteiro 3 vezes).
-    let lastId = "";
-    for (let i = 0; i < 3; i++) {
-      const { data, error } = await client.rpc("create_character_draft", {
-        p_chronicle_id: chronicleId,
-        p_name: `Rascunho ${i + 1}`,
-      });
-      if (error) throw error;
-      lastId = data!.id;
-    }
-    activeCharacterId = lastId;
+    // Ocupa o único slot usável de playerA via API (o que importa aqui
+    // é o bloqueio, não repetir o wizard inteiro).
+    const { data, error } = await client.rpc("create_character_draft", {
+      p_chronicle_id: chronicleId,
+      p_name: "Rascunho 1",
+    });
+    if (error) throw error;
+    activeCharacterId = data!.id;
   });
 
   test.afterAll(async () => {
     await Promise.all([deleteE2eUser(playerA.id), deleteE2eUser(playerB.id)]);
   });
 
-  test("com os 3 slots ocupados, a Etapa 0 mostra o bloqueio e não deixa criar o 4º", async ({ page }) => {
+  test("com o único slot usável ocupado, a Etapa 0 mostra o bloqueio e não deixa criar o 2º", async ({ page }) => {
     await loginAs(page, playerA);
     await page.goto("/app/personagens/novo");
 
-    await expect(page.getByText("Seus 3 slots já estão ocupados.")).toBeVisible();
+    await expect(page.getByText("Seu único slot disponível já está ocupado.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Começar meu Abraço" })).toHaveCount(0);
   });
 
@@ -88,7 +84,7 @@ test.describe("Arquivar personagem (ADR 0006 — transição terminal)", () => {
     await page.goto("/app/personagens");
     await expect(page.getByText("Para arquivar")).toHaveCount(0);
 
-    // Slot liberado: dá para criar outro rascunho sem bater no teto de 3.
+    // Slot liberado: dá para criar outro rascunho sem bater no teto do único slot usável.
     await page.goto("/app/personagens/novo");
     await expect(page.getByRole("button", { name: "Começar meu Abraço" })).toBeVisible();
   });

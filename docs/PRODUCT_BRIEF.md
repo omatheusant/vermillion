@@ -6,7 +6,7 @@ Vermillion é uma crônica de texto de **Vampire: The Masquerade, 5ª edição (
 
 ## Para quem
 
-- **Jogadores**: criam e evoluem até 3 personagens vampiros (recém-abraçados) não arquivados por vez, acompanham status de aprovação, publicam fichas para a galeria pública.
+- **Jogadores**: criam e evoluem personagens vampiros (recém-abraçados) não arquivados por vez — hoje 1 de 2 slots conceituais está liberado (o 2º aparece bloqueado com cadeado, ADR 0002 atualizada 2026-11-22) —, acompanham status de aprovação, publicam fichas para a galeria pública.
 - **Narradores (storyteller)**: revisam submissões, aprovam/devolvem com justificativa, ajustam configuração da crônica, concedem poderes pontuais fora do catálogo verificado.
 - **Admin**: superset de narrador; gestão de papéis dentro da crônica.
 - **Visitantes**: veem a galeria pública (`/personagens`) e perfis publicados, sem autenticação.

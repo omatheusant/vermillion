@@ -2,19 +2,20 @@ import { describe, it, expect, afterAll } from "vitest";
 import { createTestUser, deleteTestUser, getDefaultChronicleId, type TestUser } from "../helpers/clients";
 
 /**
- * ADR 0002 — teto de 3 personagens ativos por usuário+crônica, garantido
- * atomicamente no banco via advisory lock de transação, não por
- * contagem no client. N inserts paralelos devem resultar em exatamente
- * 3 sucessos.
+ * ADR 0002 (atualizada 2026-11-22) — teto de 1 personagem ativo
+ * atribuível por usuário+crônica (slot 2 existe no schema mas fica
+ * bloqueado por decisão de produto), garantido atomicamente no banco
+ * via advisory lock de transação, não por contagem no client. N
+ * inserts paralelos devem resultar em exatamente 1 sucesso.
  */
-describe("limite de 3 slots sob concorrência", () => {
+describe("limite de 1 slot usável sob concorrência (2º slot bloqueado)", () => {
   let player: TestUser;
 
   afterAll(async () => {
     if (player) await deleteTestUser(player.id);
   });
 
-  it("permite no máximo 3 personagens ativos mesmo com 5 criações simultâneas", async () => {
+  it("permite no máximo 1 personagem ativo mesmo com 5 criações simultâneas", async () => {
     player = await createTestUser("slot-race");
     const chronicleId = await getDefaultChronicleId();
 
@@ -34,11 +35,11 @@ describe("limite de 3 slots sob concorrência", () => {
       (result) => result.status === "rejected" || (result.status === "fulfilled" && result.value.error),
     );
 
-    expect(succeeded).toHaveLength(3);
-    expect(failed).toHaveLength(2);
+    expect(succeeded).toHaveLength(1);
+    expect(failed).toHaveLength(4);
 
     const slots = succeeded.map((r) => r.value.data?.slot_number).sort();
-    expect(slots).toEqual([1, 2, 3]);
+    expect(slots).toEqual([1]);
   });
 
   it("libera o slot ao arquivar e permite criar um novo personagem", async () => {

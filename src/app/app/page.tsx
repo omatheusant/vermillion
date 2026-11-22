@@ -16,7 +16,7 @@ const NAV_ITEMS = [
 
 export default async function DashboardPage() {
   const [characters, avatarUrl] = await Promise.all([listMyCharacters(), getMyAvatarSignedUrl()]);
-  const remainingSlots = 3 - characters.length;
+  const remainingSlots = Math.max(0, 1 - characters.length);
 
   return (
     <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
@@ -39,8 +39,9 @@ export default async function DashboardPage() {
               Slots restantes
             </p>
             <p className="mt-2 font-display text-4xl text-foreground">
-              {remainingSlots} <span className="text-lg text-ink-muted">/ 3</span>
+              {remainingSlots} <span className="text-lg text-ink-muted">/ 1</span>
             </p>
+            <p className="mt-1 text-xs text-ink-muted">+ 1 slot bloqueado (em breve)</p>
           </VelvetCard>
           <VelvetCard>
             <p className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
