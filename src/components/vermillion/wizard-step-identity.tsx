@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { LoreTooltip } from "@/components/vermillion/lore-tooltip";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
@@ -135,14 +134,6 @@ export function WizardStepIdentity({
             </FormField>
           </div>
         </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Prévia do dossiê</p>
-          <h2 className="mt-2 font-display text-2xl text-foreground">{values.name || "Nome ainda não escrito"}</h2>
-          {values.socialName ? <p className="text-sm italic text-ink-muted">&ldquo;{values.socialName}&rdquo;</p> : null}
-          <p className="mt-3 text-sm text-ink-muted">{values.concept || "O conceito aparecerá aqui conforme você escreve."}</p>
-        </VelvetCard>
       }
       onSave={async () => {
         const result = await saveIdentityStepAction(characterId, version, {

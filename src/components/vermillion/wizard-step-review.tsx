@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { Button } from "@/components/ui/button";
 import { WizardStepper } from "@/components/vermillion/wizard-stepper";
+import { CharacterSheet, type CharacterSheetData } from "@/components/vermillion/character-sheet";
 import { getWizardSteps } from "@/lib/wizard-steps";
 import { submitForReviewAction } from "@/lib/wizard-actions";
 import type { ValidationIssue } from "@/domain/v5";
@@ -13,10 +14,12 @@ export function WizardStepReview({
   characterId,
   characterName,
   initialIssues,
+  summary,
 }: {
   characterId: string;
   characterName: string;
   initialIssues: ValidationIssue[];
+  summary: CharacterSheetData;
 }) {
   const router = useRouter();
   const [issues, setIssues] = useState(initialIssues);
@@ -88,6 +91,13 @@ export function WizardStepReview({
               {serverError}
             </p>
           ) : null}
+
+          <div className="mt-8">
+            <h2 className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">Resumo do dossiê</h2>
+            <VelvetCard className="mt-3 p-6">
+              <CharacterSheet data={summary} />
+            </VelvetCard>
+          </div>
 
           <div className="mt-8 flex items-center justify-between border-t border-border/70 pt-6">
             <Button variant="outline" type="button" onClick={() => router.push(`/app/personagens/${characterId}/editar/8`)}>

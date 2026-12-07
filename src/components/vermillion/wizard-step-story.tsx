@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
 import { CharacterPortraitUploader } from "@/components/vermillion/character-portrait-uploader";
@@ -157,12 +156,6 @@ export function WizardStepStory({
             </div>
           </div>
         </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Aparência</p>
-          <p className="mt-2 text-sm text-ink-muted">{values.appearance || "Ainda não escrita."}</p>
-        </VelvetCard>
       }
       onSave={async () => {
         const result = await saveStoryStepAction(characterId, version, values);

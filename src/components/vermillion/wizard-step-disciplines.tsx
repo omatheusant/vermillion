@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { DotsInput } from "@/components/vermillion/dots-input";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
@@ -217,23 +216,6 @@ export function WizardStepDisciplines({
 
           {issues.length > 0 ? <p className="mt-4 text-xs text-accent-crimson-bright">{issues[0].message}</p> : null}
         </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Disciplinas</p>
-          {lineage === "thin_blood" ? (
-            <p className="mt-2 text-sm text-foreground">Alquimia de Sangue-Ralo {alchemyLevel}</p>
-          ) : (
-            <ul className="mt-2 space-y-1 text-sm">
-              {picks.map((p) => (
-                <li key={p.disciplineId} className="flex justify-between">
-                  <span className="text-ink-muted">{DISCIPLINE_LABELS[p.disciplineId]}</span>
-                  <span className="text-foreground">{p.value}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </VelvetCard>
       }
       onSave={async () => {
         const result = await saveDisciplinesStepAction(

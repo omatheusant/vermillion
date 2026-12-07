@@ -161,17 +161,6 @@ export function WizardStepHumanity({
           {issues.length > 0 ? <p className="mt-4 text-xs text-accent-crimson-bright">{issues[0].message}</p> : null}
         </div>
       }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Humanidade</p>
-          <p className="mt-2 font-display text-3xl text-foreground">{DEFAULT_HUMANITY}</p>
-          <ul className="mt-4 space-y-1 text-sm text-ink-muted">
-            {convictions.map((c) => (
-              <li key={c.clientId}>{c.label || "Convicção sem texto"}</li>
-            ))}
-          </ul>
-        </VelvetCard>
-      }
       onSave={async () => {
         const result = await saveHumanityStepAction(
           characterId,

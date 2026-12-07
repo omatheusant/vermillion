@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, X, Check } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { Button } from "@/components/ui/button";
 import { DotsInput } from "@/components/vermillion/dots-input";
@@ -266,40 +266,6 @@ export function WizardStepAdvantages({
 
           {issues.length > 0 ? <p className="mt-4 text-xs text-accent-crimson-bright">{issues[0].message}</p> : null}
         </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Vantagens/Defeitos</p>
-          <ul className="mt-2 space-y-1 text-sm">
-            {merits.map((m, i) => {
-              const c = catalogItemFor(meritCatalog, m.refId);
-              return (
-                <li key={`m-${i}`} className="flex items-center justify-between gap-2">
-                  <span className="truncate text-ink-muted">
-                    <Check className="mr-1 inline size-3 text-ornament-gold" aria-hidden="true" />
-                    {c?.name ?? (m.customLabel || "Personalizado")}
-                  </span>
-                  <span className="shrink-0 text-foreground">{m.dots}</span>
-                </li>
-              );
-            })}
-            {flaws.map((f, i) => {
-              const c = catalogItemFor(flawCatalog, f.refId);
-              return (
-                <li key={`f-${i}`} className="flex items-center justify-between gap-2">
-                  <span className="truncate text-ink-muted">
-                    <Check className="mr-1 inline size-3 text-accent-crimson-bright" aria-hidden="true" />
-                    {c?.name ?? (f.customLabel || "Personalizado")}
-                  </span>
-                  <span className="shrink-0 text-foreground">{f.dots}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-3 text-xs text-ink-muted">
-            {meritSpend}/{MERIT_BUDGET} vantagens · {flawSpend}/{FLAW_BUDGET} defeitos
-          </p>
-        </VelvetCard>
       }
       onSave={async () => {
         const result = await saveAdvantagesStepAction(

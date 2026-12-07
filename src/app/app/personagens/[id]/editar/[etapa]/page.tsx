@@ -199,7 +199,42 @@ export default async function EditarPersonagemPage({
     );
   } else if (step === 9) {
     const result = await getSubmissionIssues(supabase, id);
-    stepContent = <WizardStepReview characterId={id} characterName={character.name} initialIssues={result.issues} />;
+
+    const [attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, clanName, portraitUrl] =
+      await Promise.all([
+        getCharacterAttributes(supabase, id),
+        getCharacterSkills(supabase, id),
+        getCharacterDisciplines(supabase, id),
+        getCharacterAdvantages(supabase, id),
+        getCharacterHumanity(supabase, id),
+        character.clan_id
+          ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle().then((r) => r.data?.name ?? null)
+          : Promise.resolve(null),
+        getCharacterPortraitSignedUrl(supabase, id),
+      ]);
+
+    stepContent = (
+      <WizardStepReview
+        characterId={id}
+        characterName={character.name}
+        initialIssues={result.issues}
+        summary={{
+          character,
+          clanName,
+          portraitUrl,
+          details,
+          attributes,
+          skills,
+          specializations,
+          disciplines,
+          merits,
+          flaws,
+          convictions,
+          touchstones,
+          tracks,
+        }}
+      />
+    );
   } else {
     stepContent = (
       <div className="mx-auto max-w-2xl px-6 py-24 text-center">

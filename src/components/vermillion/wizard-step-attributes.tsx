@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { DotsInput } from "@/components/vermillion/dots-input";
 import { LoreTooltip } from "@/components/vermillion/lore-tooltip";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
@@ -100,19 +99,7 @@ export function WizardStepAttributes({
           ) : (
             <p className="mt-4 text-xs text-foreground">Distribuição válida.</p>
           )}
-        </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Atributos</p>
-          <dl className="mt-3 space-y-1.5 text-sm">
-            {ATTRIBUTE_IDS.map((id) => (
-              <div key={id} className="flex justify-between">
-                <dt className="text-ink-muted">{ATTRIBUTE_LABELS[id]}</dt>
-                <dd className="text-foreground">{values[id]}</dd>
-              </div>
-            ))}
-          </dl>
+
           <p className="mt-4 text-xs text-ink-muted">
             Saúde: <span className="text-foreground">{values.stamina + 3}</span> ·{" "}
             <span className="inline-flex items-center gap-1">
@@ -120,7 +107,7 @@ export function WizardStepAttributes({
               <LoreTooltip summary={WILLPOWER_COPY.summary} sourceDocument={SOURCE_DOCUMENT} sourcePage={WILLPOWER_COPY.sourcePage} />
             </span>
           </p>
-        </VelvetCard>
+        </div>
       }
       onSave={async () => {
         const result = await saveAttributesStepAction(characterId, version, dots);

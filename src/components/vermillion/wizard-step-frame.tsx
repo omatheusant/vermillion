@@ -18,7 +18,6 @@ export function WizardStepFrame({
   currentStep,
   pendingByStep,
   form,
-  preview,
   onSave,
   canContinue = true,
   continueLabel = "Continuar",
@@ -27,7 +26,6 @@ export function WizardStepFrame({
   currentStep: number;
   pendingByStep?: Partial<Record<number, number>>;
   form: ReactNode;
-  preview: ReactNode;
   onSave: () => Promise<StepActionState>;
   canContinue?: boolean;
   continueLabel?: string;
@@ -72,7 +70,6 @@ export function WizardStepFrame({
           ) : null}
         </div>
       }
-      preview={preview}
       footer={
         <div className="flex items-center justify-between border-t border-border/70 pt-6">
           <Button

@@ -42,8 +42,6 @@ export function WizardStepLineage({
   const [sect, setSect] = useState<Sect | null>(initial.sect);
   const [confirmingChange, setConfirmingChange] = useState<LineageChoice | null>(null);
 
-  const selectedClan = lineage?.lineage === "clan" ? clans.find((c) => c.id === lineage.clanId) : undefined;
-
   function handleLineageChange(choice: LineageChoice) {
     const isDifferentLineage =
       lineage?.lineage !== choice.lineage || (choice.lineage === "clan" && lineage.lineage === "clan" && lineage.clanId !== choice.clanId);
@@ -139,21 +137,6 @@ export function WizardStepLineage({
             />
           </FormField>
         </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Linhagem</p>
-          <h2 className="mt-2 font-display text-xl text-foreground">
-            {lineage?.lineage === "clan"
-              ? (selectedClan?.name ?? "—")
-              : lineage?.lineage === "caitiff"
-                ? "Caitiff"
-                : lineage?.lineage === "thin_blood"
-                  ? "Sangue-Ralo"
-                  : "Ainda não escolhida"}
-          </h2>
-          {sect ? <p className="mt-1 text-sm text-ink-muted">{SECTS.find((s) => s.value === sect)?.label}</p> : null}
-        </VelvetCard>
       }
       canContinue={lineage !== null}
       onSave={async () => {

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Plus, X } from "lucide-react";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { DotsInput } from "@/components/vermillion/dots-input";
 import { LoreTooltip } from "@/components/vermillion/lore-tooltip";
 import { Button } from "@/components/ui/button";
@@ -213,19 +212,6 @@ export function WizardStepSkills({
 
           {issues.length > 0 ? <p className="mt-4 text-xs text-accent-crimson-bright">{issues[0].message}</p> : null}
         </div>
-      }
-      preview={
-        <VelvetCard elevated className="sticky top-6">
-          <p className="font-badge text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">Perícias</p>
-          <ul className="mt-3 space-y-1 text-sm">
-            {SKILL_IDS.filter((id) => values[id] > 0).map((id) => (
-              <li key={id} className="flex justify-between">
-                <span className="text-ink-muted">{SKILL_LABELS[id]}</span>
-                <span className="text-foreground">{values[id]}</span>
-              </li>
-            ))}
-          </ul>
-        </VelvetCard>
       }
       onSave={async () => {
         const result = await saveSkillsStepAction(
