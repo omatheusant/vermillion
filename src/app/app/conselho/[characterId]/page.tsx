@@ -3,7 +3,8 @@ import { CharacterSheet } from "@/components/vermillion/character-sheet";
 import { ReviewActionsPanel } from "@/components/vermillion/review-actions-panel";
 import { GrantPowerForm } from "@/components/vermillion/grant-power-form";
 import { StaffArchivePanel } from "@/components/vermillion/staff-archive-panel";
-import { requireCouncilStaff, getCharacterForReview, getReviewHistory } from "@/lib/council";
+import { CharacterNotesPanel } from "@/components/vermillion/character-notes-panel";
+import { requireCouncilStaff, getCharacterForReview, getReviewHistory, getCharacterNotes } from "@/lib/council";
 import {
   getCharacterDetails,
   getCharacterAttributes,
@@ -20,10 +21,10 @@ export default async function ConselhoReviewPage({
   params: Promise<{ characterId: string }>;
 }) {
   const { characterId } = await params;
-  const { supabase } = await requireCouncilStaff();
+  const { supabase, chronicle } = await requireCouncilStaff();
 
   const { character, ownerUsername, clanName } = await getCharacterForReview(supabase, characterId);
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, notes] =
     await Promise.all([
       getCharacterDetails(supabase, characterId),
       getCharacterAttributes(supabase, characterId),
@@ -33,6 +34,7 @@ export default async function ConselhoReviewPage({
       getCharacterHumanity(supabase, characterId),
       getReviewHistory(supabase, characterId),
       getCharacterPortraitSignedUrl(supabase, characterId),
+      getCharacterNotes(supabase, characterId),
     ]);
 
   return (
@@ -66,6 +68,10 @@ export default async function ConselhoReviewPage({
           <GrantPowerForm characterId={character.id} disabled={!["submitted", "changes_requested"].includes(character.status)} />
           <StaffArchivePanel characterId={character.id} status={character.status} />
         </div>
+      </div>
+
+      <div className="mt-10">
+        <CharacterNotesPanel chronicleId={chronicle.id} characterId={character.id} notes={notes} />
       </div>
     </div>
   );

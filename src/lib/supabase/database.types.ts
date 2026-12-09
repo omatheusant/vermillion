@@ -450,6 +450,136 @@ export type Database = {
           },
         ];
       };
+      character_note_entries: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          note_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          note_id: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
+          note_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_note_entries_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_note_entries_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_note_entries_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_note_entries_note_id_fkey";
+            columns: ["note_id"];
+            isOneToOne: false;
+            referencedRelation: "character_notes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      character_notes: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          category: Database["public"]["Enums"]["character_note_category"];
+          character_id: string;
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          title: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          category?: Database["public"]["Enums"]["character_note_category"];
+          character_id: string;
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          title?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          category?: Database["public"]["Enums"]["character_note_category"];
+          character_id?: string;
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
+          title?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_notes_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_notes_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "public_characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_notes_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_powers: {
         Row: {
           character_id: string;
@@ -1029,15 +1159,14 @@ export type Database = {
           },
         ];
       };
-      player_notes: {
+      player_note_entries: {
         Row: {
           author_id: string | null;
           body: string;
           chronicle_id: string;
           created_at: string;
           id: string;
-          subject_user_id: string;
-          updated_at: string;
+          note_id: string;
         };
         ComputedFields: never;
         Insert: {
@@ -1046,8 +1175,7 @@ export type Database = {
           chronicle_id: string;
           created_at?: string;
           id?: string;
-          subject_user_id: string;
-          updated_at?: string;
+          note_id: string;
         };
         Update: {
           author_id?: string | null;
@@ -1055,7 +1183,72 @@ export type Database = {
           chronicle_id?: string;
           created_at?: string;
           id?: string;
+          note_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "player_note_entries_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_note_entries_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_note_entries_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_note_entries_note_id_fkey";
+            columns: ["note_id"];
+            isOneToOne: false;
+            referencedRelation: "player_notes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      player_notes: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          category: Database["public"]["Enums"]["player_note_category"];
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          subject_user_id: string;
+          title: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          category?: Database["public"]["Enums"]["player_note_category"];
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          subject_user_id: string;
+          title?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          category?: Database["public"]["Enums"]["player_note_category"];
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
           subject_user_id?: string;
+          title?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -2157,6 +2350,7 @@ export type Database = {
       character_advantage_source: "base_budget" | "predator_type" | "xp";
       character_discipline_source: "clan" | "out_of_clan" | "caitiff" | "thin_blood";
       character_lineage: "clan" | "caitiff" | "thin_blood";
+      character_note_category: "alliance" | "threat" | "investigation" | "general";
       character_revision_reason: "creation_approved" | "xp_applied" | "narrator_edit";
       character_sect: "camarilla" | "sabbat" | "independent";
       character_status:
@@ -2169,6 +2363,7 @@ export type Database = {
       character_visibility: "private" | "unlisted" | "public";
       chronicle_role: "player" | "storyteller" | "admin";
       media_kind: "portrait" | "avatar" | "other";
+      player_note_category: "praise" | "warning" | "observation";
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
       review_event_action: "submitted" | "approved" | "changes_requested" | "published";
@@ -2290,6 +2485,7 @@ export const Constants = {
       character_advantage_source: ["base_budget", "predator_type", "xp"],
       character_discipline_source: ["clan", "out_of_clan", "caitiff", "thin_blood"],
       character_lineage: ["clan", "caitiff", "thin_blood"],
+      character_note_category: ["alliance", "threat", "investigation", "general"],
       character_revision_reason: ["creation_approved", "xp_applied", "narrator_edit"],
       character_sect: ["camarilla", "sabbat", "independent"],
       character_status: [
@@ -2303,6 +2499,7 @@ export const Constants = {
       character_visibility: ["private", "unlisted", "public"],
       chronicle_role: ["player", "storyteller", "admin"],
       media_kind: ["portrait", "avatar", "other"],
+      player_note_category: ["praise", "warning", "observation"],
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],
       review_event_action: ["submitted", "approved", "changes_requested", "published"],

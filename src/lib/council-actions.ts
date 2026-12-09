@@ -99,16 +99,41 @@ export async function setMemberRoleAction(
 export async function addPlayerNoteAction(
   chronicleId: string,
   subjectUserId: string,
-  body: string,
+  input: { category: "praise" | "warning" | "observation"; title: string; body: string },
 ): Promise<CouncilActionState> {
-  if (body.trim().length === 0) {
+  if (input.body.trim().length === 0) {
     return { error: "A nota não pode ficar vazia." };
   }
 
   const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("player_notes").insert({
+    chronicle_id: chronicleId,
+    subject_user_id: subjectUserId,
+    author_id: user.id,
+    category: input.category,
+    title: input.title.trim() || null,
+    body: input.body,
+  });
+  if (error) return { error: mapError(error) };
+
+  revalidatePath(`/app/conselho/jogadores/${subjectUserId}`);
+  return { success: true };
+}
+
+export async function addPlayerNoteEntryAction(
+  chronicleId: string,
+  subjectUserId: string,
+  noteId: string,
+  body: string,
+): Promise<CouncilActionState> {
+  if (body.trim().length === 0) {
+    return { error: "A atualização não pode ficar vazia." };
+  }
+
+  const { supabase, user } = await requireUser();
   const { error } = await supabase
-    .from("player_notes")
-    .insert({ chronicle_id: chronicleId, subject_user_id: subjectUserId, author_id: user.id, body });
+    .from("player_note_entries")
+    .insert({ chronicle_id: chronicleId, note_id: noteId, author_id: user.id, body });
   if (error) return { error: mapError(error) };
 
   revalidatePath(`/app/conselho/jogadores/${subjectUserId}`);
@@ -121,6 +146,59 @@ export async function deletePlayerNoteAction(noteId: string, subjectUserId: stri
   if (error) return { error: mapError(error) };
 
   revalidatePath(`/app/conselho/jogadores/${subjectUserId}`);
+  return { success: true };
+}
+
+export async function addCharacterNoteAction(
+  chronicleId: string,
+  characterId: string,
+  input: { category: "alliance" | "threat" | "investigation" | "general"; title: string; body: string },
+): Promise<CouncilActionState> {
+  if (input.body.trim().length === 0) {
+    return { error: "A nota não pode ficar vazia." };
+  }
+
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("character_notes").insert({
+    chronicle_id: chronicleId,
+    character_id: characterId,
+    author_id: user.id,
+    category: input.category,
+    title: input.title.trim() || null,
+    body: input.body,
+  });
+  if (error) return { error: mapError(error) };
+
+  revalidatePath(`/app/conselho/${characterId}`);
+  return { success: true };
+}
+
+export async function addCharacterNoteEntryAction(
+  chronicleId: string,
+  characterId: string,
+  noteId: string,
+  body: string,
+): Promise<CouncilActionState> {
+  if (body.trim().length === 0) {
+    return { error: "A atualização não pode ficar vazia." };
+  }
+
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("character_note_entries")
+    .insert({ chronicle_id: chronicleId, note_id: noteId, author_id: user.id, body });
+  if (error) return { error: mapError(error) };
+
+  revalidatePath(`/app/conselho/${characterId}`);
+  return { success: true };
+}
+
+export async function deleteCharacterNoteAction(noteId: string, characterId: string): Promise<CouncilActionState> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("character_notes").delete().eq("id", noteId);
+  if (error) return { error: mapError(error) };
+
+  revalidatePath(`/app/conselho/${characterId}`);
   return { success: true };
 }
 
