@@ -16,7 +16,11 @@ import {
 } from "@/lib/wizard";
 import { getCharacterPortraitSignedUrl } from "@/lib/portrait";
 
-const NAV_ITEMS = [{ label: "Meu Grimório", href: "/app/personagens" }];
+const NAV_ITEMS = [
+  { label: "Dashboard", href: "/app" },
+  { label: "O Códice", href: "/codice" },
+  { label: "Os Condenados", href: "/personagens" },
+];
 
 export default async function FichaVivaPage({
   params,

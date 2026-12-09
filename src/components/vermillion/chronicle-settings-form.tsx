@@ -7,9 +7,7 @@ import { updateChronicleSettingsAction } from "@/lib/council-actions";
 
 const SECTS = [
   { value: "camarilla", label: "Camarilla" },
-  { value: "anarch", label: "Anarquistas" },
   { value: "sabbat", label: "Sabá" },
-  { value: "ashirra", label: "Ashirra" },
   { value: "independent", label: "Independente" },
 ];
 

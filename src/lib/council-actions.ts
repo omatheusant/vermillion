@@ -62,6 +62,68 @@ export async function grantNarratorPowerAction(
   return { success: true };
 }
 
+export async function staffArchiveCharacterAction(characterId: string, justification: string): Promise<CouncilActionState> {
+  if (justification.trim().length === 0) {
+    return { error: "Justificativa é obrigatória para arquivar como staff." };
+  }
+
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("staff_archive_character", {
+    p_character_id: characterId,
+    p_justification: justification,
+  });
+  if (error) return { error: mapError(error) };
+
+  revalidatePath("/app/conselho");
+  revalidatePath(`/app/personagens/${characterId}`);
+  return { success: true };
+}
+
+export async function setMemberRoleAction(
+  chronicleId: string,
+  userId: string,
+  role: "player" | "storyteller" | "admin",
+): Promise<CouncilActionState> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("set_member_role", {
+    p_chronicle_id: chronicleId,
+    p_user_id: userId,
+    p_role: role,
+  });
+  if (error) return { error: mapError(error) };
+
+  revalidatePath("/app/conselho");
+  return { success: true };
+}
+
+export async function addPlayerNoteAction(
+  chronicleId: string,
+  subjectUserId: string,
+  body: string,
+): Promise<CouncilActionState> {
+  if (body.trim().length === 0) {
+    return { error: "A nota não pode ficar vazia." };
+  }
+
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("player_notes")
+    .insert({ chronicle_id: chronicleId, subject_user_id: subjectUserId, author_id: user.id, body });
+  if (error) return { error: mapError(error) };
+
+  revalidatePath(`/app/conselho/jogadores/${subjectUserId}`);
+  return { success: true };
+}
+
+export async function deletePlayerNoteAction(noteId: string, subjectUserId: string): Promise<CouncilActionState> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("player_notes").delete().eq("id", noteId);
+  if (error) return { error: mapError(error) };
+
+  revalidatePath(`/app/conselho/jogadores/${subjectUserId}`);
+  return { success: true };
+}
+
 export async function updateChronicleSettingsAction(
   chronicleId: string,
   settings: Record<string, unknown>,

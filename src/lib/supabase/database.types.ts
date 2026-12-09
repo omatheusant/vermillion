@@ -1029,6 +1029,73 @@ export type Database = {
           },
         ];
       };
+      player_notes: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          subject_user_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          subject_user_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
+          subject_user_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "player_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_notes_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_notes_subject_user_id_fkey";
+            columns: ["subject_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_notes_subject_user_id_fkey";
+            columns: ["subject_user_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_media_id: string | null;
@@ -2006,6 +2073,56 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_member_role: {
+        Args: {
+          p_chronicle_id: string;
+          p_role: Database["public"]["Enums"]["chronicle_role"];
+          p_user_id: string;
+        };
+        Returns: {
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          invited_by: string | null;
+          role: Database["public"]["Enums"]["chronicle_role"];
+          user_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "chronicle_memberships";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      staff_archive_character: {
+        Args: { p_character_id: string; p_justification: string };
+        Returns: {
+          chronicle_id: string;
+          clan_id: string | null;
+          created_at: string;
+          creation_step: number;
+          id: string;
+          lineage: Database["public"]["Enums"]["character_lineage"];
+          name: string;
+          owner_id: string;
+          public_share_token: string | null;
+          ruleset_version: string;
+          sect: Database["public"]["Enums"]["character_sect"] | null;
+          skill_preset: string | null;
+          slot_number: number | null;
+          slug: string | null;
+          status: Database["public"]["Enums"]["character_status"];
+          updated_at: string;
+          version: number;
+          visibility: Database["public"]["Enums"]["character_visibility"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "characters";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       submit_character_for_review: {
         Args: { p_character_id: string };
         Returns: {
@@ -2041,7 +2158,7 @@ export type Database = {
       character_discipline_source: "clan" | "out_of_clan" | "caitiff" | "thin_blood";
       character_lineage: "clan" | "caitiff" | "thin_blood";
       character_revision_reason: "creation_approved" | "xp_applied" | "narrator_edit";
-      character_sect: "camarilla" | "anarch" | "sabbat" | "ashirra" | "independent";
+      character_sect: "camarilla" | "sabbat" | "independent";
       character_status:
         | "draft"
         | "submitted"
@@ -2174,7 +2291,7 @@ export const Constants = {
       character_discipline_source: ["clan", "out_of_clan", "caitiff", "thin_blood"],
       character_lineage: ["clan", "caitiff", "thin_blood"],
       character_revision_reason: ["creation_approved", "xp_applied", "narrator_edit"],
-      character_sect: ["camarilla", "anarch", "sabbat", "ashirra", "independent"],
+      character_sect: ["camarilla", "sabbat", "independent"],
       character_status: [
         "draft",
         "submitted",

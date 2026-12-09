@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { CharacterRoster } from "@/components/vermillion/character-roster";
 import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
@@ -9,8 +10,19 @@ const NAV_ITEMS = [
   { label: "Os Condenados", href: "/personagens" },
 ];
 
+/**
+ * Com o teto atual de 1 personagem ativo usável (ADR 0002, 2026-11-22),
+ * a aba principal do jogador é a própria Ficha Viva — não uma grade de
+ * cards. O Grimório só aparece de fato quando não há personagem (estado
+ * vazio) ou, no futuro, se o 2º slot for destravado e houver mais de um
+ * ativo.
+ */
 export default async function MeuGrimorioPage() {
   const characters = await listMyCharacters();
+
+  if (characters.length === 1) {
+    redirect(`/app/personagens/${characters[0].id}`);
+  }
 
   return (
     <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>

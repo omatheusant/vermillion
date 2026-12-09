@@ -11,9 +11,7 @@ import { SECT_COPY, SOURCE_DOCUMENT } from "@/lib/v5-copy";
 
 const SECTS: { value: Sect; label: string }[] = [
   { value: "camarilla", label: "Camarilla" },
-  { value: "anarch", label: "Anarquistas" },
   { value: "sabbat", label: "Sabá" },
-  { value: "ashirra", label: "Ashirra" },
   { value: "independent", label: "Independente" },
 ];
 

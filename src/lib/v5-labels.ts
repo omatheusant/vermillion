@@ -60,9 +60,7 @@ export const DISCIPLINE_LABELS: Record<string, string> = {
 
 export const SECT_LABELS: Record<string, string> = {
   camarilla: "Camarilla",
-  anarch: "Anarquistas",
   sabbat: "Sabá",
-  ashirra: "Ashirra",
   independent: "Independente",
 };
 

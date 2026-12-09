@@ -62,7 +62,7 @@ export async function saveIdentityStepAction(
   return { version: data?.version };
 }
 
-export type Sect = "camarilla" | "anarch" | "sabbat" | "ashirra" | "independent";
+export type Sect = "camarilla" | "sabbat" | "independent";
 
 export async function saveLineageStepAction(
   characterId: string,
