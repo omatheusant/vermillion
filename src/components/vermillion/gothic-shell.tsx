@@ -65,6 +65,9 @@ export function GothicShell({
             <Link href="/personagens" className="hover:text-foreground">
               Os Condenados
             </Link>
+            <Link href="/lista-de-espera" className="hover:text-foreground">
+              Lista de Espera
+            </Link>
           </div>
         </div>
       </footer>

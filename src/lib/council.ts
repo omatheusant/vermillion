@@ -352,3 +352,12 @@ export async function getCharacterNotes(
     authorUsername: n.author_id ? (usernameById.get(n.author_id) ?? "desconhecido") : "desconhecido",
   }));
 }
+
+/** Inscrições na lista de espera pré-abertura, mais recentes primeiro. */
+export async function getWaitlistEntries(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"]) {
+  const { data } = await supabase
+    .from("waitlist_entries")
+    .select("id, email, discord_username, created_at")
+    .order("created_at", { ascending: false });
+  return data ?? [];
+}

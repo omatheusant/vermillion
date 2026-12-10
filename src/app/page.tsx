@@ -84,7 +84,7 @@ export default function LandingPage() {
         </Link>
       }
     >
-      {/* Hero — fotografia real (public/hero.webp, Londres 2026) com
+      {/* Hero — fotografia real (public/hero.webp, Londres 2027) com
           parallax de 1 camada e escurecimento controlado por CSS. */}
       <section className="relative -mt-16 flex min-h-[100svh] items-center overflow-hidden border-b border-border/70">
         <ParallaxLayer speed={0.18} className="absolute inset-x-0 -top-[12%] h-[124%]">
@@ -154,7 +154,7 @@ export default function LandingPage() {
           <h2 className="font-display text-3xl text-foreground">Vermillion</h2>
           <p className="mt-6 text-pretty text-ink-muted">
             Vermillion é uma crônica de interpretação por texto, jogada em um servidor de Discord,
-            ambientada na Londres de 2026. Usamos as regras de Vampiro: A Máscara, 5ª edição — mas
+            ambientada na Londres de 2027. Usamos as regras de Vampiro: A Máscara, 5ª edição — mas
             a crônica em si é nossa: suas ruas, suas facções, suas intrigas e seus anoiteceres são
             obra de quem narra e joga aqui.
           </p>
@@ -171,7 +171,7 @@ export default function LandingPage() {
         <SectionGlow tone="crimson" />
         <div className="relative mx-auto max-w-3xl px-6 py-24">
           <div className="text-center">
-            <h2 className="font-display text-3xl text-foreground md:text-4xl">Londres, 2026</h2>
+            <h2 className="font-display text-3xl text-foreground md:text-4xl">Londres, 2027</h2>
             <p className="mx-auto mt-4 max-w-xl text-pretty text-ink-muted">
               Uma cidade que aprendeu a temer a própria sombra — e a viver dentro dela mesmo
               assim.
