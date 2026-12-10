@@ -7,9 +7,11 @@ import {
   Hourglass,
   ScrollText,
   Users,
+  UserPlus,
   Ghost,
   History,
   SlidersHorizontal,
+  LibraryBig,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +20,8 @@ const NAV_ITEMS = [
   { href: "/app/conselho/fila", label: "Fila de Avaliação", icon: Hourglass },
   { href: "/app/conselho/personagens", label: "Personagens", icon: ScrollText },
   { href: "/app/conselho/jogadores", label: "Jogadores", icon: Users },
+  { href: "/app/conselho/lista-de-espera", label: "Lista de Espera", icon: UserPlus },
+  { href: "/app/conselho/acervo", label: "O Acervo", icon: LibraryBig },
   { href: "/app/conselho/npcs", label: "NPCs", icon: Ghost, soon: true },
   { href: "/app/conselho/atividade", label: "Atividade", icon: History },
   { href: "/app/conselho/configuracao", label: "Configuração", icon: SlidersHorizontal },

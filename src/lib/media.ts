@@ -57,6 +57,18 @@ export function detectImageType(bytes: Uint8Array): DetectedImageType | null {
   return null;
 }
 
+/** Mesma lógica de assinatura binária, mas para o PDF do Acervo (%PDF- no início do arquivo). */
+export function isPdf(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
+}
+
 export function generateRandomFileName(extension: string): string {
   return `${crypto.randomUUID()}.${extension}`;
 }
@@ -65,3 +77,6 @@ export const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 /** Retrato já sai recortado/reencodado em JPEG pelo client (src/lib/image-crop.ts) — teto maior só por segurança. */
 export const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024;
+
+export const MAX_LIBRARY_PDF_BYTES = 30 * 1024 * 1024;
+export const MAX_LIBRARY_COVER_BYTES = 5 * 1024 * 1024;

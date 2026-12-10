@@ -6,6 +6,7 @@ import { listMyCharacters } from "@/lib/characters";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/app" },
+  { label: "O Acervo", href: "/app/acervo" },
   { label: "O Códice", href: "/codice" },
   { label: "Os Condenados", href: "/personagens" },
 ];

@@ -1099,6 +1099,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      library_documents: {
+        Row: {
+          categories: string[];
+          cover_storage_path: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          page_count: number | null;
+          pdf_storage_path: string;
+          slug: string;
+          subtitle: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          categories?: string[];
+          cover_storage_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          page_count?: number | null;
+          pdf_storage_path: string;
+          slug: string;
+          subtitle?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          categories?: string[];
+          cover_storage_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          page_count?: number | null;
+          pdf_storage_path?: string;
+          slug?: string;
+          subtitle?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "library_documents_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "library_documents_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       media_assets: {
         Row: {
           character_id: string | null;
@@ -1583,6 +1644,28 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      waitlist_entries: {
+        Row: {
+          created_at: string;
+          discord_username: string;
+          email: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          discord_username: string;
+          email: string;
+          id?: string;
+        };
+        Update: {
+          created_at?: string;
+          discord_username?: string;
+          email?: string;
+          id?: string;
+        };
+        Relationships: [];
       };
       xp_ledger: {
         Row: {

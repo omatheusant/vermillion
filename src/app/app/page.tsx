@@ -10,6 +10,7 @@ import { getMyAvatarSignedUrl } from "@/lib/profile";
 
 const NAV_ITEMS = [
   { label: "Meu Grimório", href: "/app/personagens" },
+  { label: "O Acervo", href: "/app/acervo" },
   { label: "O Códice", href: "/codice" },
   { label: "Os Condenados", href: "/personagens" },
 ];
