@@ -75,13 +75,14 @@ Lista completa de componentes no documento mestre. Notas específicas:
 
 Mapeamento direto dos tokens da seção 1 para `tailwind.config.ts` (`theme.extend.colors`) e CSS vars em `globals.css`, para permitir both uso utilitário (`bg-surface-ebony`) e troca futura de tema sem reescrever componentes.
 
-## 8. Revisão de identidade "sangue" (11/12/2026 — decisão do usuário)
+## 8. Revisão de identidade escura (11/12/2026 — decisões do usuário)
 
-Substitui, onde conflitar, as regras de moderação acima. Escolhas feitas pelo usuário entre opções apresentadas, guiadas pelas referências em `references/design/`:
+Uma passada com blackletter (Grenze Gotisch), respingos de sangue e brilho vermelho nos títulos foi ao ar e **revertida a pedido do usuário** no mesmo dia ("exagerado"). O que ficou:
 
-- **Tipografia de impacto**: **Grenze Gotisch** (blackletter moderna, `--font-gothic`, classe `.title-gothic`) em títulos de página, de seção da landing, nome do personagem e títulos de autenticação. Cormorant segue em subtítulos, citações e cards; Manrope no corpo; Cinzel só em insígnias. Telas de trabalho (wizard, Conselho) continuam em Cormorant.
-- **Carmesim forte**: a regra "um destaque carmesim por dossiê" deixa de valer nas telas de vitrine. Permitidos: respingos de sangue (`BloodSplatter`, só escorrendo de bordas superiores), papel rasgado (`TornEdge`), seções banhadas em carmesim (`ParallaxSection overlay="crimson"`) e brilho vermelho deslocado atrás dos títulos. Texto sobre carmesim é sempre marfim; botão primário sobre carmesim vira marfim com texto obsidiana.
-- **Atmosfera**: brasas em Canvas (`EmberField`, pausa fora da tela e com aba oculta) e névoa CSS (`FogDrift`) no hero, no convite do Discord e no painel da autenticação. Nada disso monta sob `prefers-reduced-motion`.
-- **Parallax**: `HeroParallax` (camadas de fundo/primeiro plano/conteúdo) e `ParallaxSection` (imagem de janela presa por seção). Imagens em `public/sections/` — ver `docs/design/redesign-plan.md` §15.
-- **Movimento**: curvas `--ease-out`/`--ease-in-out`/`--ease-drawer`; todo controle pressionável escala para 0.97 no clique; hover só com ponteiro fino.
-- **Sem rótulos acima de títulos** (eyebrows): o `PageHeader` não renderiza mais `eyebrow`.
+- **Títulos**: Cormorant Garamond, sem contorno nem sombra (classe `.title-display`), na mesma escala do Conselho (`text-4xl md:text-5xl`; landing até `md:text-6xl`). Sem rótulos acima dos títulos.
+- **Papel rasgado** (`TornEdge`) e **seções banhadas em carmesim** (`ParallaxSection overlay="crimson"`) na landing — o único efeito novo aprovado. Texto sobre carmesim é marfim; botão primário ali vira marfim com texto obsidiana.
+- **Parallax** na landing (`HeroParallax`, `ParallaxSection`; imagens em `public/sections/`).
+- **Plano de fundo por página** (`PageBackdrop` + `src/lib/page-backdrops.ts`; imagens em `public/backgrounds/`), com véu mais leve nas vitrines e mais denso nas telas de trabalho (área logada, wizard, Conselho). Camadas de fallback: página → grupo → `geral` → fundo escuro.
+- **Brasas e névoa** (`EmberField`, `FogDrift`) no hero, no convite do Discord e no painel de autenticação; não montam sob `prefers-reduced-motion`.
+- **Música ambiente** (`AmbientAudio`, `public/audio/ambiente.mp3`): começa no primeiro gesto do visitante, com controle de volume e mudo persistidos neste navegador.
+- **Movimento**: curvas `--ease-out`/`--ease-in-out`; controles pressionáveis escalam para 0.97 no clique.

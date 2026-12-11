@@ -7,7 +7,6 @@ import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 import { PageTransition } from "@/components/vermillion/page-transition";
 import { HeroParallax } from "@/components/vermillion/parallax/hero-parallax";
 import { ParallaxSection } from "@/components/vermillion/parallax/parallax-section";
-import { BloodSplatter } from "@/components/vermillion/blood/blood-splatter";
 import { TornEdge } from "@/components/vermillion/blood/torn-edge";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
 import { DISCORD_INVITE_URL } from "@/lib/site-nav";
@@ -123,9 +122,8 @@ export default function LandingPage() {
 
       {/* O que é Vermillion */}
       <ParallaxSection id="cronica" image={SECTION_IMAGES.cronica} tone="wine" className="scroll-mt-16">
-        <BloodSplatter edge="top" seed={11} clusters={3} />
-        <div className="mx-auto max-w-3xl px-6 py-32 text-center md:py-44">
-          <h2 className="title-gothic text-6xl md:text-8xl">Vermillion</h2>
+        <div className="mx-auto flex min-h-[100svh] max-w-3xl flex-col justify-center px-6 py-28 text-center">
+          <h2 className="title-display text-5xl md:text-6xl">Vermillion</h2>
           <LoreDivider className="mx-auto my-10 max-w-sm" animateOnMount />
           <p className="mt-8 text-pretty text-lg text-ink-ivory/85">
             Vermillion é uma crônica de interpretação por texto, jogada em um servidor de Discord, ambientada na
@@ -142,9 +140,9 @@ export default function LandingPage() {
 
       {/* O Cenário */}
       <ParallaxSection id="cenario" image={SECTION_IMAGES.londres} className="scroll-mt-16">
-        <div className="mx-auto max-w-3xl px-6 py-32 md:py-44">
+        <div className="mx-auto max-w-3xl px-6 py-28 md:py-36">
           <div className="text-center">
-            <h2 className="title-gothic text-6xl md:text-8xl">Londres, 2027</h2>
+            <h2 className="title-display text-5xl md:text-6xl">Londres, 2027</h2>
             <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-muted">
               Uma cidade que aprendeu a temer a própria sombra — e a viver dentro dela mesmo assim.
             </p>
@@ -169,11 +167,11 @@ export default function LandingPage() {
       {/* A Máscara — síntese do cenário */}
       <ParallaxSection image={SECTION_IMAGES.mascara} overlay="crimson">
         <TornEdge side="top" seed={5} />
-        <div className="mx-auto flex min-h-[100svh] max-w-5xl items-center px-6 py-32">
+        <div className="mx-auto flex min-h-[100svh] max-w-5xl items-center px-6 py-28">
           <figure className="relative mx-auto max-w-4xl px-6 py-14 md:px-16 md:py-20">
             <OrnateFrame size="lg" />
             <figcaption className="text-center">
-              <span className="title-gothic text-5xl md:text-7xl">A Máscara</span>
+              <span className="title-display text-4xl md:text-5xl">A Máscara</span>
             </figcaption>
             <blockquote className="mt-10 text-center font-display text-xl leading-[1.55] text-ink-ivory italic md:text-[1.7rem]">
               {MASQUERADE_TEXT}
@@ -185,8 +183,8 @@ export default function LandingPage() {
 
       {/* Sobre Vampiro: A Máscara */}
       <ParallaxSection image={SECTION_IMAGES.sistema}>
-        <div className="mx-auto max-w-3xl px-6 py-32 text-center md:py-44">
-          <h2 className="title-gothic text-5xl md:text-7xl">Vampiro: A Máscara</h2>
+        <div className="mx-auto flex min-h-[100svh] max-w-3xl flex-col justify-center px-6 py-28 text-center">
+          <h2 className="title-display text-4xl md:text-5xl">Vampiro: A Máscara</h2>
           <LoreDivider className="mx-auto my-10 max-w-xs" />
           <p className="text-pretty text-lg text-ink-ivory/85">
             Vampiro: A Máscara é um RPG de horror pessoal e político: jogadores interpretam vampiros que lutam
@@ -203,9 +201,9 @@ export default function LandingPage() {
 
       {/* Como o arquivo funciona — sequência real */}
       <ParallaxSection image={SECTION_IMAGES.arquivo} tone="wine">
-        <div className="mx-auto max-w-5xl px-6 py-32 md:py-40">
+        <div className="mx-auto flex min-h-[100svh] max-w-5xl flex-col justify-center px-6 py-28">
           <div className="text-center">
-            <h2 className="title-gothic text-5xl md:text-7xl">Como o arquivo funciona</h2>
+            <h2 className="title-display text-4xl md:text-5xl">Como o arquivo funciona</h2>
             <p className="mx-auto mt-4 max-w-md text-ink-muted">
               Do primeiro nome à galeria pública, cada personagem passa pelas mesmas três etapas.
             </p>
@@ -226,11 +224,10 @@ export default function LandingPage() {
 
       {/* Convite para o Discord */}
       <ParallaxSection image={SECTION_IMAGES.discord} overlay="crimson">
-        <BloodSplatter edge="top" seed={21} tone="ink" clusters={5} />
         <EmberField density={0.7} />
-        <div className="relative mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-center gap-8 px-6 py-40 text-center">
-          <h2 className="title-gothic text-6xl md:text-8xl">
-            <span className="block font-badge text-2xl tracking-[0.06em] text-ornament-gold [text-shadow:none] md:text-3xl">@here</span>
+        <div className="relative mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-center gap-7 px-6 py-28 text-center">
+          <h2 className="title-display text-5xl md:text-6xl">
+            <span className="mb-4 block font-badge text-2xl tracking-[0.06em] text-ornament-gold md:text-3xl">@here</span>
             A crônica está aberta.
           </h2>
           <p className="max-w-xl text-pretty text-lg text-ink-ivory/90">

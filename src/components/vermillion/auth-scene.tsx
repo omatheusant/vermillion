@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
@@ -15,7 +14,10 @@ export function AuthScene({
   intro,
   children,
   caption = "Londres, 2027. A cidade dorme; o arquivo, não.",
+  image = "entrada",
 }: {
+  /** Arte do painel em `public/backgrounds/` (sem extensão); cai na foto do hero se faltar. */
+  image?: string;
   title: string;
   intro?: ReactNode;
   children: ReactNode;
@@ -24,7 +26,10 @@ export function AuthScene({
   return (
     <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
       <div aria-hidden="true" className="relative hidden overflow-hidden border-r border-border/60 lg:block">
-        <Image src="/hero.webp" alt="" fill sizes="50vw" className="object-cover object-[88%_center]" />
+        <div
+          className="absolute inset-0 bg-cover bg-[position:88%_center] bg-no-repeat"
+          style={{ backgroundImage: `url("/backgrounds/${image}.webp"), url("/hero.webp")` }}
+        />
         <div
           className="absolute inset-0"
           style={{
@@ -51,7 +56,7 @@ export function AuthScene({
           }}
         />
         <div className="relative w-full max-w-sm">
-          <h1 className="title-gothic text-5xl md:text-6xl">{title}</h1>
+          <h1 className="title-display text-4xl md:text-5xl">{title}</h1>
           {intro ? <div className="mt-4 text-pretty text-sm leading-relaxed text-ink-muted">{intro}</div> : null}
           <div className="gold-rule mt-8 mb-8" />
           {children}

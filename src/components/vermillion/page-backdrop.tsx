@@ -1,0 +1,34 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { backdropUrl, resolveBackdrop } from "@/lib/page-backdrops";
+
+const VEIL = {
+  showcase:
+    "radial-gradient(ellipse 120% 90% at 50% 20%, transparent 30%, color-mix(in oklab, var(--bg-obsidian) 85%, transparent) 100%)," +
+    "linear-gradient(to bottom, color-mix(in oklab, var(--bg-obsidian) 45%, transparent), color-mix(in oklab, var(--bg-obsidian) 80%, transparent))",
+  work:
+    "radial-gradient(ellipse 120% 90% at 50% 20%, transparent 30%, color-mix(in oklab, var(--bg-obsidian) 88%, transparent) 100%)," +
+    "linear-gradient(to bottom, color-mix(in oklab, var(--bg-obsidian) 66%, transparent), color-mix(in oklab, var(--bg-obsidian) 88%, transparent))",
+} as const;
+
+/**
+ * Arte de fundo fixa da página atual (ver `src/lib/page-backdrops.ts`),
+ * sob um véu escuro que preserva o contraste do texto. Fica presa à tela
+ * (elemento `fixed`, funciona também no iOS) enquanto o conteúdo rola.
+ */
+export function PageBackdrop() {
+  const pathname = usePathname();
+  const backdrop = resolveBackdrop(pathname);
+  if (!backdrop) return null;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: backdrop.layers.map((n) => `url("${backdropUrl(n)}")`).join(", ") }}
+      />
+      <div className="absolute inset-0" style={{ background: VEIL[backdrop.tone] }} />
+    </div>
+  );
+}

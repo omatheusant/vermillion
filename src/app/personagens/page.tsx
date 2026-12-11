@@ -12,7 +12,7 @@ export default async function GaleriaPage() {
   const characters = await getPublicGallery();
 
   return (
-    <GothicShell splatter>
+    <GothicShell>
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
         <PageHeader
           title="Os Condenados"

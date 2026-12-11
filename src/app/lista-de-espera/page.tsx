@@ -7,6 +7,7 @@ export default function ListaDeEsperaPage() {
     <GothicShell>
       <AuthScene
         title="Entre na lista de espera."
+        image="lista-de-espera"
         caption="A crônica abre em janeiro. Até lá, os portões seguem fechados."
         intro={
           <>

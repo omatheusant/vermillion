@@ -17,7 +17,6 @@
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-badge: var(--font-badge);
-  --font-gothic: var(--font-gothic);
   --font-mono: var(--font-sans);
   --font-heading: var(--font-display);
 
@@ -393,21 +392,17 @@ h3 {
 }
 
 /* ------------------------------------------------------------------
-   Identidade "sangue" (11/12/2026, decisão do usuário): carmesim forte,
-   blackletter nos títulos de impacto, respingos e papel rasgado.
+   Identidade escura (11/12/2026): títulos em Cormorant, papel rasgado,
+   seções banhadas em carmesim, plano de fundo por página.
 ------------------------------------------------------------------- */
 
-/* Título de impacto em blackletter. Brilho vermelho com deslocamento
-   (profundidade), nunca halo centrado. */
-.title-gothic {
-  font-family: var(--font-gothic);
-  font-weight: 600;
+/* Título de impacto: Cormorant, sem brilho nem contorno. */
+.title-display {
+  font-family: var(--font-display);
+  font-weight: 500;
   letter-spacing: -0.01em;
-  line-height: 0.95;
+  line-height: 1.05;
   color: var(--ink-ivory);
-  text-shadow:
-    0 2px 0 color-mix(in oklab, var(--accent-crimson-deep) 70%, black),
-    0 14px 40px color-mix(in oklab, var(--accent-crimson-deep) 55%, transparent);
 }
 
 /* Faixa banhada em carmesim (estilo Vampyr): fundo vermelho profundo com
@@ -448,3 +443,71 @@ h3 {
 }
 .animate-fog-a { animation: fog-a 38s ease-in-out infinite alternate; }
 .animate-fog-b { animation: fog-b 52s ease-in-out infinite alternate; }
+
+/* Equalizador do controle de música ambiente. */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.animate-eq { animation: eq 1.1s var(--ease-in-out) infinite; }
+
+/*
+  Cursor estático (1º quadro de public/cursors/vermillion_cursor.gif):
+  vale antes do JS carregar e sob prefers-reduced-motion. Com JS e mouse,
+  AnimatedCursor esconde o nativo e desenha a versão animada.
+*/
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: url("/cursors/vermillion-cursor-static.png") 1 1, auto;
+    cursor: image-set(url("/cursors/vermillion-cursor-static.png") 1x, url("/cursors/vermillion-cursor-static@2x.png") 2x) 1 1, auto;
+  }
+  a,
+  button,
+  [role="button"],
+  [role="slider"],
+  [role="tab"],
+  label[for],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Cursor animado ativo: nativo escondido, exceto em campos de texto. */
+.animated-cursor,
+.animated-cursor * {
+  cursor: none !important;
+}
+.animated-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+.vermillion-cursor {
+  margin: -1px 0 0 -1px;
+}
+.vermillion-cursor img {
+  display: block;
+  transform-origin: 1px 1px;
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 120ms var(--ease-out);
+}
+.vermillion-cursor[data-state="hidden"] img {
+  opacity: 0;
+}
+.vermillion-cursor[data-state="hover"] img {
+  transform: scale(1.15);
+  filter: drop-shadow(0 2px 6px color-mix(in oklab, var(--accent-crimson-bright) 60%, transparent));
+}
+.vermillion-cursor[data-pressed="true"] img {
+  transform: scale(0.88);
+}

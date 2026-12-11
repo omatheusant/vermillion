@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { VermillionWordmark } from "@/components/vermillion/vermillion-wordmark";
 import { SiteHeader } from "@/components/vermillion/shell/site-header";
+import { PageBackdrop } from "@/components/vermillion/page-backdrop";
 import { PublicActions } from "@/components/vermillion/shell/public-actions";
-import { BloodSplatter } from "@/components/vermillion/blood/blood-splatter";
 import { DISCORD_INVITE_URL, PUBLIC_NAV, type SiteNavItem } from "@/lib/site-nav";
 
 export type GothicShellNavItem = SiteNavItem;
@@ -24,10 +24,7 @@ export function GothicShell({
   actions,
   bare = false,
   homeHref,
-  splatter = false,
 }: {
-  /** Sangue escorrendo do topo da página (páginas de vitrine, não telas de trabalho). */
-  splatter?: boolean;
   children: ReactNode;
   navItems?: SiteNavItem[];
   actions?: ReactNode;
@@ -37,7 +34,8 @@ export function GothicShell({
   const resolvedActions = bare ? null : (actions ?? <PublicActions />);
 
   return (
-    <div className="page-vignette flex min-h-screen flex-col">
+    <div className="page-vignette relative isolate flex min-h-screen flex-col">
+      <PageBackdrop />
       <a
         href="#conteudo"
         className="sr-only z-[60] rounded-sm bg-surface-wine px-4 py-2 text-sm text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -47,7 +45,6 @@ export function GothicShell({
       <SiteHeader navItems={navItems} actions={resolvedActions} homeHref={homeHref} />
 
       <main id="conteudo" className="relative flex-1 pt-16">
-        {splatter ? <BloodSplatter edge="top" seed={17} clusters={3} className="top-16 opacity-80" /> : null}
         {children}
       </main>
 
