@@ -229,9 +229,12 @@ function handleSelection(
   later(interaction, async () => {
     const { npcs, scenes } = await loadCatalog(createAdminClient());
     const next = applySelection(state, action, interaction.data?.values?.[0]);
-    // Depois de escolher (inclusive num resultado de busca), os menus
-    // completos voltam com o item escolhido marcado.
-    await editOriginal(interaction, renderSelectionMessage(next, npcs, scenes));
+    // Depois de escolher (inclusive num resultado de busca), o menu volta
+    // à página normal já posicionada no item escolhido.
+    await editOriginal(
+      interaction,
+      renderSelectionMessage(next, npcs, scenes, { focusSelected: action === "npc" || action === "scene" }),
+    );
   });
 
   return { type: InteractionResponseType.DeferredUpdateMessage };
@@ -256,6 +259,7 @@ function handleSearch(
       await editOriginal(
         interaction,
         renderSelectionMessage(next, npcs, scenes, {
+          focusSelected: true,
           notice: `${target === "npc" ? "NPC" : "Cenário"} encontrado e selecionado: ${match.name}`,
         }),
       );
