@@ -13,7 +13,7 @@ function ClanSigil({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full border border-ornament-gold/50 bg-surface-wine font-display text-3xl text-ornament-gold shadow-[0_0_0_4px_var(--bg-obsidian),0_0_0_5px_color-mix(in_oklab,var(--ornament-gold)_25%,transparent)] md:size-20 md:text-4xl"
+      className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full border border-ornament-gold/50 bg-surface-wine font-gothic text-3xl text-accent-crimson-bright shadow-[0_0_0_4px_var(--bg-obsidian),0_0_0_5px_color-mix(in_oklab,var(--ornament-gold)_25%,transparent)] md:size-20 md:text-4xl"
     >
       {name.charAt(0)}
     </span>
@@ -29,7 +29,7 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
       <header className="flex items-center gap-6">
         <ClanSigil name={clan.name} />
         <div className="min-w-0">
-          <h2 id={`${clan.id}-titulo`} className="font-display text-4xl leading-none font-medium text-foreground md:text-6xl">
+          <h2 id={`${clan.id}-titulo`} className="title-gothic text-5xl md:text-7xl">
             {clan.name}
           </h2>
           {clan.epithet ? <p className="mt-2 font-display text-lg text-ink-muted italic">{clan.epithet}</p> : null}
@@ -85,15 +85,10 @@ export default async function CodicePage() {
   const clans = await getCodexClans();
 
   return (
-    <GothicShell>
+    <GothicShell splatter>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <header className="grid gap-8 pt-20 pb-12 md:grid-cols-[1fr_auto] md:items-end md:pt-28">
-          <div>
-            <span className="marginalia">Compêndio da crônica</span>
-            <h1 className="mt-4 font-display text-6xl leading-[0.95] font-medium text-foreground md:text-8xl">
-              O Códice
-            </h1>
-          </div>
+          <h1 className="title-gothic text-7xl md:text-9xl">O Códice</h1>
           <p className="max-w-sm text-pretty text-ink-muted md:pb-3">
             Os clãs da noite londrina, nas palavras dos narradores de Vermillion. Resumos autorais, nunca o texto
             integral do livro, cada um com sua fonte registrada.

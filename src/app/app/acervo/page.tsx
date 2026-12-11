@@ -21,7 +21,6 @@ export default async function AcervoPage() {
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
         <PageHeader
-          eyebrow="Biblioteca da crônica"
           title="O Acervo"
           description="Guias e materiais de apoio autorais do Vermillion, organizados por tema — leia direto aqui ou baixe o PDF."
         />

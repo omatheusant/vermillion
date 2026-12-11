@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { VermillionWordmark } from "@/components/vermillion/vermillion-wordmark";
 import { SiteHeader } from "@/components/vermillion/shell/site-header";
 import { PublicActions } from "@/components/vermillion/shell/public-actions";
+import { BloodSplatter } from "@/components/vermillion/blood/blood-splatter";
 import { DISCORD_INVITE_URL, PUBLIC_NAV, type SiteNavItem } from "@/lib/site-nav";
 
 export type GothicShellNavItem = SiteNavItem;
@@ -23,7 +24,10 @@ export function GothicShell({
   actions,
   bare = false,
   homeHref,
+  splatter = false,
 }: {
+  /** Sangue escorrendo do topo da página (páginas de vitrine, não telas de trabalho). */
+  splatter?: boolean;
   children: ReactNode;
   navItems?: SiteNavItem[];
   actions?: ReactNode;
@@ -42,7 +46,8 @@ export function GothicShell({
       </a>
       <SiteHeader navItems={navItems} actions={resolvedActions} homeHref={homeHref} />
 
-      <main id="conteudo" className="flex-1 pt-16">
+      <main id="conteudo" className="relative flex-1 pt-16">
+        {splatter ? <BloodSplatter edge="top" seed={17} clusters={3} className="top-16 opacity-80" /> : null}
         {children}
       </main>
 

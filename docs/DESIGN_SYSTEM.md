@@ -74,3 +74,14 @@ Lista completa de componentes no documento mestre. Notas específicas:
 ## 7. Tokens Tailwind (referência de implementação, Fase B)
 
 Mapeamento direto dos tokens da seção 1 para `tailwind.config.ts` (`theme.extend.colors`) e CSS vars em `globals.css`, para permitir both uso utilitário (`bg-surface-ebony`) e troca futura de tema sem reescrever componentes.
+
+## 8. Revisão de identidade "sangue" (11/12/2026 — decisão do usuário)
+
+Substitui, onde conflitar, as regras de moderação acima. Escolhas feitas pelo usuário entre opções apresentadas, guiadas pelas referências em `references/design/`:
+
+- **Tipografia de impacto**: **Grenze Gotisch** (blackletter moderna, `--font-gothic`, classe `.title-gothic`) em títulos de página, de seção da landing, nome do personagem e títulos de autenticação. Cormorant segue em subtítulos, citações e cards; Manrope no corpo; Cinzel só em insígnias. Telas de trabalho (wizard, Conselho) continuam em Cormorant.
+- **Carmesim forte**: a regra "um destaque carmesim por dossiê" deixa de valer nas telas de vitrine. Permitidos: respingos de sangue (`BloodSplatter`, só escorrendo de bordas superiores), papel rasgado (`TornEdge`), seções banhadas em carmesim (`ParallaxSection overlay="crimson"`) e brilho vermelho deslocado atrás dos títulos. Texto sobre carmesim é sempre marfim; botão primário sobre carmesim vira marfim com texto obsidiana.
+- **Atmosfera**: brasas em Canvas (`EmberField`, pausa fora da tela e com aba oculta) e névoa CSS (`FogDrift`) no hero, no convite do Discord e no painel da autenticação. Nada disso monta sob `prefers-reduced-motion`.
+- **Parallax**: `HeroParallax` (camadas de fundo/primeiro plano/conteúdo) e `ParallaxSection` (imagem de janela presa por seção). Imagens em `public/sections/` — ver `docs/design/redesign-plan.md` §15.
+- **Movimento**: curvas `--ease-out`/`--ease-in-out`/`--ease-drawer`; todo controle pressionável escala para 0.97 no clique; hover só com ponteiro fino.
+- **Sem rótulos acima de títulos** (eyebrows): o `PageHeader` não renderiza mais `eyebrow`.

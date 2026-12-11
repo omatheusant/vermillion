@@ -23,7 +23,6 @@ export default async function MeuGrimorioPage() {
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
         <PageHeader
-          eyebrow="Meu Grimório"
           title="Um nome, sempre à mão."
           description="Rascunho, ficha em avaliação ou personagem aprovado — tudo o que você ainda não arquivou."
         />

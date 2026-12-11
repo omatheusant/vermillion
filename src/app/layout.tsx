@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope, Cinzel } from "next/font/google";
+import { Cormorant_Garamond, Manrope, Cinzel, Grenze_Gotisch } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -13,6 +13,13 @@ const manrope = Manrope({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+});
+
+/** Blackletter moderna — só títulos de impacto (docs/DESIGN_SYSTEM.md §2). */
+const grenze = Grenze_Gotisch({
+  variable: "--font-gothic",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
 const cinzel = Cinzel({
@@ -34,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${cormorant.variable} ${manrope.variable} ${cinzel.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${manrope.variable} ${cinzel.variable} ${grenze.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">

@@ -4,14 +4,14 @@ import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 
 export default function NotFound() {
   return (
-    <GothicShell>
+    <GothicShell splatter>
       <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-3xl items-center px-4 py-24 sm:px-6">
         <div className="relative w-full px-6 py-16 text-center md:px-16">
           <OrnateFrame size="lg" />
-          <p aria-hidden="true" className="font-display text-[7rem] leading-none text-ornament-gold/30 tabular md:text-[10rem]">
+          <p aria-hidden="true" className="font-gothic text-[7rem] leading-none text-accent-crimson-deep md:text-[10rem]">
             404
           </p>
-          <h1 className="mt-4 font-display text-4xl font-medium text-foreground md:text-5xl">
+          <h1 className="title-gothic mt-4 text-4xl md:text-6xl">
             Este registro não consta no arquivo.
           </h1>
           <p className="mx-auto mt-4 max-w-md text-pretty text-ink-muted">

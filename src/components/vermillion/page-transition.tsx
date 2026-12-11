@@ -23,9 +23,9 @@ export function PageTransition({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, ease: "easeOut", delay }}
+      initial={{ opacity: 0, transform: "translateY(14px)", filter: "blur(6px)" }}
+      animate={{ opacity: 1, transform: "translateY(0px)", filter: "blur(0px)" }}
+      transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1], delay }}
     >
       {children}
     </motion.div>

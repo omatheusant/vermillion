@@ -12,10 +12,9 @@ export default async function GaleriaPage() {
   const characters = await getPublicGallery();
 
   return (
-    <GothicShell>
+    <GothicShell splatter>
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
         <PageHeader
-          eyebrow="Galeria pública"
           title="Os Condenados"
           description="Personagens publicados pelos próprios jogadores, aprovados pelo Conselho — só o que cada um decidiu revelar."
         />

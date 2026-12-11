@@ -17,10 +17,12 @@
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-badge: var(--font-badge);
+  --font-gothic: var(--font-gothic);
   --font-mono: var(--font-sans);
   --font-heading: var(--font-display);
 
   --color-ink-muted: var(--ink-muted);
+  --color-ink-ivory: var(--ink-ivory);
   --color-ornament-gold: var(--ornament-gold);
   --color-ornament-gold-soft: var(--ornament-gold-soft);
   --color-accent-crimson-deep: var(--accent-crimson-deep);
@@ -103,6 +105,12 @@
   --chart-4: var(--accent-crimson-bright);
   --chart-5: var(--surface-wine);
   --radius: 0.25rem;
+
+  /* Curvas de movimento (Emil Kowalski) — ease-out forte para entrada,
+     ease-in-out para deslocamento na tela. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --sidebar: var(--surface-ebony);
   --sidebar-foreground: var(--ink-ivory);
   --sidebar-primary: var(--accent-crimson-deep);
@@ -383,3 +391,60 @@ h3 {
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   Identidade "sangue" (11/12/2026, decisão do usuário): carmesim forte,
+   blackletter nos títulos de impacto, respingos e papel rasgado.
+------------------------------------------------------------------- */
+
+/* Título de impacto em blackletter. Brilho vermelho com deslocamento
+   (profundidade), nunca halo centrado. */
+.title-gothic {
+  font-family: var(--font-gothic);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  color: var(--ink-ivory);
+  text-shadow:
+    0 2px 0 color-mix(in oklab, var(--accent-crimson-deep) 70%, black),
+    0 14px 40px color-mix(in oklab, var(--accent-crimson-deep) 55%, transparent);
+}
+
+/* Faixa banhada em carmesim (estilo Vampyr): fundo vermelho profundo com
+   luz no centro e borda escura. Texto sempre marfim por cima (6.3:1). */
+.crimson-band {
+  background:
+    radial-gradient(ellipse 70% 90% at 50% 40%, color-mix(in oklab, var(--accent-crimson-bright) 38%, var(--accent-crimson-deep)) 0%, var(--accent-crimson-deep) 45%, color-mix(in oklab, var(--accent-crimson-deep) 45%, black) 100%);
+  color: var(--ink-ivory);
+}
+
+/* Pressão: todo controle pressionável responde ao clique. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, [role="button"], a[class*="bg-primary"], a[class*="border"], .press) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+  }
+  :where(button:not(:disabled), [role="button"], a[class*="bg-primary"], .press):active {
+    transform: scale(0.97);
+  }
+}
+
+/* Hover só onde existe ponteiro fino — toque não fica "preso" em hover. */
+@media (hover: none) {
+  .hover-lift-glow:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@keyframes fog-a {
+  from { transform: translate3d(-6%, 0, 0); }
+  to { transform: translate3d(6%, -2%, 0); }
+}
+@keyframes fog-b {
+  from { transform: translate3d(5%, 0, 0); }
+  to { transform: translate3d(-7%, 1%, 0); }
+}
+.animate-fog-a { animation: fog-a 38s ease-in-out infinite alternate; }
+.animate-fog-b { animation: fog-b 52s ease-in-out infinite alternate; }

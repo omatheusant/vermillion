@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
+import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
 
 /**
  * Cena das telas de entrada (login, cadastro, senha, lista de espera):
@@ -32,8 +33,10 @@ export function AuthScene({
               "linear-gradient(to left, color-mix(in oklab, var(--bg-obsidian) 70%, transparent), transparent 40%)",
           }}
         />
+        <div className="absolute inset-0 bg-accent-crimson-deep/40 mix-blend-multiply" />
+        <EmberField density={0.6} />
         <FilmGrainOverlay opacity={0.05} />
-        <p className="absolute right-12 bottom-12 left-12 max-w-sm font-display text-2xl leading-snug text-ink-ivory/90">
+        <p className="absolute right-12 bottom-12 left-12 max-w-sm font-display text-3xl leading-snug text-ink-ivory italic">
           {caption}
         </p>
       </div>
@@ -48,7 +51,7 @@ export function AuthScene({
           }}
         />
         <div className="relative w-full max-w-sm">
-          <h1 className="font-display text-4xl leading-tight font-medium text-foreground md:text-5xl">{title}</h1>
+          <h1 className="title-gothic text-5xl md:text-6xl">{title}</h1>
           {intro ? <div className="mt-4 text-pretty text-sm leading-relaxed text-ink-muted">{intro}</div> : null}
           <div className="gold-rule mt-8 mb-8" />
           {children}

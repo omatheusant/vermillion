@@ -26,12 +26,16 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
   const { profile, characters } = result;
 
   return (
-    <GothicShell>
+    <GothicShell splatter>
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
         <PageHeader
-          eyebrow={`@${profile.username}`}
           title={profile.display_name || `@${profile.username}`}
-          description={profile.bio ?? undefined}
+          description={
+            <>
+              {profile.display_name ? <p className="text-sm text-ink-muted">@{profile.username}</p> : null}
+              {profile.bio ? <p className="mt-3">{profile.bio}</p> : null}
+            </>
+          }
         />
 
         <div className="flex items-baseline justify-between gap-4">

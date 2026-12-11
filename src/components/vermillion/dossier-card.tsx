@@ -48,7 +48,7 @@ export function DossierCard({
                 "radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in oklab, var(--accent-crimson-deep) 28%, transparent), transparent 70%), var(--surface-wine)",
             }}
           >
-            <span className="font-display text-8xl text-ornament-gold/40 transition-colors duration-300 group-hover:text-ornament-gold/70">
+            <span className="font-gothic text-8xl text-accent-crimson-bright/45 transition-colors duration-300 group-hover:text-accent-crimson-bright/80">
               {name.charAt(0)}
             </span>
           </div>

@@ -44,7 +44,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
   ];
 
   return (
-    <GothicShell>
+    <GothicShell splatter>
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 md:pt-20">
         <Link href="/personagens" className="link-gilded text-sm text-ink-muted">
           Voltar para Os Condenados
@@ -66,7 +66,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
                       "radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in oklab, var(--accent-crimson-deep) 30%, transparent), transparent 70%)",
                   }}
                 >
-                  <span className="font-display text-[10rem] leading-none text-ornament-gold/40">{character.name.charAt(0)}</span>
+                  <span className="font-gothic text-[10rem] leading-none text-accent-crimson-bright/50">{character.name.charAt(0)}</span>
                 </div>
               )}
               <OrnateFrame size="md" className="m-3" />
@@ -76,7 +76,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
           {/* Dossiê */}
           <div className="min-w-0">
             <span className="marginalia">{lineageLabel}</span>
-            <h1 className="mt-3 font-display text-5xl leading-[1.02] font-medium text-foreground md:text-7xl">
+            <h1 className="title-gothic mt-3 text-6xl md:text-8xl">
               {character.name}
             </h1>
             {owner?.username ? (

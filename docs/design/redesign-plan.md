@@ -173,3 +173,18 @@ Revisão do site inteiro com a skill `frontend-design` e componentes do registry
 - **Autenticação e lista de espera**: `AuthScene` em duas metades (foto + formulário).
 - **Área logada**: `PageHeader` comum; Início com faixa de números; estado vazio do Grimório emoldurado; Ficha Viva com bolinhas (`DotRating`) em Atributos/Perícias/Disciplinas/Vantagens e Condição em painéis.
 - **404 temática** (`not-found.tsx`, antes caía na página branca do Next) e `loading.tsx` com esqueleto na galeria.
+
+## 15. Imagens de fundo da landing (parallax)
+
+Arquivos em `public/sections/`, WebP, qualidade ~80, idealmente ≤ 450 KB cada. Enquanto um arquivo não existir, a seção mostra um degradê de reserva.
+
+| Arquivo | Seção | Desktop | Mobile (opcional, sufixo `-mobile`) |
+|---|---|---|---|
+| `/hero.webp` (substitui o atual) | Hero | 2560×1440 | 1080×1920 |
+| `hero-foreground.webp` | Hero, camada próxima (PNG/WebP com transparência) | 2560×1440 | — |
+| `cronica.webp` | O que é Vermillion | 2560×1440 | 1080×1920 |
+| `londres.webp` | Londres, 2027 | 2560×1440 | 1080×1920 |
+| `mascara.webp` | A Máscara (banhada em carmesim) | 2560×1440 | 1080×1920 |
+| `sistema.webp` | Vampiro: A Máscara | 2560×1440 | 1080×1920 |
+| `arquivo.webp` | Como o arquivo funciona | 2560×1440 | 1080×1920 |
+| `discord.webp` | Convite do Discord (banhada em carmesim) | 2560×1440 | 1080×1920 |

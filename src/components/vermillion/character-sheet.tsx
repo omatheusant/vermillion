@@ -55,7 +55,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           ) : null}
           <div>
             <span className="marginalia">{lineageLabel}</span>
-            <h1 className="mt-2 font-display text-4xl leading-[1.05] font-medium text-foreground md:text-5xl">{character.name}</h1>
+            <h1 className="title-gothic mt-2 text-5xl md:text-6xl">{character.name}</h1>
             {details?.concept ? <p className="mt-2 max-w-xl font-display text-lg leading-snug text-ink-muted md:text-xl">{details.concept}</p> : null}
           </div>
         </div>
