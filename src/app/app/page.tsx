@@ -3,7 +3,7 @@ import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { CharacterRoster } from "@/components/vermillion/character-roster";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { AvatarUploader } from "@/components/vermillion/avatar-uploader";
 import { listMyCharacters } from "@/lib/characters";
 import { getMyAvatarSignedUrl } from "@/lib/profile";
@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   const remainingSlots = Math.max(0, 1 - characters.length);
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       <div className="mx-auto max-w-6xl px-6 py-12">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2">
@@ -42,7 +42,6 @@ export default async function DashboardPage() {
             <p className="mt-2 font-display text-4xl text-foreground">
               {remainingSlots} <span className="text-lg text-ink-muted">/ 1</span>
             </p>
-            <p className="mt-1 text-xs text-ink-muted">+ 1 slot bloqueado (em breve)</p>
           </VelvetCard>
           <VelvetCard>
             <p className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">

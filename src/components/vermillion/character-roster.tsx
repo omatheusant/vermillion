@@ -1,25 +1,23 @@
 import Link from "next/link";
-import { Lock, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { CharacterCard } from "@/components/vermillion/character-card";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import type { CharacterSummary } from "@/types/character";
 
 const MAX_USABLE_SLOTS = 1;
-const TOTAL_SLOTS = 2;
 
 /**
- * Grade de 2 slots: até MAX_USABLE_SLOTS personagens ativos + o
- * restante sempre bloqueado com cadeado (2º slot ainda não liberado).
- * O teto real é reforçado atomicamente no banco (ADR 0002) — este
- * componente só reflete o estado, nunca decide o limite.
+ * Grade de personagens ativos (hoje, 1 por jogador). O teto real é
+ * reforçado atomicamente no banco (ADR 0002) — este componente só
+ * reflete o estado, nunca decide o limite. O 2º slot existe no banco
+ * mas fica oculto da UI até ser liberado.
  */
 export function CharacterRoster({ characters }: { characters: CharacterSummary[] }) {
   const openSlots = Math.max(0, MAX_USABLE_SLOTS - characters.length);
-  const lockedSlots = Math.max(0, TOTAL_SLOTS - characters.length - openSlots);
 
   if (characters.length === 0) {
     return (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
         <VelvetCard className="flex flex-col items-center gap-4 py-16 text-center">
           <p className="font-display text-2xl text-foreground">
             Nenhum personagem ainda.
@@ -36,7 +34,6 @@ export function CharacterRoster({ characters }: { characters: CharacterSummary[]
             Começar meu Abraço
           </Link>
         </VelvetCard>
-        <LockedSlotCard />
       </div>
     );
   }
@@ -58,21 +55,6 @@ export function CharacterRoster({ characters }: { characters: CharacterSummary[]
           </span>
         </Link>
       ))}
-      {Array.from({ length: lockedSlots }).map((_, index) => (
-        <LockedSlotCard key={`locked-${index}`} />
-      ))}
-    </div>
-  );
-}
-
-function LockedSlotCard() {
-  return (
-    <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-border/50 text-ink-muted/50">
-      <Lock className="size-6" aria-hidden="true" />
-      <span className="font-badge text-xs uppercase tracking-[0.12em]">
-        Slot bloqueado
-      </span>
-      <span className="text-xs">Em breve</span>
     </div>
   );
 }

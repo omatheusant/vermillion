@@ -9,7 +9,7 @@ Base: seção "Experiências e rotas" e "Wizard O Abraço" do documento mestre. 
 | `/` | público (redireciona sessão ativa para `/app/personagens`) | Landing cinematográfica, sem dados reais |
 | `/entrar`, `/cadastro`, `/recuperar-senha` | público | Auth email/senha (ADR 0009) |
 | `/app` | autenticado | Dashboard: slots restantes, rascunhos, status, novidades |
-| `/app/personagens` | autenticado | Meu Grimório — 2 slots (1 cartão ativo + 1 bloqueado com cadeado) |
+| `/app/personagens` | autenticado | Meu Grimório — 1 slot ativo (o 2º slot conceitual fica oculto) |
 | `/app/personagens/novo` | autenticado | Etapa 0 do wizard |
 | `/app/personagens/[id]/editar/[etapa]` | dono do personagem | Wizard, etapas 1–9 |
 | `/app/personagens/[id]` | dono + staff da crônica | Ficha Viva (tabs) |

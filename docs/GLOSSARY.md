@@ -8,7 +8,7 @@ Termos de domínio usados em código (inglês, `snake_case`/`camelCase`) e na UI
 | Narrador | `storyteller` (role em `chronicle_memberships`) | Papel com poder de revisão/aprovação dentro de uma crônica. |
 | O Abraço | wizard de criação (`creation_step`) | Fluxo de 10 etapas (0–9) que produz um personagem submetível. |
 | Rascunho | `status = 'draft'` | Personagem ainda não submetido. |
-| Meu Grimório | rota `/app/personagens` | Listagem dos até 2 slots do jogador (1 ativo liberado + 1 bloqueado). |
+| Meu Grimório | rota `/app/personagens` | Listagem dos personagens ativos do jogador (hoje 1; o 2º slot conceitual fica oculto da UI). |
 | Ficha Viva | rota `/app/personagens/[id]` | Visão pós-criação, com tabs e progressão. |
 | O Conselho | rota `/app/conselho` | Painel de narrador/admin. |
 | Os Condenados | rota `/personagens` | Galeria pública. |

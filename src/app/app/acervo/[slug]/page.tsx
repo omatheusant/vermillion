@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { PdfReader } from "@/components/vermillion/pdf-reader-loader";
 import { requireUser } from "@/lib/characters";
 import { getLibraryDocument } from "@/lib/library";
@@ -26,7 +26,7 @@ export default async function AcervoDocumentoPage({ params }: { params: Promise<
   const categoryLabels = doc.categories.map((slug) => LIBRARY_CATEGORIES[slug].label);
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       <div className="mx-auto max-w-4xl px-6 py-10">
         <Link href="/app/acervo" className="text-xs text-ink-muted hover:text-foreground">
           ← O Acervo

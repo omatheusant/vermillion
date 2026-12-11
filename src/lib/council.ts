@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { requireUser, DEFAULT_CHRONICLE_SLUG } from "@/lib/characters";
 import type { CharacterStatus } from "@/types/character";
@@ -34,6 +35,33 @@ export async function requireCouncilStaff() {
 
   return { supabase, user, chronicle, role: membership.role };
 }
+
+/**
+ * Só para decidir se o atalho "Conselho" aparece no topo — nunca como
+ * autorização (as rotas do Conselho continuam em requireCouncilStaff).
+ * Papel lido de chronicle_memberships, como em requireCouncilStaff.
+ */
+export const isCouncilStaff = cache(async (): Promise<boolean> => {
+  try {
+    const { supabase, user } = await requireUser();
+    const { data: chronicle } = await supabase
+      .from("chronicles")
+      .select("id")
+      .eq("slug", DEFAULT_CHRONICLE_SLUG)
+      .maybeSingle();
+    if (!chronicle) return false;
+
+    const { data: membership } = await supabase
+      .from("chronicle_memberships")
+      .select("role")
+      .eq("chronicle_id", chronicle.id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    return membership?.role === "storyteller" || membership?.role === "admin";
+  } catch {
+    return false;
+  }
+});
 
 export async function getReviewQueue(
   supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],

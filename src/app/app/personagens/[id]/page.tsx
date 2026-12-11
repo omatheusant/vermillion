@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { CharacterSheet } from "@/components/vermillion/character-sheet";
 import { PublishPanel } from "@/components/vermillion/publish-panel";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
@@ -73,7 +73,7 @@ export default async function FichaVivaPage({
   );
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       <div className="mx-auto max-w-6xl px-6 py-10">
         <Link href="/app/personagens" className="text-xs text-ink-muted hover:text-foreground">
           ← Meu Grimório

@@ -1,7 +1,7 @@
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
 import { LibraryShelf } from "@/components/vermillion/library-shelf";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { requireUser } from "@/lib/characters";
 import { getLibraryDocumentsByCategory, listLibraryDocuments } from "@/lib/library";
 import { LIBRARY_CATEGORIES, type LibraryCategorySlug } from "@/lib/library-categories";
@@ -23,7 +23,7 @@ export default async function AcervoPage() {
   const categorySlugs = Object.keys(LIBRARY_CATEGORIES) as LibraryCategorySlug[];
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       <div className="mx-auto max-w-5xl px-6 py-12">
         <header className="mb-8 text-center">
           <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">Biblioteca da crônica</p>

@@ -1,5 +1,5 @@
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { WizardStepIdentity } from "@/components/vermillion/wizard-step-identity";
 import { WizardStepLineage } from "@/components/vermillion/wizard-step-lineage";
 import { WizardStepAttributes } from "@/components/vermillion/wizard-step-attributes";
@@ -245,7 +245,7 @@ export default async function EditarPersonagemPage({
   }
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       {stepContent}
     </GothicShell>
   );

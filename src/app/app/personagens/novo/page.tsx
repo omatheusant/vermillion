@@ -1,8 +1,7 @@
-import { Lock } from "lucide-react";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { listMyCharacters } from "@/lib/characters";
 import { startEmbraceAction } from "./actions";
 
@@ -17,7 +16,7 @@ export default async function NovoPersonagemPage() {
   const canStart = remainingSlots > 0;
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       <div className="mx-auto max-w-2xl px-6 py-16 text-center">
         <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">
           Etapa 0 · Introdução
@@ -44,13 +43,6 @@ export default async function NovoPersonagemPage() {
               <dd className="text-foreground">{remainingSlots} de 1</dd>
             </div>
             <div className="flex justify-between">
-              <dt>Segundo slot</dt>
-              <dd className="flex items-center gap-1 text-ink-muted">
-                <Lock className="size-3" aria-hidden="true" />
-                Bloqueado (em breve)
-              </dd>
-            </div>
-            <div className="flex justify-between">
               <dt>Geração / Potência de Sangue</dt>
               <dd className="text-foreground">Definidas pelo narrador</dd>
             </div>
@@ -73,9 +65,8 @@ export default async function NovoPersonagemPage() {
             </form>
           ) : (
             <p className="text-sm text-accent-crimson-bright">
-              Seu único slot disponível já está ocupado. Arquive seu
-              personagem atual para começar um novo — o segundo slot ainda
-              está bloqueado.
+              Você já tem um personagem ativo. Arquive seu personagem atual
+              para começar um novo.
             </p>
           )}
         </div>

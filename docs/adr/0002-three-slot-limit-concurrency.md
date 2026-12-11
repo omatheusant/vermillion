@@ -25,7 +25,7 @@ O documento mestre exige, em dois pontos diferentes, regras aparentemente confli
 
 ## Atualização (2026-11-22) — teto reduzido para 2 slots, só 1 liberado
 
-Decisão de produto (não motivada por concorrência nem por regra de V5): o teto deixa de ser 3 e passa a ser **2 slots conceituais** por usuário+crônica, dos quais hoje **só o 1º está liberado**. O 2º é sempre exibido na UI bloqueado com cadeado ("em breve"), sem data ou condição de desbloqueio definida — destravar é uma mudança manual de código futura, nunca uma configuração de crônica (o item 1 desta ADR continua valendo: isso não é algo que o narrador ajusta) e nunca um paywall (projeto é zero monetização).
+Decisão de produto (não motivada por concorrência nem por regra de V5): o teto deixa de ser 3 e passa a ser **2 slots conceituais** por usuário+crônica, dos quais hoje **só o 1º está liberado**. **Atualização 2026-12-11:** o 2º slot deixou de aparecer na UI (antes era exibido bloqueado com cadeado, "em breve") — a existência dele é informação oculta para o jogador. Sem data ou condição de desbloqueio definida — destravar é uma mudança manual de código futura, nunca uma configuração de crônica (o item 1 desta ADR continua valendo: isso não é algo que o narrador ajusta) e nunca um paywall (projeto é zero monetização).
 
 Implementação (migration `20261122100001_two_slot_limit_second_locked.sql`):
 

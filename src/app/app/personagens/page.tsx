@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { CharacterRoster } from "@/components/vermillion/character-roster";
-import { SignOutButton } from "@/components/vermillion/auth/sign-out-button";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { listMyCharacters } from "@/lib/characters";
 
 const NAV_ITEMS = [
@@ -15,8 +15,7 @@ const NAV_ITEMS = [
  * Com o teto atual de 1 personagem ativo usável (ADR 0002, 2026-11-22),
  * a aba principal do jogador é a própria Ficha Viva — não uma grade de
  * cards. O Grimório só aparece de fato quando não há personagem (estado
- * vazio) ou, no futuro, se o 2º slot for destravado e houver mais de um
- * ativo.
+ * vazio). O 2º slot existe no banco (ADR 0002), mas fica oculto da UI.
  */
 export default async function MeuGrimorioPage() {
   const characters = await listMyCharacters();
@@ -26,7 +25,7 @@ export default async function MeuGrimorioPage() {
   }
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<SignOutButton />}>
+    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
       <div className="mx-auto max-w-6xl px-6 py-12">
         <header className="mb-8 flex flex-col gap-2">
           <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">
@@ -37,8 +36,7 @@ export default async function MeuGrimorioPage() {
           </h1>
           <p className="max-w-xl text-sm text-ink-muted">
             Rascunho, ficha em avaliação ou personagem aprovado — tudo o que
-            você ainda não arquivou. Um segundo slot já existe, mas ainda
-            está bloqueado.
+            você ainda não arquivou.
           </p>
         </header>
         <CharacterRoster characters={characters} />
