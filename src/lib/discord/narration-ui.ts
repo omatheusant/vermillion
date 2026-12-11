@@ -194,24 +194,73 @@ function navRow(
 // Mensagens
 // ---------------------------------------------------------------
 
-/** Embed fixo do canal #solicitar-narração. */
-export function renderPanelMessage(): MessagePayload {
+/** Conteúdo editável do embed do painel (#solicitar-narração). */
+export interface PanelEmbedContent {
+  title: string;
+  description: string;
+  /** #rrggbb */
+  color: string;
+  footer: string;
+  buttonLabel: string;
+}
+
+/** Limites do Discord para cada campo. */
+export const PANEL_EMBED_LIMITS = {
+  title: 256,
+  description: 4000,
+  footer: 2048,
+  buttonLabel: 80,
+} as const;
+
+export const DEFAULT_PANEL_EMBED: PanelEmbedContent = {
+  title: "🩸 Solicitar narração",
+  description: [
+    "Quer viver uma cena conduzida por um narrador? Clique no botão abaixo e escolha:",
+    "",
+    "**• Cenário** — onde a cena acontece *(obrigatório)*",
+    "**• NPC** — com quem você quer interagir *(opcional; deixe em branco para uma narração solo)*",
+    "**• Motivo** — em poucas palavras, o que seu personagem busca",
+    "",
+    "Um canal privado será aberto só para você e a equipe de narração. Cada jogador pode ter **um pedido aberto por vez**.",
+  ].join("\n"),
+  color: "#7a1020",
+  footer: "",
+  buttonLabel: "Solicitar narração",
+};
+
+/** Campos salvos no banco (null = texto padrão) → conteúdo do embed. */
+export function panelEmbedFromSettings(settings: {
+  panel_embed_title: string | null;
+  panel_embed_description: string | null;
+  panel_embed_color: string | null;
+  panel_embed_footer: string | null;
+  panel_button_label: string | null;
+} | null): PanelEmbedContent {
   return {
-    embeds: [
-      {
-        title: "🩸 Solicitar narração",
-        color: COLOR_CRIMSON,
-        description: [
-          "Quer viver uma cena conduzida por um narrador? Clique no botão abaixo e escolha:",
-          "",
-          "**• Cenário** — onde a cena acontece *(obrigatório)*",
-          "**• NPC** — com quem você quer interagir *(opcional; deixe em branco para uma narração solo)*",
-          "**• Motivo** — em poucas palavras, o que seu personagem busca",
-          "",
-          "Um canal privado será aberto só para você e a equipe de narração. Cada jogador pode ter **um pedido aberto por vez**.",
-        ].join("\n"),
-      },
-    ],
+    title: settings?.panel_embed_title ?? DEFAULT_PANEL_EMBED.title,
+    description: settings?.panel_embed_description ?? DEFAULT_PANEL_EMBED.description,
+    color: settings?.panel_embed_color ?? DEFAULT_PANEL_EMBED.color,
+    footer: settings?.panel_embed_footer ?? DEFAULT_PANEL_EMBED.footer,
+    buttonLabel: settings?.panel_button_label ?? DEFAULT_PANEL_EMBED.buttonLabel,
+  };
+}
+
+export function hexToColorInt(hex: string): number {
+  const parsed = Number.parseInt(hex.replace(/^#/, ""), 16);
+  return Number.isFinite(parsed) ? parsed : COLOR_CRIMSON;
+}
+
+/** Embed fixo do canal do painel, com o botão que inicia o pedido. */
+export function renderPanelMessage(content: PanelEmbedContent = DEFAULT_PANEL_EMBED): MessagePayload {
+  const embed: Embed = {
+    color: hexToColorInt(content.color),
+    ...(content.title.trim() ? { title: content.title.trim() } : {}),
+    ...(content.description.trim() ? { description: content.description } : {}),
+    ...(content.footer.trim() ? { footer: { text: content.footer.trim() } } : {}),
+  };
+
+  return {
+    embeds: [embed],
     components: [
       {
         type: ComponentType.ActionRow,
@@ -219,7 +268,7 @@ export function renderPanelMessage(): MessagePayload {
           {
             type: ComponentType.Button,
             style: ButtonStyle.Danger,
-            label: "Solicitar narração",
+            label: content.buttonLabel.trim() || DEFAULT_PANEL_EMBED.buttonLabel,
             emoji: { name: "🕯️" },
             custom_id: CUSTOM_ID_START,
           },
@@ -369,7 +418,7 @@ export interface TicketView {
 }
 
 /** Mensagem que abre o canal privado (marca @Narradores + jogador). */
-export function renderTicketMessage(ticket: TicketView, narratorRoleId: string, mention: boolean): MessagePayload {
+export function renderTicketMessage(ticket: TicketView, narratorRoleIds: string[], mention: boolean): MessagePayload {
   const claimed = ticket.status === "claimed" && ticket.claimed_by_discord_id;
   const embed: Embed = {
     title: "🩸 Pedido de narração",
@@ -388,9 +437,9 @@ export function renderTicketMessage(ticket: TicketView, narratorRoleId: string, 
   };
 
   return {
-    ...(mention ? { content: `<@&${narratorRoleId}> · <@${ticket.discord_user_id}>` } : {}),
+    ...(mention ? { content: [...narratorRoleIds.map((id) => `<@&${id}>`), `<@${ticket.discord_user_id}>`].join(" · ") } : {}),
     embeds: [embed],
-    allowed_mentions: mention ? { roles: [narratorRoleId], users: [ticket.discord_user_id] } : { parse: [] },
+    allowed_mentions: mention ? { roles: narratorRoleIds, users: [ticket.discord_user_id] } : { parse: [] },
     components: [
       {
         type: ComponentType.ActionRow,

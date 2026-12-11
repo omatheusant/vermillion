@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { ChannelType, listGuildChannels, listGuildRoles } from "./api";
@@ -13,6 +14,8 @@ export async function loadBotSettings(supabase: SupabaseClient<Database>): Promi
 export interface GuildOption {
   id: string;
   label: string;
+  /** Cor do cargo (#rrggbb), quando houver. */
+  color?: string | null;
 }
 
 export interface GuildStructure {
@@ -21,11 +24,20 @@ export interface GuildStructure {
   roles: GuildOption[];
 }
 
-/** Categorias, canais de texto e cargos do servidor, na ordem em que aparecem no Discord. */
-export async function loadGuildStructure(credentials: DiscordCredentials, guildId: string): Promise<GuildStructure> {
+/**
+ * Categorias, canais de texto e cargos do servidor, na ordem em que
+ * aparecem no Discord. cache(): várias seções da mesma página reusam
+ * uma única chamada à API.
+ */
+export function loadGuildStructure(credentials: DiscordCredentials, guildId: string): Promise<GuildStructure> {
+  return loadGuildStructureCached(credentials.botToken, guildId);
+}
+
+// Chave do cache por strings (o objeto de credenciais é recriado a cada chamada).
+const loadGuildStructureCached = cache(async (botToken: string, guildId: string): Promise<GuildStructure> => {
   const [channels, roles] = await Promise.all([
-    listGuildChannels(credentials, guildId),
-    listGuildRoles(credentials, guildId),
+    listGuildChannels({ botToken }, guildId),
+    listGuildRoles({ botToken }, guildId),
   ]);
 
   const categories = channels
@@ -52,6 +64,10 @@ export async function loadGuildStructure(credentials: DiscordCredentials, guildI
     roles: roles
       .filter((r) => r.id !== guildId && !r.managed)
       .sort((a, b) => b.position - a.position)
-      .map((r) => ({ id: r.id, label: `@${r.name}` })),
+      .map((r) => ({
+        id: r.id,
+        label: `@${r.name}`,
+        color: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : null,
+      })),
   };
-}
+});

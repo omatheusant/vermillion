@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
         // Servidor novo: categoria/canal/cargo do antigo não valem mais.
         ...(sameGuild
           ? {}
-          : { narration_category_id: null, panel_channel_id: null, narrator_role_id: null, panel_message_id: null }),
+          : { narration_category_id: null, panel_channel_id: null, narrator_role_ids: [], panel_message_id: null }),
       })
       .eq("id", true);
     if (error) throw error;

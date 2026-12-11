@@ -47,3 +47,25 @@ export async function listNarrationTickets(supabase: SupabaseClient, limit = 200
     .limit(limit);
   return data ?? [];
 }
+
+export interface NarrationTicketStats {
+  open: number;
+  claimed: number;
+  closedLast7Days: number;
+  total: number;
+}
+
+/** Números da visão geral do painel (contagens sem trazer as linhas). */
+export async function getNarrationTicketStats(supabase: SupabaseClient): Promise<NarrationTicketStats> {
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const count = (query: PromiseLike<{ count: number | null }>) => Promise.resolve(query).then((r) => r.count ?? 0);
+  const base = () => supabase.from("narration_tickets").select("id", { count: "exact", head: true });
+
+  const [open, claimed, closedLast7Days, total] = await Promise.all([
+    count(base().eq("status", "open")),
+    count(base().eq("status", "claimed")),
+    count(base().eq("status", "closed").gte("closed_at", weekAgo)),
+    count(base()),
+  ]);
+  return { open, claimed, closedLast7Days, total };
+}

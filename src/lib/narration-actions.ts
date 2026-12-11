@@ -6,7 +6,13 @@ import { requireCouncilStaff } from "@/lib/council";
 import { NARRATION_CATALOG_TABLE, type NarrationCatalogKind } from "@/lib/narration";
 import { buildDiscordConfig, getDiscordCredentials } from "@/lib/discord/config";
 import { DiscordApiError, editChannelMessage, sendChannelMessage } from "@/lib/discord/api";
-import { renderPanelMessage } from "@/lib/discord/narration-ui";
+import {
+  PANEL_EMBED_LIMITS,
+  panelEmbedFromSettings,
+  renderPanelMessage,
+  type PanelEmbedContent,
+} from "@/lib/discord/narration-ui";
+import type { MessagePayload } from "@/lib/discord/types";
 import { loadBotSettings, loadGuildStructure } from "@/lib/discord/settings";
 
 export interface NarrationActionState {
@@ -126,20 +132,21 @@ export async function deleteNarrationCatalogItemAction(
 }
 
 /**
- * Publica o embed com o botão "Solicitar narração" no canal escolhido.
- * Se já existe uma mensagem do painel nesse canal, edita em vez de
- * duplicar; se ela foi apagada, publica de novo.
+ * Publica o embed do painel no canal escolhido, com o texto salvo na
+ * aba Embed. Se já existe uma mensagem do painel nesse canal, edita em
+ * vez de duplicar; se ela foi apagada, publica de novo.
  */
-export async function publishNarrationPanelAction(): Promise<NarrationActionState> {
-  const { supabase } = await requireCouncilStaff();
-
+async function publishPanel(
+  supabase: Awaited<ReturnType<typeof requireCouncilStaff>>["supabase"],
+): Promise<NarrationActionState> {
   const settings = await loadBotSettings(supabase);
   const config = buildDiscordConfig(getDiscordCredentials(), settings);
-  if (!config) return { error: "Termine a configuração do bot antes de publicar o painel." };
+  if (!config) return { error: "Termine a configuração (servidor, categoria, canal e cargos) antes de enviar." };
 
+  const payload = renderPanelMessage(panelEmbedFromSettings(settings));
   let messageId: string;
   try {
-    messageId = await upsertPanelMessage(config, settings?.panel_message_id ?? null);
+    messageId = await upsertPanelMessage(config, settings?.panel_message_id ?? null, payload);
   } catch (error) {
     console.error("[discord-narration]", error);
     return { error: "O Discord recusou a mensagem. Confira se o bot consegue ver e escrever no canal do painel." };
@@ -153,35 +160,40 @@ export async function publishNarrationPanelAction(): Promise<NarrationActionStat
 async function upsertPanelMessage(
   config: NonNullable<ReturnType<typeof buildDiscordConfig>>,
   existingMessageId: string | null,
+  payload: MessagePayload,
 ): Promise<string> {
   if (existingMessageId) {
     try {
-      const edited = await editChannelMessage(config, config.panelChannelId, existingMessageId, renderPanelMessage());
+      const edited = await editChannelMessage(config, config.panelChannelId, existingMessageId, payload);
       return edited.id;
     } catch (error) {
       if (!(error instanceof DiscordApiError && error.status === 404)) throw error;
     }
   }
-  const sent = await sendChannelMessage(config, config.panelChannelId, renderPanelMessage());
+  const sent = await sendChannelMessage(config, config.panelChannelId, payload);
   return sent.id;
 }
 
+const snowflake = z.string().regex(/^\d+$/);
+
 const settingsSchema = z.object({
-  categoryId: z.string().regex(/^\d+$/, "Escolha a categoria."),
-  panelChannelId: z.string().regex(/^\d+$/, "Escolha o canal do painel."),
-  narratorRoleId: z.string().regex(/^\d+$/, "Escolha o cargo dos narradores."),
+  categoryId: z.string().min(1, "Escolha a categoria.").pipe(snowflake),
+  panelChannelId: z.string().min(1, "Escolha o canal do painel.").pipe(snowflake),
+  narratorRoleIds: z
+    .array(snowflake)
+    .min(1, "Escolha pelo menos um cargo para ser marcado.")
+    .max(10, "No máximo 10 cargos."),
 });
 
-/** Salva categoria/canal/cargo, conferindo que existem no servidor conectado. */
-export async function saveDiscordBotSettingsAction(
-  _prevState: NarrationActionState,
-  formData: FormData,
-): Promise<NarrationActionState> {
-  const parsed = settingsSchema.safeParse({
-    categoryId: String(formData.get("categoryId") ?? ""),
-    panelChannelId: String(formData.get("panelChannelId") ?? ""),
-    narratorRoleId: String(formData.get("narratorRoleId") ?? ""),
-  });
+export interface BotSettingsInput {
+  categoryId: string;
+  panelChannelId: string;
+  narratorRoleIds: string[];
+}
+
+/** Salva categoria/canal/cargos, conferindo que existem no servidor conectado. */
+export async function saveDiscordBotSettingsAction(input: BotSettingsInput): Promise<NarrationActionState> {
+  const parsed = settingsSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
   const { supabase } = await requireCouncilStaff();
@@ -196,23 +208,71 @@ export async function saveDiscordBotSettingsAction(
     return { error: "Não consegui ler o servidor. O bot ainda está nele? Tente reconectar." };
   }
 
-  const { categoryId, panelChannelId, narratorRoleId } = parsed.data;
+  const { categoryId, panelChannelId } = parsed.data;
+  const narratorRoleIds = [...new Set(parsed.data.narratorRoleIds)];
   if (!structure.categories.some((c) => c.id === categoryId)) return { error: "Categoria não encontrada no servidor." };
   if (!structure.textChannels.some((c) => c.id === panelChannelId)) return { error: "Canal não encontrado no servidor." };
-  if (!structure.roles.some((r) => r.id === narratorRoleId)) return { error: "Cargo não encontrado no servidor." };
+  if (!narratorRoleIds.every((id) => structure.roles.some((r) => r.id === id))) {
+    return { error: "Algum cargo escolhido não existe mais no servidor." };
+  }
 
   const { error } = await supabase
     .from("discord_bot_settings")
     .update({
       narration_category_id: categoryId,
       panel_channel_id: panelChannelId,
-      narrator_role_id: narratorRoleId,
+      narrator_role_ids: narratorRoleIds,
       // Trocou de canal: a mensagem antiga do painel não é mais editável por lá.
       ...(panelChannelId !== settings.panel_channel_id ? { panel_message_id: null } : {}),
     })
     .eq("id", true);
 
   if (error) return { error: "Não foi possível salvar." };
+  revalidatePath(PANEL_PATH);
+  return { success: true };
+}
+
+const embedSchema = z.object({
+  title: z.string().max(PANEL_EMBED_LIMITS.title, "Título muito longo."),
+  description: z.string().max(PANEL_EMBED_LIMITS.description, "Descrição muito longa."),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Cor inválida."),
+  footer: z.string().max(PANEL_EMBED_LIMITS.footer, "Rodapé muito longo."),
+  buttonLabel: z
+    .string()
+    .trim()
+    .min(1, "O botão precisa de um texto.")
+    .max(PANEL_EMBED_LIMITS.buttonLabel, "Texto do botão muito longo."),
+});
+
+/**
+ * Salva o texto do embed do painel. Com `publish`, já envia (ou atualiza)
+ * a mensagem no canal do painel.
+ */
+export async function savePanelEmbedAction(
+  input: PanelEmbedContent,
+  options: { publish: boolean },
+): Promise<NarrationActionState> {
+  const parsed = embedSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!parsed.data.title.trim() && !parsed.data.description.trim()) {
+    return { error: "Escreva pelo menos um título ou uma descrição." };
+  }
+
+  const { supabase } = await requireCouncilStaff();
+  const { error } = await supabase
+    .from("discord_bot_settings")
+    .update({
+      panel_embed_title: parsed.data.title,
+      panel_embed_description: parsed.data.description,
+      panel_embed_color: parsed.data.color.toLowerCase(),
+      panel_embed_footer: parsed.data.footer,
+      panel_button_label: parsed.data.buttonLabel,
+    })
+    .eq("id", true);
+  if (error) return { error: "Não foi possível salvar o embed." };
+
+  if (options.publish) return publishPanel(supabase);
+
   revalidatePath(PANEL_PATH);
   return { success: true };
 }

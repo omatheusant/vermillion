@@ -27,7 +27,7 @@ export interface DiscordConfig extends DiscordCredentials {
   guildId: string;
   categoryId: string;
   panelChannelId: string;
-  narratorRoleId: string;
+  narratorRoleIds: string[];
 }
 
 export function missingDiscordCredentialKeys(): string[] {
@@ -51,7 +51,7 @@ export function missingSettingsLabels(settings: DiscordBotSettings | null): stri
   if (!settings?.guild_id) missing.push("servidor");
   if (!settings?.narration_category_id) missing.push("categoria dos pedidos");
   if (!settings?.panel_channel_id) missing.push("canal do painel");
-  if (!settings?.narrator_role_id) missing.push("cargo dos narradores");
+  if (!settings?.narrator_role_ids?.length) missing.push("cargos marcados");
   return missing;
 }
 
@@ -65,6 +65,6 @@ export function buildDiscordConfig(
     guildId: settings.guild_id!,
     categoryId: settings.narration_category_id!,
     panelChannelId: settings.panel_channel_id!,
-    narratorRoleId: settings.narrator_role_id!,
+    narratorRoleIds: settings.narrator_role_ids,
   };
 }

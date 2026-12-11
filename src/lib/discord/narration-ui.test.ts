@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_PANEL_EMBED,
   INITIAL_SELECTION,
+  panelEmbedFromSettings,
+  renderPanelMessage,
   NO_NPC_VALUE,
   applySelection,
   buildTranscript,
@@ -110,14 +113,14 @@ describe("ticket", () => {
   };
 
   it("marca @Narradores e o jogador só na abertura", () => {
-    const opened = renderTicketMessage(ticket, "999", true);
-    expect(opened.content).toContain("<@&999>");
-    expect(opened.allowed_mentions).toEqual({ roles: ["999"], users: ["111"] });
-    expect(renderTicketMessage(ticket, "999", false).content).toBeUndefined();
+    const opened = renderTicketMessage(ticket, ["999", "888"], true);
+    expect(opened.content).toBe("<@&999> · <@&888> · <@111>");
+    expect(opened.allowed_mentions).toEqual({ roles: ["999", "888"], users: ["111"] });
+    expect(renderTicketMessage(ticket, ["999"], false).content).toBeUndefined();
   });
 
   it("desativa Assumir depois de assumido", () => {
-    const claimed = renderTicketMessage({ ...ticket, status: "claimed", claimed_by_discord_id: "222" }, "999", false);
+    const claimed = renderTicketMessage({ ...ticket, status: "claimed", claimed_by_discord_id: "222" }, ["999"], false);
     const claim = allComponents(claimed.components).find((c) => c.custom_id?.startsWith("tk:claim"))!;
     expect(claim.disabled).toBe(true);
   });
@@ -154,6 +157,22 @@ describe("ticket", () => {
     expect(text).toContain("[11/12/2026, 17:06] Lord Vlad (@vlad):");
     expect(text).toContain("    Segunda linha");
     expect(text).toContain("[anexo] mapa.png");
+  });
+});
+
+describe("embed do painel", () => {
+  it("usa o texto padrão quando nada foi salvo e respeita o texto personalizado", () => {
+    expect(panelEmbedFromSettings(null)).toEqual(DEFAULT_PANEL_EMBED);
+    const custom = panelEmbedFromSettings({
+      panel_embed_title: "Peça sua cena",
+      panel_embed_description: "Texto livre",
+      panel_embed_color: "#112233",
+      panel_embed_footer: "",
+      panel_button_label: "Pedir",
+    });
+    const message = renderPanelMessage(custom);
+    expect(message.embeds?.[0]).toEqual({ title: "Peça sua cena", description: "Texto livre", color: 0x112233 });
+    expect(allComponents(message.components)[0].label).toBe("Pedir");
   });
 });
 

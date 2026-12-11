@@ -66,7 +66,7 @@ const READ_MESSAGE_HISTORY = 1 << 16;
 const PARTICIPANT = (VIEW_CHANNEL | SEND_MESSAGES | EMBED_LINKS | ATTACH_FILES | READ_MESSAGE_HISTORY).toString();
 export const ADMINISTRATOR = BigInt(1 << 3);
 
-/** Canal privado: @everyone sem acesso; jogador, @Narradores e o próprio bot com acesso. */
+/** Canal privado: @everyone sem acesso; jogador, cargos marcados e o próprio bot com acesso. */
 export function createPrivateChannel(
   config: DiscordConfig,
   name: string,
@@ -85,7 +85,7 @@ export function createPrivateChannel(
       permission_overwrites: [
         { id: config.guildId, type: 0, deny: String(VIEW_CHANNEL), allow: "0" },
         { id: playerId, type: 1, allow: PARTICIPANT, deny: "0" },
-        { id: config.narratorRoleId, type: 0, allow: PARTICIPANT, deny: "0" },
+        ...config.narratorRoleIds.map((roleId) => ({ id: roleId, type: 0, allow: PARTICIPANT, deny: "0" })),
         { id: config.applicationId, type: 1, allow: PARTICIPANT, deny: "0" },
       ],
     },
@@ -167,13 +167,14 @@ export interface GuildRole {
   name: string;
   position: number;
   managed: boolean;
+  color: number;
 }
 
-export function listGuildChannels(credentials: DiscordCredentials, guildId: string) {
+export function listGuildChannels(credentials: { botToken: string }, guildId: string) {
   return discordFetch<GuildChannel[]>(credentials, "GET", `/guilds/${guildId}/channels`);
 }
 
-export function listGuildRoles(credentials: DiscordCredentials, guildId: string) {
+export function listGuildRoles(credentials: { botToken: string }, guildId: string) {
   return discordFetch<GuildRole[]>(credentials, "GET", `/guilds/${guildId}/roles`);
 }
 

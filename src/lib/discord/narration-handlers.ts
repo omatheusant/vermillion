@@ -52,7 +52,7 @@ function ephemeral(content: string): InteractionReply {
 
 function isNarrator(member: DiscordMember | undefined, config: DiscordConfig): boolean {
   if (!member) return false;
-  if (member.roles.includes(config.narratorRoleId)) return true;
+  if (member.roles.some((role) => config.narratorRoleIds.includes(role))) return true;
   try {
     return (BigInt(member.permissions ?? "0") & ADMINISTRATOR) === ADMINISTRATOR;
   } catch {
@@ -289,7 +289,7 @@ function handleModalSubmit(
     }
 
     await db.from("narration_tickets").update({ channel_id: channelId }).eq("id", ticketId);
-    await sendChannelMessage(config, channelId, renderTicketMessage(ticket, config.narratorRoleId, true));
+    await sendChannelMessage(config, channelId, renderTicketMessage(ticket, config.narratorRoleIds, true));
 
     await editOriginal(interaction, {
       content: `Sua narração foi aberta em <#${channelId}>. Um narrador vai assumir em breve.`,
@@ -345,7 +345,7 @@ function handleClaim(
       return;
     }
 
-    await editOriginal(interaction, renderTicketMessage(claimed, config.narratorRoleId, false));
+    await editOriginal(interaction, renderTicketMessage(claimed, config.narratorRoleIds, false));
     await sendFollowup(interaction.application_id, interaction.token, {
       content: `🕯️ <@${member.user.id}> assumiu esta narração, <@${claimed.discord_user_id}>.`,
       allowed_mentions: { users: [claimed.discord_user_id] },
