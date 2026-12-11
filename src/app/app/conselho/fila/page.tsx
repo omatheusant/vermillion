@@ -7,7 +7,7 @@ export default async function ConselhoFilaPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">Fila de Avaliação</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Fila de Avaliação</h1>
       <p className="mt-2 text-sm text-ink-muted">
         {queue.length === 0
           ? "Nada pendente — tudo revisado."

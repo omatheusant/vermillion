@@ -7,7 +7,7 @@ export default async function ConselhoAtividadePage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">Atividade</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Atividade</h1>
       <p className="mt-2 text-sm text-ink-muted">
         Trilha de moderação — aprovações, arquivamentos feitos por staff e mudanças de papel.
       </p>

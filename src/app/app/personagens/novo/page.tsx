@@ -1,14 +1,10 @@
 import { GothicShell } from "@/components/vermillion/gothic-shell";
+import { APP_NAV } from "@/lib/site-nav";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { listMyCharacters } from "@/lib/characters";
 import { startEmbraceAction } from "./actions";
-
-const NAV_ITEMS = [
-  { label: "Dashboard", href: "/app" },
-  { label: "Meu Grimório", href: "/app/personagens" },
-];
 
 export default async function NovoPersonagemPage() {
   const characters = await listMyCharacters();
@@ -16,7 +12,7 @@ export default async function NovoPersonagemPage() {
   const canStart = remainingSlots > 0;
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
+    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className="mx-auto max-w-2xl px-6 py-16 text-center">
         <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">
           Etapa 0 · Introdução

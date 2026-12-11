@@ -55,7 +55,7 @@ export function WaitlistForm() {
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isPending} className="w-full">
+      <Button type="submit" disabled={isPending} size="lg" className="mt-2 w-full">
         {isPending ? "Inscrevendo..." : "Entrar na lista de espera"}
       </Button>
     </form>

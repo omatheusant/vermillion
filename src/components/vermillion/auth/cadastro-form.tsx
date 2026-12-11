@@ -79,13 +79,13 @@ export function CadastroForm() {
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isPending} className="w-full">
+      <Button type="submit" disabled={isPending} size="lg" className="mt-2 w-full">
         {isPending ? "Criando conta..." : "Criar minha conta"}
       </Button>
 
       <p className="text-center text-xs text-ink-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="hover:text-foreground">
+        <Link href="/entrar" className="link-gilded text-foreground/90">
           Entrar
         </Link>
       </p>

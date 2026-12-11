@@ -10,7 +10,7 @@ export default async function ConselhoListaDeEsperaPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-foreground md:text-4xl">Lista de Espera</h1>
+          <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Lista de Espera</h1>
           <p className="mt-2 text-sm text-ink-muted">
             {entries.length} {entries.length === 1 ? "pessoa inscrita" : "pessoas inscritas"} aguardando a abertura
             em janeiro. Na data de abertura, envie o convite do Discord por email — o servidor segue fechado até lá.

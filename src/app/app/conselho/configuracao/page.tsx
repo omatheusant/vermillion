@@ -8,7 +8,7 @@ export default async function ConselhoConfiguracaoPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">Configuração da Crônica</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Configuração da Crônica</h1>
       <p className="mt-2 text-sm text-ink-muted">
         Clãs e seitas habilitados, e orçamento inicial de pontos. O limite de personagens por jogador é fixo e não é
         ajustável por aqui.

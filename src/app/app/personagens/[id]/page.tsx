@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { APP_NAV } from "@/lib/site-nav";
 import Link from "next/link";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
@@ -15,13 +16,6 @@ import {
   getCharacterHumanity,
 } from "@/lib/wizard";
 import { getCharacterPortraitSignedUrl } from "@/lib/portrait";
-
-const NAV_ITEMS = [
-  { label: "Dashboard", href: "/app" },
-  { label: "O Acervo", href: "/app/acervo" },
-  { label: "O Códice", href: "/codice" },
-  { label: "Os Condenados", href: "/personagens" },
-];
 
 export default async function FichaVivaPage({
   params,
@@ -73,13 +67,13 @@ export default async function FichaVivaPage({
   );
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
-      <div className="mx-auto max-w-6xl px-6 py-10">
-        <Link href="/app/personagens" className="text-xs text-ink-muted hover:text-foreground">
-          ← Meu Grimório
+    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6">
+        <Link href="/app" className="link-gilded text-sm text-ink-muted">
+          Voltar ao início
         </Link>
 
-        <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
           {character.status === "published" ? (
             <VelvetCard ornate className="p-8">
               {sheet}

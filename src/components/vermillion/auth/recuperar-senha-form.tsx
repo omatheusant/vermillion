@@ -38,12 +38,12 @@ export function RecuperarSenhaForm() {
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isPending} className="w-full">
+      <Button type="submit" disabled={isPending} size="lg" className="mt-2 w-full">
         {isPending ? "Enviando..." : "Enviar link de recuperação"}
       </Button>
 
       <p className="text-center text-xs text-ink-muted">
-        <Link href="/entrar" className="hover:text-foreground">
+        <Link href="/entrar" className="link-gilded text-foreground/90">
           Voltar para o login
         </Link>
       </p>

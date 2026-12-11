@@ -37,4 +37,4 @@ export function FormField({
 }
 
 export const fieldInputClassName =
-  "w-full rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ornament-gold disabled:cursor-not-allowed disabled:opacity-60";
+  "min-h-10 w-full rounded-sm border border-border bg-background/60 px-3 py-2 text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-muted/60 hover:border-ornament-gold/50 focus:border-ornament-gold focus:ring-3 focus:ring-ornament-gold/15 disabled:cursor-not-allowed disabled:opacity-60";

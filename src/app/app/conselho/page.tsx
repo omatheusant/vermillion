@@ -16,7 +16,7 @@ export default async function ConselhoVisaoGeralPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">Visão Geral</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Visão Geral</h1>
       <p className="mt-2 text-sm text-ink-muted">{chronicle.name} — o que precisa da sua atenção esta noite.</p>
 
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-[1.6fr_1fr_1fr]">
@@ -57,8 +57,8 @@ export default async function ConselhoVisaoGeralPage() {
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl text-foreground">Fila de avaliação</h2>
             {queue.length > 3 ? (
-              <Link href="/app/conselho/fila" className="text-xs text-ink-muted hover:text-foreground">
-                Ver todas ({queue.length}) →
+              <Link href="/app/conselho/fila" className="link-gilded text-xs text-ink-muted">
+                Ver todas ({queue.length})
               </Link>
             ) : null}
           </div>
@@ -70,8 +70,8 @@ export default async function ConselhoVisaoGeralPage() {
         <section>
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl text-foreground">Atividade recente</h2>
-            <Link href="/app/conselho/atividade" className="text-xs text-ink-muted hover:text-foreground">
-              Ver tudo →
+            <Link href="/app/conselho/atividade" className="link-gilded text-xs text-ink-muted">
+              Ver tudo
             </Link>
           </div>
           <div className="mt-4">

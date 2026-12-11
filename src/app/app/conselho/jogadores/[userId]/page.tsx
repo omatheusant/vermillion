@@ -23,7 +23,7 @@ export default async function ConselhoJogadorDetalhePage({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-foreground md:text-4xl">{player.profile.username}</h1>
+          <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">{player.profile.username}</h1>
           <p className="mt-1 text-sm text-ink-muted">
             Membro desde {new Date(player.memberSince).toLocaleDateString("pt-BR")}
             {player.profile.display_name ? ` · ${player.profile.display_name}` : ""}

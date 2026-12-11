@@ -7,7 +7,7 @@ export default async function ConselhoJogadoresPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">Jogadores</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Jogadores</h1>
       <p className="mt-2 text-sm text-ink-muted">
         Todo mundo com acesso à crônica — jogadores, narradores e admins. Clique em um nome para ver o perfil completo
         e as anotações de staff.

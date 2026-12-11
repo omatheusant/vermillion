@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { APP_NAV } from "@/lib/site-nav";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
@@ -7,8 +8,6 @@ import { PdfReader } from "@/components/vermillion/pdf-reader-loader";
 import { requireUser } from "@/lib/characters";
 import { getLibraryDocument } from "@/lib/library";
 import { LIBRARY_CATEGORIES } from "@/lib/library-categories";
-
-const NAV_ITEMS = [{ label: "O Acervo", href: "/app/acervo" }];
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -26,7 +25,7 @@ export default async function AcervoDocumentoPage({ params }: { params: Promise<
   const categoryLabels = doc.categories.map((slug) => LIBRARY_CATEGORIES[slug].label);
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
+    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className="mx-auto max-w-4xl px-6 py-10">
         <Link href="/app/acervo" className="text-xs text-ink-muted hover:text-foreground">
           ← O Acervo

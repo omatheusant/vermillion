@@ -15,7 +15,7 @@ export async function AccountActions() {
       {showCouncil ? (
         <Link
           href="/app/conselho"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-ornament-gold/50 bg-surface-wine/60 px-4 py-1.5 font-badge text-xs uppercase tracking-[0.12em] text-ornament-gold transition-colors hover:border-ornament-gold hover:text-ink-ivory"
+          className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-ornament-gold/50 bg-surface-wine/60 px-4 font-badge text-[0.7rem] uppercase tracking-[0.14em] text-ornament-gold transition-colors hover:border-ornament-gold hover:text-ink-ivory"
         >
           <Landmark className="size-3.5" aria-hidden="true" />
           Conselho

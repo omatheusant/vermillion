@@ -43,15 +43,15 @@ export function EntrarForm({ redirecionarPara }: { redirecionarPara?: string }) 
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isPending} className="w-full">
+      <Button type="submit" disabled={isPending} size="lg" className="mt-2 w-full">
         {isPending ? "Entrando..." : "Entrar na noite"}
       </Button>
 
       <div className="flex justify-between text-xs text-ink-muted">
-        <Link href="/recuperar-senha" className="hover:text-foreground">
+        <Link href="/recuperar-senha" className="link-gilded text-foreground/90">
           Esqueci minha senha
         </Link>
-        <Link href="/cadastro" className="hover:text-foreground">
+        <Link href="/cadastro" className="link-gilded text-foreground/90">
           Criar conta
         </Link>
       </div>

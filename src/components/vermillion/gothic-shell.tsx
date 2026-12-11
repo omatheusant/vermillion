@@ -1,74 +1,87 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { VermillionWordmark } from "@/components/vermillion/vermillion-wordmark";
+import { SiteHeader } from "@/components/vermillion/shell/site-header";
+import { PublicActions } from "@/components/vermillion/shell/public-actions";
+import { DISCORD_INVITE_URL, PUBLIC_NAV, type SiteNavItem } from "@/lib/site-nav";
 
-export interface GothicShellNavItem {
-  label: string;
-  href: string;
-}
+export type GothicShellNavItem = SiteNavItem;
 
 /**
- * Casco de página comum ao site: navegação discreta no topo e rodapé
- * legal obrigatório (Dark Pack) — todas as rotas usam este shell,
- * nunca um layout corporativo genérico (docs/DESIGN_SYSTEM.md).
+ * Casco de página comum ao site: topo fixo com navegação (desktop e
+ * mobile) e rodapé legal obrigatório (Dark Pack) — todas as rotas usam
+ * este shell, nunca um layout corporativo genérico
+ * (docs/DESIGN_SYSTEM.md).
+ *
+ * Sem `navItems`, usa a navegação pública; sem `actions`, mostra
+ * "Entrar"/"Meu Grimório" conforme a sessão. `bare` esconde as ações
+ * (telas de autenticação, onde "Entrar" seria redundante).
  */
 export function GothicShell({
   children,
-  navItems = [],
+  navItems = PUBLIC_NAV,
   actions,
+  bare = false,
+  homeHref,
 }: {
   children: ReactNode;
-  navItems?: GothicShellNavItem[];
+  navItems?: SiteNavItem[];
   actions?: ReactNode;
+  bare?: boolean;
+  homeHref?: string;
 }) {
+  const resolvedActions = bare ? null : (actions ?? <PublicActions />);
+
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-background/75 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="transition-opacity hover:opacity-80">
-            <VermillionWordmark size="sm" />
-          </Link>
-          {navItems.length > 0 ? (
-            <nav
-              aria-label="Navegação principal"
-              className="hidden items-center gap-8 font-sans text-sm text-ink-muted md:flex"
-            >
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="transition-colors hover:text-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
-          <div className="flex items-center gap-3">{actions}</div>
-        </div>
-      </header>
+    <div className="page-vignette flex min-h-screen flex-col">
+      <a
+        href="#conteudo"
+        className="sr-only z-[60] rounded-sm bg-surface-wine px-4 py-2 text-sm text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Pular para o conteúdo
+      </a>
+      <SiteHeader navItems={navItems} actions={resolvedActions} homeHref={homeHref} />
 
-      <main className="flex-1 pt-16">{children}</main>
+      <main id="conteudo" className="flex-1 pt-16">
+        {children}
+      </main>
 
-      <footer className="border-t border-border/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-xs text-ink-muted">
-          <p>
-            Vermillion é um projeto de fã, gratuito e não afiliado nem
-            endossado pela Paradox Interactive. <strong>Vampire: The
-            Masquerade®</strong> é marca registrada da Paradox Interactive AB.
-            Produzido sob o acordo Dark Pack.
-          </p>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/codice" className="hover:text-foreground">
-              O Códice
-            </Link>
-            <Link href="/personagens" className="hover:text-foreground">
-              Os Condenados
-            </Link>
-            <Link href="/lista-de-espera" className="hover:text-foreground">
-              Lista de Espera
-            </Link>
+      <footer className="relative border-t border-border/60 bg-surface-ebony/40">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="space-y-4">
+            <VermillionWordmark size="md" />
+            <p className="max-w-xs font-display text-lg leading-snug text-ink-muted">
+              Toda eternidade começa com um nome.
+            </p>
           </div>
+          <nav aria-label="A crônica" className="space-y-3 text-sm">
+            <p className="marginalia">A crônica</p>
+            <ul className="space-y-2 text-ink-muted">
+              <li><Link href="/codice" className="link-gilded">O Códice</Link></li>
+              <li><Link href="/personagens" className="link-gilded">Os Condenados</Link></li>
+              <li><Link href="/lista-de-espera" className="link-gilded">Lista de espera</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Comunidade" className="space-y-3 text-sm">
+            <p className="marginalia">Mesa</p>
+            <ul className="space-y-2 text-ink-muted">
+              <li>
+                <a href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer" className="link-gilded">
+                  Servidor no Discord
+                </a>
+              </li>
+              <li><Link href="/entrar" className="link-gilded">Entrar</Link></li>
+              <li><Link href="/cadastro" className="link-gilded">Criar conta</Link></li>
+            </ul>
+          </nav>
+        </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="gold-rule" />
+          <p className="py-6 text-xs leading-relaxed text-ink-muted/80">
+            Vermillion é um projeto de fã, gratuito e não afiliado nem endossado pela Paradox Interactive.{" "}
+            <strong className="font-medium text-ink-muted">Vampire: The Masquerade®</strong> é marca registrada da
+            Paradox Interactive AB. Produzido sob o acordo Dark Pack.
+          </p>
         </div>
       </footer>
     </div>

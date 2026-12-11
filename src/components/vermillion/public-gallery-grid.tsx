@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DossierCard } from "@/components/vermillion/dossier-card";
 import { LINEAGE_LABELS } from "@/lib/v5-labels";
 import type { PublicCharacterCard } from "@/lib/public-gallery";
 
@@ -15,76 +17,77 @@ export function PublicGalleryGrid({ characters }: { characters: PublicCharacterC
     for (const c of characters) {
       if (c.clanId && c.clanName) seen.set(c.clanId, c.clanName);
     }
-    return [...seen.entries()];
+    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
   }, [characters]);
 
+  const query = search.trim().toLowerCase();
   const filtered = characters.filter((c) => {
     const matchesClan = clanFilter === "all" || c.clanId === clanFilter || c.lineage === clanFilter;
     const matchesSearch =
-      search.trim().length === 0 ||
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      (c.concept ?? "").toLowerCase().includes(search.toLowerCase());
+      query.length === 0 || c.name.toLowerCase().includes(query) || (c.concept ?? "").toLowerCase().includes(query);
     return matchesClan && matchesSearch;
   });
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="flex-1">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label className="relative flex-1">
           <span className="sr-only">Buscar por nome ou conceito</span>
-          <input
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" />
+          <Input
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome ou conceito..."
-            className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground"
+            placeholder="Buscar por nome ou conceito"
+            className="pl-9"
           />
         </label>
-        <label>
-          <span className="sr-only">Filtrar por clã</span>
-          <select
-            value={clanFilter}
-            onChange={(e) => setClanFilter(e.target.value)}
-            className="rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground"
-          >
-          <option value="all">Todos os clãs</option>
-          {clanOptions.map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-          <option value="caitiff">Caitiff</option>
-          <option value="thin_blood">Sangue-Ralo</option>
-          </select>
-        </label>
+        <Select value={clanFilter} onValueChange={setClanFilter}>
+          <SelectTrigger aria-label="Filtrar por clã" className="w-full sm:w-56">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent position="popper">
+            <SelectItem value="all">Todos os clãs</SelectItem>
+            {clanOptions.map(([id, name]) => (
+              <SelectItem key={id} value={id}>
+                {name}
+              </SelectItem>
+            ))}
+            <SelectItem value="caitiff">Caitiff</SelectItem>
+            <SelectItem value="thin_blood">Sangue-Ralo</SelectItem>
+          </SelectContent>
+        </Select>
+        <p aria-live="polite" className="text-xs text-ink-muted tabular sm:w-28 sm:text-right">
+          {filtered.length} {filtered.length === 1 ? "personagem" : "personagens"}
+        </p>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-8 text-sm text-ink-muted">Nenhum personagem encontrado.</p>
+        <div className="mt-10 rounded-sm border border-dashed border-border/70 px-6 py-16 text-center">
+          <p className="font-display text-2xl text-foreground">Nenhum nome neste registro.</p>
+          <p className="mt-2 text-sm text-ink-muted">
+            {characters.length === 0
+              ? "Ninguém publicou um personagem ainda. O primeiro nome pode ser o seu."
+              : "Tente outro nome, outro conceito ou limpe o filtro de clã."}
+          </p>
+        </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((character) => (
-            <Link key={character.id} href={`/personagens/${character.slug}`} className="block">
-              <VelvetCard className="hover-lift-glow h-full">
-                {character.portraitUrl ? (
-                  <div
-                    aria-hidden="true"
-                    className="mb-4 aspect-[3/4] w-full overflow-hidden rounded-sm border border-border/60"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image */}
-                    <img src={character.portraitUrl} alt="" className="size-full object-cover" />
-                  </div>
-                ) : null}
-                <h3 className="font-display text-xl text-foreground">{character.name}</h3>
-                <p className="mt-0.5 font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
-                  {character.lineage === "clan" ? character.clanName : LINEAGE_LABELS[character.lineage]}
-                  {character.apparentAge ? ` · ${character.apparentAge} anos aparentes` : ""}
-                </p>
-                {character.concept ? <p className="mt-2 line-clamp-2 text-sm text-ink-muted">{character.concept}</p> : null}
-                {character.ownerUsername ? (
-                  <p className="mt-3 text-xs text-ink-muted">por @{character.ownerUsername}</p>
-                ) : null}
-              </VelvetCard>
-            </Link>
+            <DossierCard
+              key={character.id}
+              href={`/personagens/${character.slug}`}
+              name={character.name}
+              portraitUrl={character.portraitUrl}
+              concept={character.concept}
+              lineage={[
+                character.lineage === "clan" ? character.clanName : LINEAGE_LABELS[character.lineage],
+                character.apparentAge ? `${character.apparentAge} anos aparentes` : null,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              footer={character.ownerUsername ? `por @${character.ownerUsername}` : null}
+            />
           ))}
         </div>
       )}

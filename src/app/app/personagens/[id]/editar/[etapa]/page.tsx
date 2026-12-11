@@ -245,7 +245,7 @@ export default async function EditarPersonagemPage({
   }
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
+    <GothicShell navItems={NAV_ITEMS} homeHref="/app" actions={<AccountActions />}>
       {stepContent}
     </GothicShell>
   );

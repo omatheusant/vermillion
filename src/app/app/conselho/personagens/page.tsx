@@ -7,7 +7,7 @@ export default async function ConselhoPersonagensPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">Personagens</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Personagens</h1>
       <p className="mt-2 text-sm text-ink-muted">Todos os personagens da crônica, em qualquer status — {characters.length} ao todo.</p>
       <div className="mt-6">
         <AllCharactersPanel characters={characters} />

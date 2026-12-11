@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { StatusBadge } from "@/components/vermillion/status-badge";
 import { DropCapLore } from "@/components/vermillion/drop-cap-lore";
+import { DotRating } from "@/components/vermillion/dot-rating";
 import { TrackMeter } from "@/components/vermillion/track-meter";
 import { XpLedger, type XpLedgerEntry } from "@/components/vermillion/xp-ledger";
 import { ATTRIBUTE_LABELS, SKILL_LABELS, DISCIPLINE_LABELS, SECT_LABELS, LINEAGE_LABELS } from "@/lib/v5-labels";
@@ -41,28 +42,28 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
 
   return (
     <div>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-6">
-        <div className="flex items-center gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border/70 pb-8">
+        <div className="flex items-center gap-5 md:gap-6">
           {portraitUrl ? (
             <div
               aria-hidden="true"
-              className="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-sm border border-border/60"
+              className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.9)] md:w-28"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image */}
               <img src={portraitUrl} alt="" className="size-full object-cover" />
             </div>
           ) : null}
           <div>
-            <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">{lineageLabel}</p>
-            <h1 className="mt-1 font-display text-3xl text-foreground md:text-4xl">{character.name}</h1>
-            {details?.concept ? <p className="mt-1 text-sm text-ink-muted">{details.concept}</p> : null}
+            <span className="marginalia">{lineageLabel}</span>
+            <h1 className="mt-2 font-display text-4xl leading-[1.05] font-medium text-foreground md:text-5xl">{character.name}</h1>
+            {details?.concept ? <p className="mt-2 max-w-xl font-display text-lg leading-snug text-ink-muted md:text-xl">{details.concept}</p> : null}
           </div>
         </div>
         <StatusBadge status={character.status} />
       </header>
 
-      <Tabs defaultValue="perfil" className="mt-6">
-        <TabsList variant="line">
+      <Tabs defaultValue="perfil" className="mt-8">
+        <TabsList variant="line" className="w-full justify-start overflow-x-auto">
           <TabsTrigger value="perfil">Perfil</TabsTrigger>
           <TabsTrigger value="atributos">Atributos</TabsTrigger>
           <TabsTrigger value="pericias">Perícias</TabsTrigger>
@@ -73,7 +74,8 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           <TabsTrigger value="evolucao">Evolução</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="perfil" className="mt-4 space-y-3">
+        <TabsContent value="perfil" className="mt-6">
+          <dl className="divide-y divide-border/40">
           <Field label="Nome social" value={details?.social_name} />
           <Field label="Idade aparente" value={details?.apparent_age?.toString()} />
           <Field label="Nacionalidade" value={details?.nationality} />
@@ -81,25 +83,27 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           <Field label="Ambição" value={details?.ambition} />
           <Field label="Desejo" value={details?.desire} />
           {character.sect ? <Field label="Seita" value={SECT_LABELS[character.sect]} /> : null}
-          <hr className="border-border/50" />
-          <p className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-accent-crimson-bright">Privado</p>
+          </dl>
+          <PrivateMark />
+          <dl className="divide-y divide-border/40">
           <Field label="Nome real" value={details?.real_name} />
           <Field label="Idade real" value={details?.real_age?.toString()} />
           <Field label="Senhor(a)" value={details?.sire_name} />
           <Field label="Data do Abraço" value={details?.embrace_date ?? undefined} />
+          </dl>
         </TabsContent>
 
-        <TabsContent value="atributos" className="mt-4 space-y-4">
+        <TabsContent value="atributos" className="mt-6 grid gap-8 md:grid-cols-3">
           {(["physical", "social", "mental"] as const).map((category) => (
             <div key={category}>
-              <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">
+              <h3 className="marginalia">
                 {category === "physical" ? "Físicos" : category === "social" ? "Sociais" : "Mentais"}
               </h3>
-              <dl className="mt-2 space-y-1">
+              <dl className="mt-3 divide-y divide-border/40 border-t border-border/40">
                 {ATTRIBUTE_IDS.filter((id) => ATTRIBUTE_CATEGORY[id] === category).map((id) => (
-                  <div key={id} className="flex justify-between text-sm">
-                    <dt className="text-ink-muted">{ATTRIBUTE_LABELS[id]}</dt>
-                    <dd className="text-foreground">{attributeByd[id] ?? 0}</dd>
+                  <div key={id} className="flex items-center justify-between gap-3 py-2.5">
+                    <dt className="font-display text-lg text-foreground">{ATTRIBUTE_LABELS[id]}</dt>
+                    <dd><DotRating value={attributeByd[id] ?? 0} /></dd>
                   </div>
                 ))}
               </dl>
@@ -107,21 +111,21 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           ))}
         </TabsContent>
 
-        <TabsContent value="pericias" className="mt-4 space-y-3">
-          <dl className="space-y-1">
+        <TabsContent value="pericias" className="mt-6 space-y-8">
+          <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
             {skills
               .filter((s) => s.value > 0)
               .map((s) => (
-                <div key={s.skill_id} className="flex justify-between text-sm">
-                  <dt className="text-ink-muted">{SKILL_LABELS[s.skill_id as keyof typeof SKILL_LABELS] ?? s.skill_id}</dt>
-                  <dd className="text-foreground">{s.value}</dd>
+                <div key={s.skill_id} className="flex items-center justify-between gap-3 border-b border-border/40 py-2.5">
+                  <dt className="text-sm text-foreground">{SKILL_LABELS[s.skill_id as keyof typeof SKILL_LABELS] ?? s.skill_id}</dt>
+                  <dd><DotRating value={s.value} /></dd>
                 </div>
               ))}
           </dl>
           {specializations.length > 0 ? (
             <div>
-              <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Especializações</h3>
-              <ul className="mt-1 text-sm text-ink-muted">
+              <h3 className="marginalia">Especializações</h3>
+              <ul className="mt-3 space-y-1 text-sm text-ink-muted">
                 {specializations.map((spec) => (
                   <li key={spec.id}>
                     {SKILL_LABELS[spec.skill_id as keyof typeof SKILL_LABELS] ?? spec.skill_id}: {spec.label}
@@ -132,44 +136,46 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           ) : null}
         </TabsContent>
 
-        <TabsContent value="disciplinas" className="mt-4">
-          <dl className="space-y-1">
+        <TabsContent value="disciplinas" className="mt-6">
+          <dl className="grid gap-x-10 sm:grid-cols-2">
             {disciplines.map((d) => (
-              <div key={d.id} className="flex justify-between text-sm">
-                <dt className="text-ink-muted">{DISCIPLINE_LABELS[d.discipline_id] ?? d.discipline_id}</dt>
-                <dd className="text-foreground">{d.value}</dd>
+              <div key={d.id} className="flex items-center justify-between gap-3 border-b border-border/40 py-3">
+                <dt className="font-display text-xl text-foreground">{DISCIPLINE_LABELS[d.discipline_id] ?? d.discipline_id}</dt>
+                <dd><DotRating value={d.value} /></dd>
               </div>
             ))}
             {disciplines.length === 0 ? <p className="text-sm text-ink-muted">Nenhuma Disciplina registrada.</p> : null}
           </dl>
         </TabsContent>
 
-        <TabsContent value="vantagens" className="mt-4 space-y-4">
+        <TabsContent value="vantagens" className="mt-6 grid gap-10 md:grid-cols-2">
           <div>
-            <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Vantagens</h3>
-            <ul className="mt-1 space-y-1 text-sm">
+            <h3 className="marginalia">Vantagens</h3>
+            <ul className="mt-3 border-t border-border/40 text-sm">
               {merits.map((m) => (
-                <li key={m.id} className="flex justify-between">
-                  <span className="text-ink-muted">{m.custom_label ?? "Vantagem"}</span>
-                  <span className="text-foreground">{m.dots}</span>
+                <li key={m.id} className="flex items-center justify-between gap-3 border-b border-border/40 py-2.5">
+                  <span className="text-foreground">{m.custom_label ?? "Vantagem"}</span>
+                  <DotRating value={m.dots} />
                 </li>
               ))}
+              {merits.length === 0 ? <li className="py-2.5 text-ink-muted">Nenhuma vantagem.</li> : null}
             </ul>
           </div>
           <div>
-            <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Defeitos</h3>
-            <ul className="mt-1 space-y-1 text-sm">
+            <h3 className="marginalia">Defeitos</h3>
+            <ul className="mt-3 border-t border-border/40 text-sm">
               {flaws.map((f) => (
-                <li key={f.id} className="flex justify-between">
-                  <span className="text-ink-muted">{f.custom_label ?? "Defeito"}</span>
-                  <span className="text-foreground">{f.dots}</span>
+                <li key={f.id} className="flex items-center justify-between gap-3 border-b border-border/40 py-2.5">
+                  <span className="text-foreground">{f.custom_label ?? "Defeito"}</span>
+                  <DotRating value={f.dots} />
                 </li>
               ))}
+              {flaws.length === 0 ? <li className="py-2.5 text-ink-muted">Nenhum defeito.</li> : null}
             </ul>
           </div>
         </TabsContent>
 
-        <TabsContent value="condicao" className="mt-4 space-y-4">
+        <TabsContent value="condicao" className="mt-6 space-y-6">
           {tracks ? (
             <>
               <TrackMeter label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
@@ -179,28 +185,36 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
                 superficial={tracks.willpower_superficial}
                 aggravated={tracks.willpower_aggravated}
               />
-              <div className="flex justify-between text-sm">
-                <span className="text-ink-muted">Humanidade</span>
-                <span className="text-foreground">{tracks.humanity}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-ink-muted">Fome</span>
-                <span className="text-foreground">{tracks.hunger}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-ink-muted">Potência de Sangue</span>
-                <span className="text-foreground">{tracks.blood_potency}</span>
-              </div>
+              <dl className="grid gap-px overflow-hidden rounded-sm border border-border/60 bg-border/60 sm:grid-cols-3">
+                <div className="bg-background p-5">
+                  <dt className="marginalia text-ink-muted">Humanidade</dt>
+                  <dd className="mt-3 flex items-center gap-3">
+                    <span className="font-display text-4xl leading-none text-foreground tabular">{tracks.humanity}</span>
+                    <DotRating value={tracks.humanity} max={10} className="flex-wrap gap-0.5" />
+                  </dd>
+                </div>
+                <div className="bg-background p-5">
+                  <dt className="marginalia text-ink-muted">Fome</dt>
+                  <dd className="mt-3 flex items-center gap-3">
+                    <span className="font-display text-4xl leading-none text-foreground tabular">{tracks.hunger}</span>
+                    <DotRating value={tracks.hunger} tone="crimson" />
+                  </dd>
+                </div>
+                <div className="bg-background p-5">
+                  <dt className="marginalia text-ink-muted">Potência de Sangue</dt>
+                  <dd className="mt-3 font-display text-4xl leading-none text-foreground tabular">{tracks.blood_potency}</dd>
+                </div>
+              </dl>
             </>
           ) : null}
           <div>
-            <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Convicções e Pilares</h3>
-            <ul className="mt-2 space-y-2">
+            <h3 className="marginalia">Convicções e Pilares</h3>
+            <ul className="mt-3 space-y-3">
               {convictions.map((c) => {
                 const touchstone = touchstones.find((t) => t.conviction_id === c.id);
                 return (
-                  <li key={c.id} className="text-sm">
-                    <p className="text-foreground">{c.label}</p>
+                  <li key={c.id} className="border-l border-ornament-gold/40 pl-4 text-sm">
+                    <p className="font-display text-lg text-foreground">{c.label}</p>
                     {touchstone ? (
                       <p className="text-ink-muted">
                         Pilar: {touchstone.name} {touchstone.is_private ? "(privado)" : ""}
@@ -213,10 +227,10 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           </div>
         </TabsContent>
 
-        <TabsContent value="historia" className="mt-4 space-y-4">
+        <TabsContent value="historia" className="mt-6 space-y-4">
           <Field label="Aparência" value={details?.appearance} block />
           <Field label="Personalidade" value={details?.personality} block />
-          <p className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-accent-crimson-bright">Privado</p>
+          <PrivateMark />
           <Field label="História humana" value={details?.human_history} block dropCap />
           <Field label="Relato do Abraço" value={details?.embrace_account} block />
           <Field label="Vida após o Abraço" value={details?.after_embrace} block />
@@ -226,7 +240,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           <Field label="Notas privadas" value={details?.private_notes} block />
         </TabsContent>
 
-        <TabsContent value="evolucao" className="mt-4">
+        <TabsContent value="evolucao" className="mt-6">
           <p className="mb-3 text-xs text-ink-muted">Versão do ruleset: {character.ruleset_version}</p>
           <XpLedger entries={xpEntries ?? []} />
         </TabsContent>
@@ -235,15 +249,33 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
   );
 }
 
+/** Divisor que separa o que só o dono e o Conselho veem. */
+function PrivateMark() {
+  return (
+    <div className="mt-8 mb-2 flex items-center gap-3">
+      <span className="marginalia text-accent-crimson-bright">Privado</span>
+      <span aria-hidden="true" className="h-px flex-1 bg-accent-crimson-bright/25" />
+    </div>
+  );
+}
+
 function Field({ label, value, block, dropCap }: { label: string; value?: string | null; block?: boolean; dropCap?: boolean }) {
   if (!value) return null;
+  if (!block) {
+    return (
+      <div className="grid gap-1 py-3 sm:grid-cols-[200px_1fr] sm:gap-6">
+        <dt className="text-sm text-ink-muted">{label}</dt>
+        <dd className="text-foreground">{value}</dd>
+      </div>
+    );
+  }
   return (
-    <VelvetCard className={block ? "block" : "flex items-center justify-between"}>
-      <p className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">{label}</p>
-      {block && dropCap ? (
-        <DropCapLore className="mt-2">{value}</DropCapLore>
+    <VelvetCard>
+      <p className="marginalia text-ink-muted">{label}</p>
+      {dropCap ? (
+        <DropCapLore className="mt-3 text-[0.95rem]">{value}</DropCapLore>
       ) : (
-        <p className={block ? "mt-1 text-sm text-foreground" : "text-sm text-foreground"}>{value}</p>
+        <p className="mt-3 text-pretty whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">{value}</p>
       )}
     </VelvetCard>
   );

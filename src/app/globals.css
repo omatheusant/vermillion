@@ -271,3 +271,115 @@
   border: 1px solid color-mix(in oklab, var(--ornament-gold) 45%, transparent);
   border-radius: 999px;
 }
+
+/* ------------------------------------------------------------------
+   Acabamento global — passagem "arquivo de elite" (11/12/2026).
+   Nenhuma cor nova: tudo deriva dos 8 tokens via color-mix.
+------------------------------------------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: color-mix(in oklab, var(--ornament-gold) 35%, transparent) var(--bg-obsidian);
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent-crimson-deep) 75%, transparent);
+  color: var(--ink-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ornament-gold);
+  outline-offset: 3px;
+}
+
+/* Títulos: equilíbrio de linha e kerning da Cormorant. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  font-kerning: normal;
+  font-feature-settings: "liga", "kern";
+}
+
+/* Números em tabela/estatística alinham verticalmente. */
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Filete de ouro que esmaece nas pontas — divisor horizontal fino. */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--ornament-gold) 55%, transparent) 18%,
+    color-mix(in oklab, var(--ornament-gold) 55%, transparent) 82%,
+    transparent
+  );
+}
+
+/* Rótulo de margem (marginália) — a nota do arquivista ao lado do texto. */
+.marginalia {
+  font-family: var(--font-badge);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ornament-gold);
+}
+
+/* Coluna de leitura de lore: serifa grande, entrelinha generosa. */
+.prose-lore {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--ink-ivory) 88%, var(--ink-muted));
+}
+.prose-lore p + p {
+  margin-top: 1.1em;
+}
+
+/* Link editorial: sublinhado dourado que cresce no hover. */
+.link-gilded {
+  background-image: linear-gradient(var(--ornament-gold), var(--ornament-gold));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 260ms ease-out,
+    color 200ms ease-out;
+}
+.link-gilded:hover,
+.link-gilded[aria-current="page"] {
+  background-size: 100% 1px;
+  color: var(--ink-ivory);
+}
+
+/* Fundo de página: vinheta escura nas bordas, sem textura. */
+.page-vignette {
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, color-mix(in oklab, var(--accent-crimson-deep) 9%, transparent), transparent 60%),
+    var(--bg-obsidian);
+}
+
+/* Revelação no scroll (CSS puro, scroll-driven) — degrada para estático
+   onde não há suporte e sob prefers-reduced-motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-on-scroll {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

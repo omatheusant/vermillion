@@ -72,7 +72,7 @@ export function PlayersTable({
                   </StaffTableCell>
                   <StaffTableCell>
                     <Link href={`/app/conselho/jogadores/${player.user_id}`} className="text-xs text-ink-muted hover:text-foreground">
-                      Ver perfil →
+                      Ver perfil
                     </Link>
                   </StaffTableCell>
                 </StaffTableRow>

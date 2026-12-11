@@ -16,17 +16,15 @@ export default function GlobalError({
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
-      <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">
-        Algo interrompeu o ritual
-      </p>
-      <h1 className="mt-3 font-display text-3xl text-foreground">
+      <p className="marginalia">Algo interrompeu o ritual</p>
+      <h1 className="mt-4 max-w-2xl font-display text-4xl font-medium text-foreground md:text-5xl">
         {error.message || "Um erro inesperado aconteceu."}
       </h1>
       <LoreDivider className="my-8 max-w-xs" />
       <button
         type="button"
         onClick={reset}
-        className="rounded-sm bg-primary px-6 py-3 font-badge text-xs uppercase tracking-[0.14em] text-primary-foreground hover:bg-primary/80"
+        className="hover-glow-cta inline-flex h-11 items-center rounded-sm bg-primary px-6 font-badge text-xs uppercase tracking-[0.16em] text-primary-foreground"
       >
         Tentar de novo
       </button>

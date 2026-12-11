@@ -1,82 +1,69 @@
 import Link from "next/link";
+import { APP_NAV, DISCORD_INVITE_URL } from "@/lib/site-nav";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
+import { PageHeader } from "@/components/vermillion/page-header";
 import { CharacterRoster } from "@/components/vermillion/character-roster";
-import { LoreDivider } from "@/components/vermillion/lore-divider";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { AvatarUploader } from "@/components/vermillion/avatar-uploader";
 import { listMyCharacters } from "@/lib/characters";
 import { getMyAvatarSignedUrl } from "@/lib/profile";
 
-const NAV_ITEMS = [
-  { label: "Meu Grimório", href: "/app/personagens" },
-  { label: "O Acervo", href: "/app/acervo" },
-  { label: "O Códice", href: "/codice" },
-  { label: "Os Condenados", href: "/personagens" },
-];
-
 export default async function DashboardPage() {
   const [characters, avatarUrl] = await Promise.all([listMyCharacters(), getMyAvatarSignedUrl()]);
   const remainingSlots = Math.max(0, 1 - characters.length);
+  const inReview = characters.filter((c) => c.status === "submitted").length;
+
+  const ledger = [
+    { label: "Vaga para personagem", value: `${remainingSlots}`, suffix: "de 1" },
+    { label: "Em avaliação no Conselho", value: `${inReview}`, suffix: inReview === 1 ? "ficha" : "fichas" },
+  ];
 
   return (
-    <GothicShell navItems={NAV_ITEMS} actions={<AccountActions />}>
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-2">
-            <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">
-              Bem-vindo de volta
-            </p>
-            <h1 className="font-display text-3xl text-foreground md:text-4xl">
-              A noite continua onde você parou.
-            </h1>
-          </div>
-          <AvatarUploader currentUrl={avatarUrl} />
-        </header>
+    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
+        <PageHeader
+          eyebrow="Bem-vindo de volta"
+          title="A noite continua onde você parou."
+          actions={<AvatarUploader currentUrl={avatarUrl} />}
+        />
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          <VelvetCard>
-            <p className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
-              Slots restantes
-            </p>
-            <p className="mt-2 font-display text-4xl text-foreground">
-              {remainingSlots} <span className="text-lg text-ink-muted">/ 1</span>
-            </p>
-          </VelvetCard>
-          <VelvetCard>
-            <p className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
-              Em avaliação
-            </p>
-            <p className="mt-2 font-display text-4xl text-foreground">
-              {characters.filter((c) => c.status === "submitted").length}
-            </p>
-          </VelvetCard>
-          <VelvetCard>
-            <p className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
-              Novidades da crônica
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">
+        <div className="grid gap-px overflow-hidden rounded-sm border border-border/60 bg-border/60 md:grid-cols-[1fr_1fr_1.4fr]">
+          {ledger.map((item) => (
+            <div key={item.label} className="bg-background p-6 md:p-8">
+              <p className="text-sm text-ink-muted">{item.label}</p>
+              <p className="mt-3 flex items-baseline gap-2">
+                <span className="font-display text-6xl leading-none text-foreground tabular">{item.value}</span>
+                <span className="text-sm text-ink-muted">{item.suffix}</span>
+              </p>
+            </div>
+          ))}
+          <div className="bg-surface-ebony/60 p-6 md:p-8">
+            <p className="text-sm text-ink-muted">Novidades da crônica</p>
+            <p className="mt-3 font-display text-xl leading-snug text-foreground/90">
               Nenhum anúncio novo do Conselho no momento.
             </p>
-          </VelvetCard>
+            <a
+              href={DISCORD_INVITE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="link-gilded mt-4 inline-block text-sm text-ink-muted"
+            >
+              Acompanhar no Discord
+            </a>
+          </div>
         </div>
 
-        <LoreDivider className="my-12" />
-
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl text-foreground">
-            Seus personagens
-          </h2>
-          <Link
-            href="/app/personagens"
-            className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted hover:text-foreground"
-          >
-            Ver Meu Grimório →
-          </Link>
-        </div>
-        <div className="mt-6">
-          <CharacterRoster characters={characters} />
-        </div>
+        <section className="mt-20">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="font-display text-3xl text-foreground">Seus personagens</h2>
+            <Link href="/app/personagens" className="link-gilded text-sm text-ink-muted">
+              Abrir Meu Grimório
+            </Link>
+          </div>
+          <div className="mt-8">
+            <CharacterRoster characters={characters} />
+          </div>
+        </section>
       </div>
     </GothicShell>
   );

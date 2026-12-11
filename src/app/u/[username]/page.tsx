@@ -1,16 +1,10 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
-import { LoreDivider } from "@/components/vermillion/lore-divider";
+import { PageHeader } from "@/components/vermillion/page-header";
+import { DossierCard } from "@/components/vermillion/dossier-card";
 import { LINEAGE_LABELS } from "@/lib/v5-labels";
 import { getPublicProfile } from "@/lib/public-gallery";
-
-const NAV_ITEMS = [
-  { label: "Os Condenados", href: "/personagens" },
-  { label: "O Códice", href: "/codice" },
-];
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
@@ -32,30 +26,32 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
   const { profile, characters } = result;
 
   return (
-    <GothicShell navItems={NAV_ITEMS}>
-      <div className="mx-auto max-w-3xl px-6 py-12">
-        <p className="font-badge text-xs uppercase tracking-[0.2em] text-ink-muted">Perfil</p>
-        <h1 className="mt-2 font-display text-4xl text-foreground">{profile.display_name || `@${profile.username}`}</h1>
-        <p className="text-sm text-ink-muted">@{profile.username}</p>
-        {profile.bio ? <p className="mt-4 max-w-xl text-sm text-ink-muted">{profile.bio}</p> : null}
+    <GothicShell>
+      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
+        <PageHeader
+          eyebrow={`@${profile.username}`}
+          title={profile.display_name || `@${profile.username}`}
+          description={profile.bio ?? undefined}
+        />
 
-        <LoreDivider className="my-8" />
-
-        <h2 className="font-display text-xl text-foreground">Personagens publicados</h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-2xl text-foreground">Personagens publicados</h2>
+          <span className="text-xs text-ink-muted tabular">{characters.length}</span>
+        </div>
         {characters.length === 0 ? (
-          <p className="mt-3 text-sm text-ink-muted">Nenhum personagem público ainda.</p>
+          <p className="mt-6 rounded-sm border border-dashed border-border/70 px-6 py-12 text-center text-sm text-ink-muted">
+            Nenhum personagem público ainda.
+          </p>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {characters.map((character) => (
-              <Link key={character.id} href={`/personagens/${character.slug}`} className="block">
-                <VelvetCard className="hover-lift-glow h-full">
-                  <h3 className="font-display text-lg text-foreground">{character.name}</h3>
-                  <p className="mt-0.5 font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
-                    {character.lineage === "clan" ? character.clanName : LINEAGE_LABELS[character.lineage]}
-                  </p>
-                  {character.concept ? <p className="mt-2 line-clamp-2 text-sm text-ink-muted">{character.concept}</p> : null}
-                </VelvetCard>
-              </Link>
+              <DossierCard
+                key={character.id}
+                href={`/personagens/${character.slug}`}
+                name={character.name}
+                concept={character.concept}
+                lineage={character.lineage === "clan" ? character.clanName : LINEAGE_LABELS[character.lineage]}
+              />
             ))}
           </div>
         )}

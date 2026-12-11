@@ -42,7 +42,7 @@ export function RedefinirSenhaForm() {
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isPending} className="w-full">
+      <Button type="submit" disabled={isPending} size="lg" className="mt-2 w-full">
         {isPending ? "Salvando..." : "Redefinir senha"}
       </Button>
     </form>

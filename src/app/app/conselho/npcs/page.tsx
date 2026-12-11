@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 export default async function ConselhoNpcsPage() {
   return (
     <div>
-      <h1 className="font-display text-3xl text-foreground md:text-4xl">NPCs</h1>
+      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">NPCs</h1>
       <p className="mt-2 text-sm text-ink-muted">Figurantes e antagonistas da crônica, geridos direto pela staff.</p>
 
       <div className="mt-8 flex flex-col items-center gap-4 rounded-sm border border-dashed border-border px-6 py-20 text-center">

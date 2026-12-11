@@ -5,7 +5,7 @@ export function SignOutButton() {
     <form action={signOutAction}>
       <button
         type="submit"
-        className="rounded-sm border border-border px-4 py-1.5 font-badge text-xs uppercase tracking-[0.12em] text-ink-muted transition-colors hover:border-ornament-gold/60 hover:text-foreground"
+        className="inline-flex h-9 items-center rounded-sm border border-border px-4 font-badge text-[0.7rem] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:border-ornament-gold/60 hover:text-foreground"
       >
         Sair
       </button>

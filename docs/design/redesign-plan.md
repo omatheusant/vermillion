@@ -160,3 +160,16 @@ O usuário apontou dois problemas reais na passagem anterior: o `GothicSkyline` 
 - Confirmado via axe-core que o texto permanece com contraste AA sobre a imagem, e via Playwright mobile que não há overflow horizontal.
 
 **Nota operacional**: ao rodar a suíte E2E, deixei um `next dev` anterior ainda escutando na porta 3000; o Playwright reaproveitou esse servidor de dev em vez de subir o build de produção (`reuseExistingServer`), reproduzindo a instabilidade de timing do modo dev já documentada na Fase D — um teste (`critical-journeys`) falhou por isso. Derrubei o servidor de dev e reexecutei contra o build de produção real: passou normalmente. Não era uma regressão de produto.
+
+## 14. Passagem "arquivo de elite" (11/12/2026)
+
+Revisão do site inteiro com a skill `frontend-design` e componentes do registry shadcn (MCP). Paleta e fontes intactas — só `color-mix` sobre os 8 tokens.
+
+- **Base**: `Input`, `Select`, `Sheet`, `Skeleton` (shadcn) adaptados à paleta; `Button` com cantos `rounded-sm`, alturas maiores e variante `gold`; campo de formulário (`fieldInputClassName`) com hover/foco dourado; utilitários globais `marginalia`, `gold-rule`, `link-gilded`, `prose-lore`, `page-vignette`, `::selection`, foco visível global.
+- **Shell**: navegação unificada (`src/lib/site-nav.ts`), indicador de página atual, menu mobile em `Sheet` (antes a navegação sumia abaixo de `md`), topo transparente até rolar, link "pular para o conteúdo", rodapé em colunas. Páginas públicas mostram "Entrar" ou "Meu Grimório" conforme a sessão (`PublicActions`).
+- **Landing**: hero com texto à esquerda e a torre do relógio livre à direita (mobile recorta na torre — antes a foto ocupava só um terço da tela); layout de marginália; facções como registro com coluna fixa "Londres, 2027"; "A Máscara" como citação emoldurada; "Como o arquivo funciona" reordenado como sequência real (I–III).
+- **O Códice**: deixou de ser placeholder — compêndio dos 14 clãs lido de `reference_clans` (leitura pública por RLS), com índice fixo, letra-capitular, Disciplinas/Dons/Perdição e a fonte de cada registro.
+- **Galeria/perfil/personagem público**: `DossierCard` (retrato 4:5 ou monograma), busca e filtro shadcn, contagem, estado vazio; página do personagem como dossiê em duas colunas com link para o clã no Códice.
+- **Autenticação e lista de espera**: `AuthScene` em duas metades (foto + formulário).
+- **Área logada**: `PageHeader` comum; Início com faixa de números; estado vazio do Grimório emoldurado; Ficha Viva com bolinhas (`DotRating`) em Atributos/Perícias/Disciplinas/Vantagens e Condição em painéis.
+- **404 temática** (`not-found.tsx`, antes caía na página branca do Next) e `loading.tsx` com esqueleto na galeria.

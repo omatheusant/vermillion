@@ -14,7 +14,7 @@ export function AvatarUploader({ currentUrl }: { currentUrl: string | null }) {
     <div className="flex items-center gap-4">
       <div
         aria-hidden="true"
-        className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-wine"
+        className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ornament-gold/50 bg-surface-wine shadow-[0_0_0_3px_var(--bg-obsidian),0_0_0_4px_color-mix(in_oklab,var(--ornament-gold)_25%,transparent)]"
       >
         {currentUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
@@ -42,7 +42,7 @@ export function AvatarUploader({ currentUrl }: { currentUrl: string | null }) {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             required
-            className="text-xs text-ink-muted"
+            className="max-w-[220px] text-xs text-ink-muted file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-border file:bg-surface-wine file:px-3 file:py-1.5 file:text-xs file:text-foreground file:transition-colors hover:file:border-ornament-gold/60"
           />
           <Button type="submit" size="sm" disabled={isPending}>
             {isPending ? "Enviando..." : "Enviar"}

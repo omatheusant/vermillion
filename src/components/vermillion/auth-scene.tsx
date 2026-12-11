@@ -1,0 +1,59 @@
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
+
+/**
+ * Cena das telas de entrada (login, cadastro, senha, lista de espera):
+ * no desktop, a fotografia da landing ocupa a metade esquerda como uma
+ * janela para a cidade; o formulário fica à direita, sem cartão
+ * envolvendo — o campo de texto é o protagonista. No mobile, só o
+ * formulário, com um eco da foto no topo.
+ */
+export function AuthScene({
+  title,
+  intro,
+  children,
+  caption = "Londres, 2027. A cidade dorme; o arquivo, não.",
+}: {
+  title: string;
+  intro?: ReactNode;
+  children: ReactNode;
+  caption?: string;
+}) {
+  return (
+    <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
+      <div aria-hidden="true" className="relative hidden overflow-hidden border-r border-border/60 lg:block">
+        <Image src="/hero.webp" alt="" fill sizes="50vw" className="object-cover object-[88%_center]" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, var(--bg-obsidian) 0%, color-mix(in oklab, var(--bg-obsidian) 40%, transparent) 40%, transparent 70%)," +
+              "linear-gradient(to left, color-mix(in oklab, var(--bg-obsidian) 70%, transparent), transparent 40%)",
+          }}
+        />
+        <FilmGrainOverlay opacity={0.05} />
+        <p className="absolute right-12 bottom-12 left-12 max-w-sm font-display text-2xl leading-snug text-ink-ivory/90">
+          {caption}
+        </p>
+      </div>
+
+      <div className="relative flex items-center justify-center px-4 py-16 sm:px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 lg:hidden"
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 100% at 50% 0%, color-mix(in oklab, var(--accent-crimson-deep) 22%, transparent), transparent 70%)",
+          }}
+        />
+        <div className="relative w-full max-w-sm">
+          <h1 className="font-display text-4xl leading-tight font-medium text-foreground md:text-5xl">{title}</h1>
+          {intro ? <div className="mt-4 text-pretty text-sm leading-relaxed text-ink-muted">{intro}</div> : null}
+          <div className="gold-rule mt-8 mb-8" />
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
