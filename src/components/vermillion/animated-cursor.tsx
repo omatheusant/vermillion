@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 const FINE_POINTER = "(pointer: fine)";
 const subscribeFine = (cb: () => void) => {
@@ -20,8 +19,11 @@ const INTERACTIVE = 'a, button, [role="button"], [role="slider"], [role="tab"], 
  * desenhada num elemento que segue o ponteiro, com o cursor nativo
  * escondido.
  *
- * - Só com mouse/trackpad (`pointer: fine`) e sem `prefers-reduced-motion`;
- *   nesses casos fica o cursor estático do CSS (globals.css).
+ * - Só com mouse/trackpad (`pointer: fine`); em toque não há cursor.
+ *   Aparece animado mesmo com `prefers-reduced-motion` (pedido do dono
+ *   do projeto: é um elemento de marca pequeno, não movimento de tela);
+ *   sob essa preferência só as transições de hover/clique ficam
+ *   instantâneas (regra global em globals.css).
  * - Sobre campos de texto, some e devolve o cursor de texto nativo.
  * - Sobre algo clicável cresce um pouco; ao pressionar, afunda — o sinal
  *   de "clicável" que a mãozinha nativa daria.
@@ -29,13 +31,12 @@ const INTERACTIVE = 'a, button, [role="button"], [role="slider"], [role="tab"], 
  */
 export function AnimatedCursor() {
   const ref = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
   const finePointer = useSyncExternalStore(
     subscribeFine,
     () => window.matchMedia(FINE_POINTER).matches,
     () => false
   );
-  const enabled = finePointer && !reducedMotion;
+  const enabled = finePointer;
 
   useEffect(() => {
     if (!enabled) return;

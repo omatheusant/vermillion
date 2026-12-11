@@ -453,8 +453,8 @@ h3 {
 
 /*
   Cursor estático (1º quadro de public/cursors/vermillion_cursor.gif):
-  vale antes do JS carregar e sob prefers-reduced-motion. Com JS e mouse,
-  AnimatedCursor esconde o nativo e desenha a versão animada.
+  vale só até o JS carregar. Com mouse, AnimatedCursor esconde o nativo e
+  desenha a versão animada (inclusive sob prefers-reduced-motion).
 */
 @media (pointer: fine) {
   html,
