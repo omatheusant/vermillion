@@ -5,7 +5,6 @@ import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { CharacterSheet } from "@/components/vermillion/character-sheet";
 import { PublishPanel } from "@/components/vermillion/publish-panel";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { requireUser } from "@/lib/characters";
 import {
   getCharacterDetails,
@@ -74,13 +73,7 @@ export default async function FichaVivaPage({
         </Link>
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
-          {character.status === "published" ? (
-            <VelvetCard ornate className="p-8">
-              {sheet}
-            </VelvetCard>
-          ) : (
-            sheet
-          )}
+          <div className="min-w-0">{sheet}</div>
 
           {isOwner ? (
             <div className="space-y-6">

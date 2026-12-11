@@ -1,14 +1,18 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { StatusBadge } from "@/components/vermillion/status-badge";
 import { DropCapLore } from "@/components/vermillion/drop-cap-lore";
 import { DotRating } from "@/components/vermillion/dot-rating";
 import { TrackMeter } from "@/components/vermillion/track-meter";
 import { XpLedger, type XpLedgerEntry } from "@/components/vermillion/xp-ledger";
 import { ATTRIBUTE_LABELS, SKILL_LABELS, DISCIPLINE_LABELS, SECT_LABELS, LINEAGE_LABELS } from "@/lib/v5-labels";
-import { ATTRIBUTE_CATEGORY, ATTRIBUTE_IDS, type AttributeId } from "@/domain/v5";
+import { ATTRIBUTE_CATEGORY, ATTRIBUTE_IDS, SKILL_IDS, type AttributeId, type SkillId } from "@/domain/v5";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export interface CharacterSheetData {
@@ -28,6 +32,24 @@ export interface CharacterSheetData {
   xpEntries?: XpLedgerEntry[];
 }
 
+const ATTRIBUTE_GROUP_LABEL = { physical: "Físicos", social: "Sociais", mental: "Mentais" } as const;
+const SKILL_GROUPS: { label: string; ids: readonly SkillId[] }[] = [
+  { label: "Físicas", ids: SKILL_IDS.slice(0, 9) },
+  { label: "Sociais", ids: SKILL_IDS.slice(9, 18) },
+  { label: "Mentais", ids: SKILL_IDS.slice(18) },
+];
+
+const TABS: { value: string; label: string; icon: typeof UserRound }[] = [
+  { value: "perfil", label: "Perfil", icon: UserRound },
+  { value: "atributos", label: "Atributos", icon: Droplet },
+  { value: "pericias", label: "Perícias", icon: Swords },
+  { value: "disciplinas", label: "Disciplinas", icon: Sparkles },
+  { value: "vantagens", label: "Vantagens", icon: Gem },
+  { value: "condicao", label: "Condição", icon: HeartPulse },
+  { value: "historia", label: "História", icon: BookOpen },
+  { value: "evolucao", label: "Evolução", icon: TrendingUp },
+];
+
 /**
  * Dossiê completo do personagem — só para dono/staff (Ficha Viva e
  * Conselho). A galeria pública usa um componente separado e mais
@@ -37,246 +59,358 @@ export interface CharacterSheetData {
 export function CharacterSheet({ data }: { data: CharacterSheetData }) {
   const { character, clanName, portraitUrl, details, attributes, skills, specializations, disciplines, merits, flaws, convictions, touchstones, tracks, xpEntries } = data;
 
-  const attributeByd = Object.fromEntries(attributes.map((a) => [a.attribute_id, a.value])) as Record<AttributeId, number>;
+  const attributeById = Object.fromEntries(attributes.map((a) => [a.attribute_id, a.value])) as Record<AttributeId, number>;
+  const skillById = Object.fromEntries(skills.map((s) => [s.skill_id, s.value])) as Record<string, number>;
   const lineageLabel = character.lineage === "clan" ? (clanName ?? character.clan_id ?? "—") : LINEAGE_LABELS[character.lineage];
 
+  const historyFields = [
+    { label: "Aparência", value: details?.appearance, isPrivate: false, dropCap: false },
+    { label: "Personalidade", value: details?.personality, isPrivate: false, dropCap: false },
+    { label: "História humana", value: details?.human_history, isPrivate: true, dropCap: true },
+    { label: "Relato do Abraço", value: details?.embrace_account, isPrivate: true, dropCap: false },
+    { label: "Vida após o Abraço", value: details?.after_embrace, isPrivate: true, dropCap: false },
+    { label: "Refúgio", value: details?.haven_notes, isPrivate: true, dropCap: false },
+    { label: "Relações", value: details?.relationships, isPrivate: true, dropCap: false },
+    { label: "Pertences", value: details?.possessions, isPrivate: true, dropCap: false },
+    { label: "Notas privadas", value: details?.private_notes, isPrivate: true, dropCap: false },
+  ].filter((f) => f.value);
+
   return (
-    <div>
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border/70 pb-8">
-        <div className="flex items-center gap-5 md:gap-6">
-          {portraitUrl ? (
-            <div
-              aria-hidden="true"
-              className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.9)] md:w-28"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image */}
-              <img src={portraitUrl} alt="" className="size-full object-cover" />
-            </div>
-          ) : null}
-          <div>
-            <span className="marginalia">{lineageLabel}</span>
-            <h1 className="title-display mt-2 text-4xl md:text-5xl">{character.name}</h1>
-            {details?.concept ? <p className="mt-2 max-w-xl font-display text-lg leading-snug text-ink-muted md:text-xl">{details.concept}</p> : null}
+    <div className="space-y-8">
+      {/* Cabeçalho do dossiê */}
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
+        <div
+          aria-hidden="true"
+          className="relative isolate aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 bg-surface-wine shadow-[0_20px_40px_-20px_rgba(0,0,0,0.95)] md:w-36"
+        >
+          <div
+            className="absolute inset-0 -z-10 flex items-center justify-center font-display text-6xl text-ornament-gold/30"
+            style={{
+              background:
+                "radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in oklab, var(--accent-crimson-deep) 32%, transparent), transparent 72%), var(--surface-wine)",
+            }}
+          >
+            {character.name.charAt(0)}
           </div>
+          {portraitUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
+            <img src={portraitUrl} alt="" className="size-full object-cover" />
+          ) : null}
         </div>
-        <StatusBadge status={character.status} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className="h-6 border-ornament-gold/50 px-2.5 text-ornament-gold">
+              {lineageLabel}
+            </Badge>
+            {character.sect ? (
+              <Badge variant="outline" className="h-6 px-2.5">
+                {SECT_LABELS[character.sect]}
+              </Badge>
+            ) : null}
+            <StatusBadge status={character.status} />
+          </div>
+          <h1 className="title-display mt-3 text-4xl md:text-5xl">{character.name}</h1>
+          {details?.concept ? (
+            <p className="mt-2 max-w-2xl font-display text-lg leading-snug text-ink-muted md:text-xl">{details.concept}</p>
+          ) : null}
+        </div>
       </header>
 
-      <Tabs defaultValue="perfil" className="mt-8">
-        <TabsList variant="line" className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="perfil">Perfil</TabsTrigger>
-          <TabsTrigger value="atributos">Atributos</TabsTrigger>
-          <TabsTrigger value="pericias">Perícias</TabsTrigger>
-          <TabsTrigger value="disciplinas">Disciplinas</TabsTrigger>
-          <TabsTrigger value="vantagens">Vantagens</TabsTrigger>
-          <TabsTrigger value="condicao">Condição</TabsTrigger>
-          <TabsTrigger value="historia">História</TabsTrigger>
-          <TabsTrigger value="evolucao">Evolução</TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="perfil">
+        <div className="-mx-1 overflow-x-auto border-b border-border/70 px-1 [scrollbar-width:none]">
+          <TabsList variant="line" className="h-auto w-max gap-1 p-0">
+            {TABS.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger key={value} value={value} className="gap-2 px-3 py-2.5 data-active:text-foreground">
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
-        <TabsContent value="perfil" className="mt-6">
-          <dl className="divide-y divide-border/40">
-          <Field label="Nome social" value={details?.social_name} />
-          <Field label="Idade aparente" value={details?.apparent_age?.toString()} />
-          <Field label="Nacionalidade" value={details?.nationality} />
-          <Field label="Ocupação mortal" value={details?.occupation} />
-          <Field label="Ambição" value={details?.ambition} />
-          <Field label="Desejo" value={details?.desire} />
-          {character.sect ? <Field label="Seita" value={SECT_LABELS[character.sect]} /> : null}
-          </dl>
-          <PrivateMark />
-          <dl className="divide-y divide-border/40">
-          <Field label="Nome real" value={details?.real_name} />
-          <Field label="Idade real" value={details?.real_age?.toString()} />
-          <Field label="Senhor(a)" value={details?.sire_name} />
-          <Field label="Data do Abraço" value={details?.embrace_date ?? undefined} />
-          </dl>
+        {/* Perfil */}
+        <TabsContent value="perfil" className="mt-6 grid gap-6 lg:grid-cols-2">
+          <SheetCard title="Identidade">
+            <dl className="divide-y divide-border/40">
+              <Row label="Nome social" value={details?.social_name} />
+              <Row label="Idade aparente" value={details?.apparent_age ? `${details.apparent_age} anos` : null} />
+              <Row label="Nacionalidade" value={details?.nationality} />
+              <Row label="Ocupação mortal" value={details?.occupation} />
+              <Row label="Ambição" value={details?.ambition} />
+              <Row label="Desejo" value={details?.desire} />
+              {character.sect ? <Row label="Seita" value={SECT_LABELS[character.sect]} /> : null}
+            </dl>
+          </SheetCard>
+          <SheetCard title="Segredos" isPrivate>
+            <dl className="divide-y divide-border/40">
+              <Row label="Nome real" value={details?.real_name} />
+              <Row label="Idade real" value={details?.real_age ? `${details.real_age} anos` : null} />
+              <Row label="Senhor(a)" value={details?.sire_name} />
+              <Row label="Data do Abraço" value={details?.embrace_date} />
+            </dl>
+          </SheetCard>
         </TabsContent>
 
-        <TabsContent value="atributos" className="mt-6 grid gap-8 md:grid-cols-3">
+        {/* Atributos */}
+        <TabsContent value="atributos" className="mt-6 grid gap-6 md:grid-cols-3">
           {(["physical", "social", "mental"] as const).map((category) => (
-            <div key={category}>
-              <h3 className="marginalia">
-                {category === "physical" ? "Físicos" : category === "social" ? "Sociais" : "Mentais"}
-              </h3>
-              <dl className="mt-3 divide-y divide-border/40 border-t border-border/40">
+            <SheetCard key={category} title={ATTRIBUTE_GROUP_LABEL[category]}>
+              <dl className="divide-y divide-border/40">
                 {ATTRIBUTE_IDS.filter((id) => ATTRIBUTE_CATEGORY[id] === category).map((id) => (
-                  <div key={id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div key={id} className="flex items-center justify-between gap-3 py-3">
                     <dt className="font-display text-lg text-foreground">{ATTRIBUTE_LABELS[id]}</dt>
-                    <dd><DotRating value={attributeByd[id] ?? 0} /></dd>
+                    <dd>
+                      <DotRating value={attributeById[id] ?? 0} />
+                    </dd>
                   </div>
                 ))}
               </dl>
-            </div>
+            </SheetCard>
           ))}
         </TabsContent>
 
-        <TabsContent value="pericias" className="mt-6 space-y-8">
-          <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-            {skills
-              .filter((s) => s.value > 0)
-              .map((s) => (
-                <div key={s.skill_id} className="flex items-center justify-between gap-3 border-b border-border/40 py-2.5">
-                  <dt className="text-sm text-foreground">{SKILL_LABELS[s.skill_id as keyof typeof SKILL_LABELS] ?? s.skill_id}</dt>
-                  <dd><DotRating value={s.value} /></dd>
-                </div>
-              ))}
-          </dl>
+        {/* Perícias */}
+        <TabsContent value="pericias" className="mt-6 space-y-6">
+          <div className="grid gap-6 md:grid-cols-3">
+            {SKILL_GROUPS.map((group) => (
+              <SheetCard key={group.label} title={group.label}>
+                <dl className="divide-y divide-border/40">
+                  {group.ids.map((id) => {
+                    const value = skillById[id] ?? 0;
+                    return (
+                      <div key={id} className="flex items-center justify-between gap-3 py-2.5">
+                        <dt className={value > 0 ? "text-sm text-foreground" : "text-sm text-ink-muted"}>{SKILL_LABELS[id]}</dt>
+                        <dd>
+                          <DotRating value={value} />
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </SheetCard>
+            ))}
+          </div>
           {specializations.length > 0 ? (
-            <div>
-              <h3 className="marginalia">Especializações</h3>
-              <ul className="mt-3 space-y-1 text-sm text-ink-muted">
+            <SheetCard title="Especializações">
+              <ul className="flex flex-wrap gap-2">
                 {specializations.map((spec) => (
                   <li key={spec.id}>
-                    {SKILL_LABELS[spec.skill_id as keyof typeof SKILL_LABELS] ?? spec.skill_id}: {spec.label}
+                    <Badge variant="outline" className="h-auto gap-1.5 px-2.5 py-1 text-sm font-normal">
+                      <span className="text-ink-muted">{SKILL_LABELS[spec.skill_id as SkillId] ?? spec.skill_id}:</span>
+                      {spec.label}
+                    </Badge>
                   </li>
                 ))}
               </ul>
-            </div>
+            </SheetCard>
           ) : null}
         </TabsContent>
 
+        {/* Disciplinas */}
         <TabsContent value="disciplinas" className="mt-6">
-          <dl className="grid gap-x-10 sm:grid-cols-2">
-            {disciplines.map((d) => (
-              <div key={d.id} className="flex items-center justify-between gap-3 border-b border-border/40 py-3">
-                <dt className="font-display text-xl text-foreground">{DISCIPLINE_LABELS[d.discipline_id] ?? d.discipline_id}</dt>
-                <dd><DotRating value={d.value} /></dd>
-              </div>
-            ))}
-            {disciplines.length === 0 ? <p className="text-sm text-ink-muted">Nenhuma Disciplina registrada.</p> : null}
-          </dl>
+          {disciplines.length === 0 ? (
+            <Empty>Nenhuma Disciplina registrada.</Empty>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {disciplines.map((d) => (
+                <Card key={d.id}>
+                  <CardContent className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="font-display text-2xl text-foreground">{DISCIPLINE_LABELS[d.discipline_id] ?? d.discipline_id}</p>
+                      {d.notes ? <p className="mt-1 text-xs text-ink-muted">{d.notes}</p> : null}
+                    </div>
+                    <DotRating value={d.value} />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
-        <TabsContent value="vantagens" className="mt-6 grid gap-10 md:grid-cols-2">
-          <div>
-            <h3 className="marginalia">Vantagens</h3>
-            <ul className="mt-3 border-t border-border/40 text-sm">
-              {merits.map((m) => (
-                <li key={m.id} className="flex items-center justify-between gap-3 border-b border-border/40 py-2.5">
-                  <span className="text-foreground">{m.custom_label ?? "Vantagem"}</span>
-                  <DotRating value={m.dots} />
-                </li>
-              ))}
-              {merits.length === 0 ? <li className="py-2.5 text-ink-muted">Nenhuma vantagem.</li> : null}
-            </ul>
-          </div>
-          <div>
-            <h3 className="marginalia">Defeitos</h3>
-            <ul className="mt-3 border-t border-border/40 text-sm">
-              {flaws.map((f) => (
-                <li key={f.id} className="flex items-center justify-between gap-3 border-b border-border/40 py-2.5">
-                  <span className="text-foreground">{f.custom_label ?? "Defeito"}</span>
-                  <DotRating value={f.dots} />
-                </li>
-              ))}
-              {flaws.length === 0 ? <li className="py-2.5 text-ink-muted">Nenhum defeito.</li> : null}
-            </ul>
-          </div>
+        {/* Vantagens e defeitos */}
+        <TabsContent value="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
+          <SheetCard title="Vantagens">
+            {merits.length === 0 ? (
+              <p className="text-sm text-ink-muted">Nenhuma vantagem.</p>
+            ) : (
+              <ul className="divide-y divide-border/40">
+                {merits.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <span className="text-foreground">{m.custom_label ?? "Vantagem"}</span>
+                    <DotRating value={m.dots} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SheetCard>
+          <SheetCard title="Defeitos">
+            {flaws.length === 0 ? (
+              <p className="text-sm text-ink-muted">Nenhum defeito.</p>
+            ) : (
+              <ul className="divide-y divide-border/40">
+                {flaws.map((f) => (
+                  <li key={f.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <span className="text-foreground">{f.custom_label ?? "Defeito"}</span>
+                    <DotRating value={f.dots} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SheetCard>
         </TabsContent>
 
+        {/* Condição */}
         <TabsContent value="condicao" className="mt-6 space-y-6">
           {tracks ? (
             <>
-              <TrackMeter label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
-              <TrackMeter
-                label="Força de Vontade"
-                max={tracks.willpower_max}
-                superficial={tracks.willpower_superficial}
-                aggravated={tracks.willpower_aggravated}
-              />
-              <dl className="grid gap-px overflow-hidden rounded-sm border border-border/60 bg-border/60 sm:grid-cols-3">
-                <div className="bg-background p-5">
-                  <dt className="marginalia text-ink-muted">Humanidade</dt>
-                  <dd className="mt-3 flex items-center gap-3">
-                    <span className="font-display text-4xl leading-none text-foreground tabular">{tracks.humanity}</span>
-                    <DotRating value={tracks.humanity} max={10} className="flex-wrap gap-0.5" />
-                  </dd>
-                </div>
-                <div className="bg-background p-5">
-                  <dt className="marginalia text-ink-muted">Fome</dt>
-                  <dd className="mt-3 flex items-center gap-3">
-                    <span className="font-display text-4xl leading-none text-foreground tabular">{tracks.hunger}</span>
-                    <DotRating value={tracks.hunger} tone="crimson" />
-                  </dd>
-                </div>
-                <div className="bg-background p-5">
-                  <dt className="marginalia text-ink-muted">Potência de Sangue</dt>
-                  <dd className="mt-3 font-display text-4xl leading-none text-foreground tabular">{tracks.blood_potency}</dd>
-                </div>
-              </dl>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Stat label="Humanidade" value={tracks.humanity}>
+                  <DotRating value={tracks.humanity} max={10} className="flex-wrap gap-0.5" />
+                </Stat>
+                <Stat label="Fome" value={tracks.hunger}>
+                  <DotRating value={tracks.hunger} tone="crimson" />
+                </Stat>
+                <Stat label="Potência de Sangue" value={tracks.blood_potency} />
+              </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                <Card>
+                  <CardContent>
+                    <TrackMeter label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent>
+                    <TrackMeter
+                      label="Força de Vontade"
+                      max={tracks.willpower_max}
+                      superficial={tracks.willpower_superficial}
+                      aggravated={tracks.willpower_aggravated}
+                    />
+                  </CardContent>
+                </Card>
+              </div>
             </>
           ) : null}
-          <div>
-            <h3 className="marginalia">Convicções e Pilares</h3>
-            <ul className="mt-3 space-y-3">
-              {convictions.map((c) => {
-                const touchstone = touchstones.find((t) => t.conviction_id === c.id);
-                return (
-                  <li key={c.id} className="border-l border-ornament-gold/40 pl-4 text-sm">
-                    <p className="font-display text-lg text-foreground">{c.label}</p>
-                    {touchstone ? (
-                      <p className="text-ink-muted">
-                        Pilar: {touchstone.name} {touchstone.is_private ? "(privado)" : ""}
-                      </p>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <SheetCard title="Convicções e Pilares">
+            {convictions.length === 0 ? (
+              <p className="text-sm text-ink-muted">Nenhuma convicção registrada.</p>
+            ) : (
+              <ul className="space-y-4">
+                {convictions.map((c) => {
+                  const touchstone = touchstones.find((t) => t.conviction_id === c.id);
+                  return (
+                    <li key={c.id} className="border-l border-ornament-gold/40 pl-4">
+                      <p className="font-display text-xl text-foreground">{c.label}</p>
+                      {touchstone ? (
+                        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+                          Pilar: {touchstone.name}
+                          {touchstone.is_private ? <PrivateBadge /> : null}
+                        </p>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </SheetCard>
         </TabsContent>
 
-        <TabsContent value="historia" className="mt-6 space-y-4">
-          <Field label="Aparência" value={details?.appearance} block />
-          <Field label="Personalidade" value={details?.personality} block />
-          <PrivateMark />
-          <Field label="História humana" value={details?.human_history} block dropCap />
-          <Field label="Relato do Abraço" value={details?.embrace_account} block />
-          <Field label="Vida após o Abraço" value={details?.after_embrace} block />
-          <Field label="Refúgio" value={details?.haven_notes} block />
-          <Field label="Relações" value={details?.relationships} block />
-          <Field label="Pertences" value={details?.possessions} block />
-          <Field label="Notas privadas" value={details?.private_notes} block />
+        {/* História */}
+        <TabsContent value="historia" className="mt-6">
+          {historyFields.length === 0 ? (
+            <Empty>Nenhum texto de história escrito ainda.</Empty>
+          ) : (
+            <Card className="py-0">
+              <Accordion type="multiple" defaultValue={[historyFields[0].label]} className="px-5">
+                {historyFields.map((field) => (
+                  <AccordionItem key={field.label} value={field.label} className="border-border/50">
+                    <AccordionTrigger className="items-center py-4 font-display text-xl font-normal text-foreground hover:no-underline">
+                      <span className="flex items-center gap-3">
+                        {field.label}
+                        {field.isPrivate ? <PrivateBadge /> : null}
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-5">
+                      {field.dropCap ? (
+                        <DropCapLore className="text-[0.95rem]">{field.value}</DropCapLore>
+                      ) : (
+                        <p className="text-pretty whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">{field.value}</p>
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </Card>
+          )}
         </TabsContent>
 
+        {/* Evolução */}
         <TabsContent value="evolucao" className="mt-6">
-          <p className="mb-3 text-xs text-ink-muted">Versão do ruleset: {character.ruleset_version}</p>
-          <XpLedger entries={xpEntries ?? []} />
+          <SheetCard title="Experiência" action={<span className="text-xs text-ink-muted">Ruleset {character.ruleset_version}</span>}>
+            <XpLedger entries={xpEntries ?? []} />
+          </SheetCard>
         </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-/** Divisor que separa o que só o dono e o Conselho veem. */
-function PrivateMark() {
+function PrivateBadge() {
   return (
-    <div className="mt-8 mb-2 flex items-center gap-3">
-      <span className="marginalia text-accent-crimson-bright">Privado</span>
-      <span aria-hidden="true" className="h-px flex-1 bg-accent-crimson-bright/25" />
+    <Badge variant="outline" className="border-accent-crimson-bright/40 font-sans text-accent-crimson-bright">
+      privado
+    </Badge>
+  );
+}
+
+function SheetCard({
+  title,
+  children,
+  isPrivate,
+  action,
+}: {
+  title: string;
+  children: ReactNode;
+  isPrivate?: boolean;
+  action?: ReactNode;
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
+        <CardTitle className="flex items-center gap-2.5 text-xl font-normal">
+          {title}
+          {isPrivate ? <PrivateBadge /> : null}
+        </CardTitle>
+        {action}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+function Row({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div className="grid gap-1 py-3 sm:grid-cols-[150px_1fr] sm:gap-6">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className={value ? "text-foreground" : "text-ink-muted/70"}>{value || "—"}</dd>
     </div>
   );
 }
 
-function Field({ label, value, block, dropCap }: { label: string; value?: string | null; block?: boolean; dropCap?: boolean }) {
-  if (!value) return null;
-  if (!block) {
-    return (
-      <div className="grid gap-1 py-3 sm:grid-cols-[200px_1fr] sm:gap-6">
-        <dt className="text-sm text-ink-muted">{label}</dt>
-        <dd className="text-foreground">{value}</dd>
-      </div>
-    );
-  }
+function Stat({ label, value, children }: { label: string; value: number; children?: ReactNode }) {
   return (
-    <VelvetCard>
-      <p className="marginalia text-ink-muted">{label}</p>
-      {dropCap ? (
-        <DropCapLore className="mt-3 text-[0.95rem]">{value}</DropCapLore>
-      ) : (
-        <p className="mt-3 text-pretty whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">{value}</p>
-      )}
-    </VelvetCard>
+    <Card>
+      <CardContent>
+        <p className="text-sm text-ink-muted">{label}</p>
+        <div className="mt-3 flex items-center gap-3">
+          <span className="font-display text-5xl leading-none text-foreground tabular">{value}</span>
+          {children}
+        </div>
+      </CardContent>
+    </Card>
   );
+}
+
+function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-sm border border-dashed border-border/70 px-6 py-12 text-center text-sm text-ink-muted">{children}</p>;
 }

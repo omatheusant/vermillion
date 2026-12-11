@@ -3,22 +3,13 @@ import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
 import { AFFILIATION_LABELS, getCodexClans, type CodexClan } from "@/lib/codex";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
+import { FeatureImage } from "@/components/vermillion/feature-image";
+import { clanImageUrl } from "@/lib/clan-images";
 
 export const metadata: Metadata = {
   title: "O Códice",
   description: "Os clãs da noite londrina de Vermillion, nas palavras dos narradores da crônica.",
 };
-
-function ClanSigil({ name }: { name: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full border border-ornament-gold/50 bg-surface-wine font-display text-3xl text-accent-crimson-bright shadow-[0_0_0_4px_var(--bg-obsidian),0_0_0_5px_color-mix(in_oklab,var(--ornament-gold)_25%,transparent)] md:size-20 md:text-4xl"
-    >
-      {name.charAt(0)}
-    </span>
-  );
-}
 
 function ClanDossier({ clan }: { clan: CodexClan }) {
   const paragraphs = (clan.flavorText ?? "").split(/\n\s*\n/).filter(Boolean);
@@ -26,8 +17,14 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
 
   return (
     <article id={clan.id} aria-labelledby={`${clan.id}-titulo`} className="scroll-mt-24 border-t border-border/60 py-16 md:py-20">
-      <header className="flex items-center gap-6">
-        <ClanSigil name={clan.name} />
+      <header className="flex items-end gap-6">
+        <FeatureImage
+          src={clanImageUrl(clan.id)}
+          ratio="3 / 4"
+          monogram={clan.name.charAt(0)}
+          frame={false}
+          className="w-24 shrink-0 md:w-32"
+        />
         <div className="min-w-0">
           <h2 id={`${clan.id}-titulo`} className="title-display text-4xl md:text-5xl">
             {clan.name}

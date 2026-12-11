@@ -188,3 +188,20 @@ Arquivos em `public/sections/`, WebP, qualidade ~80, idealmente ≤ 450 KB cada.
 | `sistema.webp` | Vampiro: A Máscara | 2560×1440 | 1080×1920 |
 | `arquivo.webp` | Como o arquivo funciona | 2560×1440 | 1080×1920 |
 | `discord.webp` | Convite do Discord (banhada em carmesim) | 2560×1440 | 1080×1920 |
+
+## 16. Tabela completa de imagens (11/12/2026)
+
+Todas em WebP. Enquanto um arquivo não existir, o site mostra degradê/placeholder — nada quebra.
+
+| Pasta / arquivo | Tamanho |
+|---|---|
+| `public/hero.webp` | 2560×1440 |
+| `public/sections/hero-foreground.webp` (transparência) | 2560×1440 |
+| `public/sections/{cronica,londres,mascara,clas,sistema,arquivo,condenados,discord}.webp` | 2560×1440 |
+| `public/landing/cronica-{1,2,3}.webp` | 1200×1500 (4:5) |
+| `public/landing/faccao-{camarilla,anarquistas,saba,inquisicao}.webp` | 1600×900 (16:9) |
+| `public/landing/sistema-destaque.webp` | 2520×1080 (21:9) |
+| `public/landing/passo-{abraco,conselho,ficha}.webp` | 1200×800 (3:2) |
+| `public/backgrounds/{geral,entrada,lista-de-espera,codice,condenados,dossie,perfil,inicio,grimorio,abraco,ficha,acervo,conselho}.webp` | 2560×1440 |
+| `public/backgrounds/conselho-{fila,personagens,jogadores,lista-de-espera,acervo,narracoes,npcs,atividade,configuracao,revisao}.webp` (opcionais) | 2560×1440 |
+| `public/clans/{banu-haqim,brujah,gangrel,hecata,lasombra,malkavian,ministry,nosferatu,ravnos,salubri,toreador,tremere,tzimisce,ventrue,caitiff,sangue-ralo}.webp` | 900×1200 (3:4) |

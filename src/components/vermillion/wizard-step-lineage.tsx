@@ -34,21 +34,29 @@ export function WizardStepLineage({
   };
 }) {
   const [version, setVersion] = useState(initialVersion);
-  const [lineage, setLineage] = useState<LineageChoice | null>(initial.lineage);
+  // Sem linhagem salva, o primeiro clã do carrossel já vem escolhido —
+  // ninguém avança a etapa sem clã (o destaque é sempre a escolha).
+  const [lineage, setLineage] = useState<LineageChoice | null>(
+    initial.lineage ?? (clans[0] ? { lineage: "clan", clanId: clans[0].id } : { lineage: "caitiff" })
+  );
   const [sireName, setSireName] = useState(initial.sireName);
   const [embraceDate, setEmbraceDate] = useState(initial.embraceDate);
   const [sect, setSect] = useState<Sect | null>(initial.sect);
-  const [confirmingChange, setConfirmingChange] = useState<LineageChoice | null>(null);
+  const [confirmedChange, setConfirmedChange] = useState(false);
+
+  // Trocar de linhagem apaga as Disciplinas já salvas: em vez de perguntar a
+  // cada página do carrossel, o aviso fica visível enquanto a escolha
+  // difere da salva, e Continuar só libera com a confirmação marcada.
+  const changesSavedLineage =
+    initial.lineage !== null &&
+    lineage !== null &&
+    (initial.lineage.lineage !== lineage.lineage ||
+      (initial.lineage.lineage === "clan" && lineage.lineage === "clan" && initial.lineage.clanId !== lineage.clanId));
+  const needsConfirmation = hasSavedDisciplines && changesSavedLineage;
 
   function handleLineageChange(choice: LineageChoice) {
-    const isDifferentLineage =
-      lineage?.lineage !== choice.lineage || (choice.lineage === "clan" && lineage.lineage === "clan" && lineage.clanId !== choice.clanId);
-
-    if (isDifferentLineage && hasSavedDisciplines) {
-      setConfirmingChange(choice);
-      return;
-    }
     setLineage(choice);
+    setConfirmedChange(false);
   }
 
   return (
@@ -64,35 +72,25 @@ export function WizardStepLineage({
             </p>
           </div>
 
-          {confirmingChange ? (
+          <ClanSelector clans={clans} value={lineage} onChange={handleLineageChange} />
+
+          {needsConfirmation ? (
             <VelvetCard className="border-accent-crimson-bright/50">
               <p className="text-sm text-foreground">
-                Trocar de linhagem/clã vai apagar as Disciplinas já escolhidas na Etapa 5 (sua história e textos
-                livres continuam intactos). Confirmar a troca?
+                Este não é o clã salvo. Trocar de linhagem/clã apaga as Disciplinas já escolhidas na Etapa 5 — sua
+                história e textos livres continuam intactos.
               </p>
-              <div className="mt-3 flex gap-3">
-                <button
-                  type="button"
-                  className="rounded-sm bg-primary px-3 py-1.5 text-xs text-primary-foreground"
-                  onClick={() => {
-                    setLineage(confirmingChange);
-                    setConfirmingChange(null);
-                  }}
-                >
-                  Confirmar troca
-                </button>
-                <button
-                  type="button"
-                  className="rounded-sm border border-border px-3 py-1.5 text-xs text-ink-muted"
-                  onClick={() => setConfirmingChange(null)}
-                >
-                  Cancelar
-                </button>
-              </div>
+              <label className="mt-3 flex items-center gap-2.5 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={confirmedChange}
+                  onChange={(e) => setConfirmedChange(e.target.checked)}
+                  className="size-4 accent-[var(--accent-crimson-deep)]"
+                />
+                Confirmo a troca de clã
+              </label>
             </VelvetCard>
           ) : null}
-
-          <ClanSelector clans={clans} value={lineage} onChange={handleLineageChange} />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -136,7 +134,7 @@ export function WizardStepLineage({
           </FormField>
         </div>
       }
-      canContinue={lineage !== null}
+      canContinue={lineage !== null && (!needsConfirmation || confirmedChange)}
       onSave={async () => {
         const result = await saveLineageStepAction(characterId, version, {
           lineage: lineage?.lineage ?? "clan",

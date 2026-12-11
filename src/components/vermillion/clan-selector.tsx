@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
+import { clanImageUrl } from "@/lib/clan-images";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 export interface ClanOption {
@@ -20,6 +21,7 @@ export type LineageChoice = { lineage: "clan"; clanId: string } | { lineage: "ca
 
 interface CarouselCard {
   key: string;
+  image: string;
   name: string;
   disciplines: string[];
   summary: string;
@@ -53,6 +55,7 @@ export function ClanSelector({
     () => [
       ...clans.map((clan) => ({
         key: `clan-${clan.id}`,
+        image: clanImageUrl(clan.id),
         name: clan.name,
         disciplines: clan.disciplines,
         summary: clan.strengths_summary ?? "",
@@ -61,6 +64,7 @@ export function ClanSelector({
       })),
       {
         key: "caitiff",
+        image: clanImageUrl("caitiff"),
         name: "Caitiff",
         disciplines: [],
         summary: "Linhagem sem clã fixo — escolhe Disciplinas livremente, sem a tríade de um clã.",
@@ -69,6 +73,7 @@ export function ClanSelector({
       },
       {
         key: "thin_blood",
+        image: clanImageUrl("thin_blood"),
         name: "Sangue-Ralo",
         disciplines: [],
         summary: "Sangue diluído, mais próximo da vida — usa Alquimia de Sangue-Ralo em vez de Disciplinas de clã.",
@@ -97,10 +102,13 @@ export function ClanSelector({
       ? card.choice.clanId === value.clanId
       : card.choice.lineage === value.lineage);
 
+  /** Paginar já seleciona: o clã em destaque é sempre o escolhido. */
   function goTo(nextIndex: number, dir: number) {
     if (disabled) return;
+    const next = (nextIndex + cards.length) % cards.length;
     setDirection(dir);
-    setIndex((nextIndex + cards.length) % cards.length);
+    setIndex(next);
+    onChange(cards[next].choice);
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
@@ -119,7 +127,8 @@ export function ClanSelector({
       className="outline-none"
     >
       <p id={headingId} className="sr-only">
-        Escolha de clã ou linhagem — {index + 1} de {cards.length}
+        Escolha de clã ou linhagem — {index + 1} de {cards.length}. Use as setas para trocar; o clã em destaque fica
+        escolhido.
       </p>
 
       <div className="flex items-center gap-3">
@@ -150,19 +159,26 @@ export function ClanSelector({
               exit={{ opacity: 0, x: direction >= 0 ? -48 : 48 }}
               transition={transition}
             >
-              <button type="button" disabled={disabled} onClick={() => onChange(card.choice)} className="block w-full text-left">
+              <div className="block w-full text-left">
                 <VelvetCard
                   ornate={isSelected}
                   className={cn("transition-colors", isSelected ? "border-ornament-gold" : "hover:border-ornament-gold/50")}
                 >
-                  <div className="flex flex-col gap-4 sm:h-64 sm:flex-row">
+                  <div className="flex flex-col gap-5 sm:h-72 sm:flex-row">
                     <div
                       aria-hidden="true"
-                      className="aspect-[3/4] w-full shrink-0 overflow-hidden rounded-sm border border-border/60 bg-gradient-to-b from-surface-wine to-background sm:h-full sm:w-36"
+                      className="relative isolate aspect-[3/4] w-full shrink-0 overflow-hidden rounded-sm border border-ornament-gold/30 bg-surface-wine sm:aspect-auto sm:h-full sm:w-[216px]"
                     >
-                      <div className="flex size-full items-center justify-center font-display text-3xl text-ink-muted">
+                      <div
+                        className="absolute inset-0 -z-10 flex items-center justify-center font-display text-5xl text-ornament-gold/30"
+                        style={{
+                          background:
+                            "radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in oklab, var(--accent-crimson-deep) 32%, transparent), transparent 72%), var(--surface-wine)",
+                        }}
+                      >
                         {card.name.charAt(0)}
                       </div>
+                      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${card.image}")` }} />
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col">
@@ -170,7 +186,7 @@ export function ClanSelector({
                         <h3 className="font-display text-xl text-foreground">{card.name}</h3>
                         {isSelected ? (
                           <span className="flex shrink-0 items-center gap-1 font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ornament-gold">
-                            <Check className="size-3.5" aria-hidden="true" /> Selecionado
+                            <Check className="size-3.5" aria-hidden="true" /> Escolhido
                           </span>
                         ) : null}
                       </div>
@@ -191,7 +207,7 @@ export function ClanSelector({
                     </div>
                   </div>
                 </VelvetCard>
-              </button>
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>
