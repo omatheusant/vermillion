@@ -46,8 +46,20 @@ export function StaffTableRow({
   );
 }
 
-export function StaffTableCell({ children, className }: { children: ReactNode; className?: string }) {
-  return <td className={cn("px-4 py-3 align-middle text-foreground", className)}>{children}</td>;
+export function StaffTableCell({
+  children,
+  className,
+  colSpan,
+}: {
+  children: ReactNode;
+  className?: string;
+  colSpan?: number;
+}) {
+  return (
+    <td colSpan={colSpan} className={cn("px-4 py-3 align-middle text-foreground", className)}>
+      {children}
+    </td>
+  );
 }
 
 export function StaffEmptyState({ children }: { children: ReactNode }) {

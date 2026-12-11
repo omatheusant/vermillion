@@ -1099,6 +1099,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      discord_bot_settings: {
+        Row: {
+          connected_at: string | null;
+          connected_by: string | null;
+          connected_by_discord_id: string | null;
+          connected_by_discord_username: string | null;
+          guild_id: string | null;
+          guild_name: string | null;
+          id: boolean;
+          narration_category_id: string | null;
+          narrator_role_id: string | null;
+          panel_channel_id: string | null;
+          panel_message_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          connected_at?: string | null;
+          connected_by?: string | null;
+          connected_by_discord_id?: string | null;
+          connected_by_discord_username?: string | null;
+          guild_id?: string | null;
+          guild_name?: string | null;
+          id?: boolean;
+          narration_category_id?: string | null;
+          narrator_role_id?: string | null;
+          panel_channel_id?: string | null;
+          panel_message_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          connected_at?: string | null;
+          connected_by?: string | null;
+          connected_by_discord_id?: string | null;
+          connected_by_discord_username?: string | null;
+          guild_id?: string | null;
+          guild_name?: string | null;
+          id?: boolean;
+          narration_category_id?: string | null;
+          narrator_role_id?: string | null;
+          panel_channel_id?: string | null;
+          panel_message_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "discord_bot_settings_connected_by_fkey";
+            columns: ["connected_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discord_bot_settings_connected_by_fkey";
+            columns: ["connected_by"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       library_documents: {
         Row: {
           categories: string[];
@@ -1216,6 +1277,153 @@ export type Database = {
             columns: ["owner_id"];
             isOneToOne: false;
             referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      narration_npcs: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_available: boolean;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_available?: boolean;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_available?: boolean;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      narration_scenes: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_available: boolean;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_available?: boolean;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_available?: boolean;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      narration_tickets: {
+        Row: {
+          channel_id: string | null;
+          claimed_at: string | null;
+          claimed_by_discord_id: string | null;
+          claimed_by_username: string | null;
+          closed_at: string | null;
+          closed_by_discord_id: string | null;
+          closed_by_username: string | null;
+          created_at: string;
+          discord_user_id: string;
+          discord_username: string;
+          id: string;
+          message_count: number | null;
+          npc_id: string | null;
+          npc_name: string | null;
+          reason: string;
+          scene_id: string | null;
+          scene_name: string;
+          status: Database["public"]["Enums"]["narration_ticket_status"];
+          transcript_storage_path: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel_id?: string | null;
+          claimed_at?: string | null;
+          claimed_by_discord_id?: string | null;
+          claimed_by_username?: string | null;
+          closed_at?: string | null;
+          closed_by_discord_id?: string | null;
+          closed_by_username?: string | null;
+          created_at?: string;
+          discord_user_id: string;
+          discord_username: string;
+          id?: string;
+          message_count?: number | null;
+          npc_id?: string | null;
+          npc_name?: string | null;
+          reason: string;
+          scene_id?: string | null;
+          scene_name: string;
+          status?: Database["public"]["Enums"]["narration_ticket_status"];
+          transcript_storage_path?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          channel_id?: string | null;
+          claimed_at?: string | null;
+          claimed_by_discord_id?: string | null;
+          claimed_by_username?: string | null;
+          closed_at?: string | null;
+          closed_by_discord_id?: string | null;
+          closed_by_username?: string | null;
+          created_at?: string;
+          discord_user_id?: string;
+          discord_username?: string;
+          id?: string;
+          message_count?: number | null;
+          npc_id?: string | null;
+          npc_name?: string | null;
+          reason?: string;
+          scene_id?: string | null;
+          scene_name?: string;
+          status?: Database["public"]["Enums"]["narration_ticket_status"];
+          transcript_storage_path?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "narration_tickets_npc_id_fkey";
+            columns: ["npc_id"];
+            isOneToOne: false;
+            referencedRelation: "narration_npcs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "narration_tickets_scene_id_fkey";
+            columns: ["scene_id"];
+            isOneToOne: false;
+            referencedRelation: "narration_scenes";
             referencedColumns: ["id"];
           },
         ];
@@ -1983,6 +2191,16 @@ export type Database = {
       is_character_owner: { Args: { p_character_id: string }; Returns: boolean };
       is_character_owner_or_staff: { Args: { p_character_id: string }; Returns: boolean };
       is_chronicle_staff: { Args: { p_chronicle_id: string }; Returns: boolean };
+      open_narration_ticket: {
+        Args: {
+          p_discord_user_id: string;
+          p_discord_username: string;
+          p_npc_id: string;
+          p_reason: string;
+          p_scene_id: string;
+        };
+        Returns: string;
+      };
       publish_character: {
         Args: { p_character_id: string };
         Returns: {
@@ -2446,6 +2664,7 @@ export type Database = {
       character_visibility: "private" | "unlisted" | "public";
       chronicle_role: "player" | "storyteller" | "admin";
       media_kind: "portrait" | "avatar" | "other";
+      narration_ticket_status: "open" | "claimed" | "closed";
       player_note_category: "praise" | "warning" | "observation";
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
@@ -2582,6 +2801,7 @@ export const Constants = {
       character_visibility: ["private", "unlisted", "public"],
       chronicle_role: ["player", "storyteller", "admin"],
       media_kind: ["portrait", "avatar", "other"],
+      narration_ticket_status: ["open", "claimed", "closed"],
       player_note_category: ["praise", "warning", "observation"],
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],

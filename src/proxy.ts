@@ -10,8 +10,9 @@ export const config = {
     /*
      * Roda em todas as rotas exceto assets estáticos — necessário para
      * refrescar a sessão mesmo em páginas públicas (ex.: header precisa
-     * saber se há usuário logado).
+     * saber se há usuário logado). /api/discord fica de fora: o bot não
+     * tem sessão e precisa responder ao Discord em menos de 3s.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/discord|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
