@@ -54,18 +54,10 @@ export async function createNarrationCatalogItemAction(
   const { supabase } = await requireCouncilStaff();
   const table = NARRATION_CATALOG_TABLE[kind.data];
 
-  // Novo item entra no fim da lista do menu do Discord.
-  const { data: last } = await supabase
-    .from(table)
-    .select("sort_order")
-    .order("sort_order", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
+  // Menus do Discord e painel listam em ordem alfabética (sort_order não é mais usado).
   const { error } = await supabase.from(table).insert({
     name: parsed.data.name,
     description: parsed.data.description,
-    sort_order: (last?.sort_order ?? 0) + 1,
   });
 
   if (error) return { error: error.code === "23505" ? duplicateMessage(kind.data) : "Não foi possível salvar." };

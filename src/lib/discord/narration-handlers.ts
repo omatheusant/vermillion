@@ -22,7 +22,9 @@ import {
   readModalValue,
   renderCloseConfirmation,
   renderReasonModal,
+  renderSearchModal,
   renderSelectionMessage,
+  searchCatalog,
   renderTicketMessage,
   type CatalogItem,
 } from "./narration-ui";
@@ -88,13 +90,11 @@ async function loadCatalog(db: Db): Promise<{ npcs: CatalogItem[]; scenes: Catal
       .from("narration_npcs")
       .select("id, name, description")
       .eq("is_available", true)
-      .order("sort_order")
       .order("name"),
     db
       .from("narration_scenes")
       .select("id, name, description")
       .eq("is_available", true)
-      .order("sort_order")
       .order("name"),
   ]);
   if (npcs.error) throw npcs.error;
@@ -162,6 +162,12 @@ export function handleInteraction(interaction: DiscordInteraction, config: Disco
       case "start":
         return handleStart(interaction, config, member);
       case "selection":
+        if (parsed.action === "npc?" || parsed.action === "scene?") {
+          return {
+            type: InteractionResponseType.Modal,
+            data: renderSearchModal(parsed.action === "npc?" ? "npc" : "scene", parsed.state),
+          };
+        }
         if (parsed.action === "go") {
           if (!parsed.state.sceneId) return ephemeral("Escolha um cenário antes de continuar.");
           return { type: InteractionResponseType.Modal, data: renderReasonModal(parsed.state.npcId, parsed.state.sceneId) };
@@ -184,6 +190,10 @@ export function handleInteraction(interaction: DiscordInteraction, config: Disco
 
   if (interaction.type === InteractionType.ModalSubmit && parsed.kind === "modal") {
     return handleModalSubmit(interaction, config, member, parsed.npcId, parsed.sceneId);
+  }
+
+  if (interaction.type === InteractionType.ModalSubmit && parsed.kind === "search") {
+    return handleSearch(interaction, parsed.target, parsed.state);
   }
 
   return ephemeral("Este botão não é mais válido. Use o painel em #solicitar-narração.");
@@ -219,7 +229,40 @@ function handleSelection(
   later(interaction, async () => {
     const { npcs, scenes } = await loadCatalog(createAdminClient());
     const next = applySelection(state, action, interaction.data?.values?.[0]);
+    // Depois de escolher (inclusive num resultado de busca), os menus
+    // completos voltam com o item escolhido marcado.
     await editOriginal(interaction, renderSelectionMessage(next, npcs, scenes));
+  });
+
+  return { type: InteractionResponseType.DeferredUpdateMessage };
+}
+
+/** Busca por nome: um resultado só já fica selecionado; vários viram um menu filtrado. */
+function handleSearch(
+  interaction: DiscordInteraction,
+  target: "npc" | "scene",
+  state: Parameters<typeof applySelection>[0],
+): InteractionReply {
+  const query = readModalValue(interaction.data?.components, "query")?.trim() ?? "";
+  if (!query) return ephemeral("Digite parte do nome para buscar.");
+
+  later(interaction, async () => {
+    const { npcs, scenes } = await loadCatalog(createAdminClient());
+    const results = searchCatalog(target === "npc" ? npcs : scenes, query);
+
+    if (results.length === 1) {
+      const [match] = results;
+      const next = target === "npc" ? { ...state, npcId: match.id } : { ...state, sceneId: match.id };
+      await editOriginal(
+        interaction,
+        renderSelectionMessage(next, npcs, scenes, {
+          notice: `${target === "npc" ? "NPC" : "Cenário"} encontrado e selecionado: ${match.name}`,
+        }),
+      );
+      return;
+    }
+
+    await editOriginal(interaction, renderSelectionMessage(state, npcs, scenes, { search: { target, query } }));
   });
 
   return { type: InteractionResponseType.DeferredUpdateMessage };

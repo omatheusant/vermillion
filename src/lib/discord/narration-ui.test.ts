@@ -8,11 +8,12 @@ import {
   applySelection,
   buildTranscript,
   channelNameFor,
-  paginate,
   parseCustomId,
   readModalValue,
   renderReasonModal,
+  renderSearchModal,
   renderSelectionMessage,
+  searchCatalog,
   renderTicketMessage,
   selectionCustomId,
   type CatalogItem,
@@ -30,10 +31,10 @@ function allComponents(rows: MessageComponent[] | undefined): MessageComponent[]
 
 describe("custom_id da seleção", () => {
   it("faz ida e volta preservando o estado e cabe no limite de 100 caracteres", () => {
-    const state = { npcPage: 1, scenePage: 0, npcId: uuid(1), sceneId: uuid(2) };
-    const id = selectionCustomId("scene+", state);
+    const state = { npcId: uuid(1), sceneId: uuid(2) };
+    const id = selectionCustomId("scene2", state);
     expect(id.length).toBeLessThanOrEqual(100);
-    expect(parseCustomId(id)).toEqual({ kind: "selection", action: "scene+", state });
+    expect(parseCustomId(id)).toEqual({ kind: "selection", action: "scene2", state });
   });
 
   it("representa 'sem NPC' e 'sem cenário'", () => {
@@ -45,7 +46,8 @@ describe("custom_id da seleção", () => {
   });
 
   it("rejeita ids adulterados", () => {
-    expect(parseCustomId("sel:go:0:0:drop table:-").kind).toBe("unknown");
+    expect(parseCustomId("sel:go:drop table:-").kind).toBe("unknown");
+    expect(parseCustomId("sel:npc-:-:-").kind).toBe("unknown");
     expect(parseCustomId("tk:claim:abc").kind).toBe("unknown");
     expect(parseCustomId("mod:-:-").kind).toBe("unknown");
   });
@@ -62,29 +64,47 @@ describe("custom_id da seleção", () => {
 });
 
 describe("applySelection", () => {
-  it("escolher 'sem NPC' zera o NPC e páginas nunca ficam negativas", () => {
-    const withNpc = applySelection(INITIAL_SELECTION, "npc", uuid(1));
+  it("escolher 'sem NPC' zera o NPC; o 2º menu escolhe igual ao 1º", () => {
+    const withNpc = applySelection(INITIAL_SELECTION, "npc2", uuid(1));
     expect(withNpc.npcId).toBe(uuid(1));
     expect(applySelection(withNpc, "npc", NO_NPC_VALUE).npcId).toBeNull();
-    expect(applySelection(INITIAL_SELECTION, "npc-").npcPage).toBe(0);
   });
 });
 
 describe("renderSelectionMessage", () => {
-  it("pagina os 37 NPCs (+ opção solo) em menus de no máximo 25 opções", () => {
+  it("mostra os 37 NPCs (+ opção solo) em dois menus na mesma tela, sem páginas", () => {
     const npcs = catalog(37);
     const scenes = catalog(24, 100);
-    const first = allComponents(renderSelectionMessage(INITIAL_SELECTION, npcs, scenes).components);
-    const npcSelect = first.find((c) => c.custom_id?.startsWith("sel:npc:"))!;
-    expect(npcSelect.options).toHaveLength(25);
-    expect(npcSelect.options![0].value).toBe(NO_NPC_VALUE);
+    const message = renderSelectionMessage(INITIAL_SELECTION, npcs, scenes);
+    const components = allComponents(message.components);
+    const first = components.find((c) => c.custom_id?.startsWith("sel:npc:"))!;
+    const second = components.find((c) => c.custom_id?.startsWith("sel:npc2:"))!;
+    expect(first.options).toHaveLength(19);
+    expect(second.options).toHaveLength(19);
+    expect(first.options![0].value).toBe(NO_NPC_VALUE);
+    // Todos os NPCs aparecem de uma vez.
+    const shown = [...first.options!, ...second.options!].map((o) => o.value).filter((v) => v !== NO_NPC_VALUE);
+    expect(new Set(shown)).toEqual(new Set(npcs.map((n) => n.id)));
+    // 24 cenários cabem num menu só.
+    expect(components.filter((c) => c.type === 3 && c.custom_id?.startsWith("sel:scene")).length).toBe(1);
+    expect(message.components).toHaveLength(4);
+  });
 
-    const second = allComponents(
-      renderSelectionMessage({ ...INITIAL_SELECTION, npcPage: 1 }, npcs, scenes).components,
-    );
-    expect(second.find((c) => c.custom_id?.startsWith("sel:npc:"))!.options).toHaveLength(13);
-    // 24 cenários cabem numa página: sem botões de paginação de cenário.
-    expect(second.some((c) => c.custom_id?.startsWith("sel:scene+:"))).toBe(false);
+  it("ordena em ordem alfabética ignorando acentos e indica as letras de cada menu", () => {
+    const npcs: CatalogItem[] = ["Zara", "Ágata", "Bruno", "Érico", "Caio"].map((name, i) => ({
+      id: uuid(i + 1),
+      name,
+      description: null,
+    }));
+    const select = allComponents(renderSelectionMessage(INITIAL_SELECTION, npcs, catalog(1, 100)).components)[0];
+    expect(select.options!.slice(1).map((o) => o.label)).toEqual(["Ágata", "Bruno", "Caio", "Érico", "Zara"]);
+
+    const many = catalog(40).map((n, i) => ({ ...n, name: `${String.fromCharCode(65 + Math.floor(i / 2))} ${i}` }));
+    const placeholders = allComponents(renderSelectionMessage(INITIAL_SELECTION, many, catalog(1, 100)).components)
+      .filter((c) => c.custom_id?.startsWith("sel:npc"))
+      .map((c) => c.placeholder);
+    expect(placeholders[0]).toMatch(/— A a /);
+    expect(placeholders[1]).toMatch(/ a T$/);
   });
 
   it("só libera Continuar depois de escolher um cenário", () => {
@@ -96,8 +116,10 @@ describe("renderSelectionMessage", () => {
   });
 
   it("nunca passa de 5 linhas de componentes", () => {
-    const rows = renderSelectionMessage(INITIAL_SELECTION, catalog(60), catalog(60, 100)).components!;
-    expect(rows.length).toBeLessThanOrEqual(5);
+    const message = renderSelectionMessage(INITIAL_SELECTION, catalog(60), catalog(60, 100));
+    expect(message.components!.length).toBeLessThanOrEqual(5);
+    // O que não cabe nos menus continua acessível pela busca, com aviso.
+    expect(message.content).toContain("use 🔍");
   });
 });
 
@@ -160,6 +182,64 @@ describe("ticket", () => {
   });
 });
 
+describe("busca", () => {
+  const npcs: CatalogItem[] = [
+    { id: uuid(1), name: "Salomé Inés Arriaga", description: null },
+    { id: uuid(2), name: "Salomé Elisabeth Voss (Ministério)", description: null },
+    { id: uuid(3), name: "Delphine Aurelia Montclair (Toreador)", description: null },
+    { id: uuid(4), name: "Malcolm “Rust” Kerrigan", description: null },
+    { id: uuid(5), name: "Noah James Whitlock (Salubri)", description: null },
+    { id: uuid(6), name: "Samuel Whitlock", description: "dono da livraria" },
+  ];
+
+  it("ignora acentos, maiúsculas e aspas", () => {
+    expect(searchCatalog(npcs, "SALOME").map((n) => n.id)).toEqual([uuid(1), uuid(2)]);
+    expect(searchCatalog(npcs, "ministerio").map((n) => n.id)).toEqual([uuid(2)]);
+    expect(searchCatalog(npcs, "rust").map((n) => n.id)).toEqual([uuid(4)]);
+  });
+
+  it("acha pelo clã, por várias palavras e pela descrição", () => {
+    expect(searchCatalog(npcs, "toreador")[0].id).toBe(uuid(3));
+    expect(searchCatalog(npcs, "whitlock noah").map((n) => n.id)).toEqual([uuid(5)]);
+    expect(searchCatalog(npcs, "livraria").map((n) => n.id)).toEqual([uuid(6)]);
+  });
+
+  it("prioriza nome que começa com a busca", () => {
+    expect(searchCatalog(npcs, "sa").map((n) => n.id).slice(0, 3)).toEqual([uuid(1), uuid(2), uuid(6)]);
+  });
+
+  it("busca vazia não retorna nada", () => {
+    expect(searchCatalog(npcs, "   ")).toEqual([]);
+  });
+
+  it("modal de busca carrega o estado e cabe no limite do custom_id", () => {
+    const state = { npcId: uuid(1), sceneId: uuid(2) };
+    const modal = renderSearchModal("scene", state);
+    expect(modal.custom_id.length).toBeLessThanOrEqual(100);
+    expect(parseCustomId(modal.custom_id)).toEqual({ kind: "search", target: "scene", state });
+  });
+
+  it("mostra só os resultados no menu buscado, com opção de limpar", () => {
+    const message = renderSelectionMessage(INITIAL_SELECTION, npcs, catalog(3, 100), {
+      search: { target: "npc", query: "whitlock" },
+    });
+    const components = allComponents(message.components);
+    const npcSelect = components.find((c) => c.custom_id?.startsWith("sel:npc:"))!;
+    expect(npcSelect.options!.map((o) => o.value)).toEqual([uuid(5), uuid(6)]);
+    expect(components.some((c) => c.custom_id?.startsWith("sel:view:"))).toBe(true);
+    expect(message.components!.length).toBeLessThanOrEqual(5);
+  });
+
+  it("sem resultado avisa e mantém o menu normal", () => {
+    const message = renderSelectionMessage(INITIAL_SELECTION, npcs, catalog(3, 100), {
+      search: { target: "npc", query: "zzz" },
+    });
+    expect(message.content).toContain('Nenhum NPC encontrado para "zzz"');
+    const npcSelect = allComponents(message.components).find((c) => c.custom_id?.startsWith("sel:npc:"))!;
+    expect(npcSelect.options![0].value).toBe(NO_NPC_VALUE);
+  });
+});
+
 describe("embed do painel", () => {
   it("usa o texto padrão quando nada foi salvo e respeita o texto personalizado", () => {
     expect(panelEmbedFromSettings(null)).toEqual(DEFAULT_PANEL_EMBED);
@@ -181,12 +261,6 @@ describe("readModalValue", () => {
     expect(readModalValue([{ type: 1, components: [{ type: 4, custom_id: "reason", value: "a" }] }], "reason")).toBe("a");
     expect(readModalValue([{ type: 18, component: { type: 4, custom_id: "reason", value: "b" } }], "reason")).toBe("b");
     expect(readModalValue([], "reason")).toBeNull();
-  });
-});
-
-describe("paginate", () => {
-  it("prende a página dentro do intervalo", () => {
-    expect(paginate([1, 2, 3], 9, 2)).toEqual({ items: [3], page: 1, pageCount: 2 });
   });
 });
 

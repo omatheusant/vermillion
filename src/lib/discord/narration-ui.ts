@@ -33,14 +33,12 @@ export interface CatalogItem {
 }
 
 export interface SelectionState {
-  npcPage: number;
-  scenePage: number;
   /** null = sem NPC (narração solo). */
   npcId: string | null;
   sceneId: string | null;
 }
 
-export const INITIAL_SELECTION: SelectionState = { npcPage: 0, scenePage: 0, npcId: null, sceneId: null };
+export const INITIAL_SELECTION: SelectionState = { npcId: null, sceneId: null };
 
 // ---------------------------------------------------------------
 // custom_id
@@ -48,18 +46,26 @@ export const INITIAL_SELECTION: SelectionState = { npcPage: 0, scenePage: 0, npc
 
 export const CUSTOM_ID_START = "start";
 
-export type SelectionAction = "npc" | "scene" | "npc-" | "npc+" | "scene-" | "scene+" | "go";
+/**
+ * "npc"/"npc2" e "scene"/"scene2": o 1º e o 2º menu de cada lista (o
+ * Discord aceita no máximo 25 opções por menu, então listas maiores
+ * viram dois menus lado a lado — nunca páginas).
+ */
+export type SelectionAction = "npc" | "npc2" | "scene" | "scene2" | "npc?" | "scene?" | "view" | "go";
+
+export type SearchTarget = "npc" | "scene";
 
 export type ParsedCustomId =
   | { kind: "start" }
   | { kind: "selection"; action: SelectionAction; state: SelectionState }
+  | { kind: "search"; target: SearchTarget; state: SelectionState }
   | { kind: "modal"; npcId: string | null; sceneId: string }
   | { kind: "claim"; ticketId: string }
   | { kind: "close"; ticketId: string }
   | { kind: "close-confirm"; ticketId: string }
   | { kind: "unknown" };
 
-const SELECTION_ACTIONS: readonly SelectionAction[] = ["npc", "scene", "npc-", "npc+", "scene-", "scene+", "go"];
+const SELECTION_ACTIONS: readonly SelectionAction[] = ["npc", "npc2", "scene", "scene2", "npc?", "scene?", "view", "go"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function encodeId(id: string | null): string {
@@ -72,8 +78,20 @@ function decodeId(raw: string | undefined): string | null | undefined {
   return undefined;
 }
 
+function encodeState(state: SelectionState): string {
+  return [encodeId(state.npcId), encodeId(state.sceneId)].join(":");
+}
+
+/** Lê "npcId:sceneId" (2 partes). */
+function decodeState(parts: string[]): SelectionState | null {
+  const npcId = decodeId(parts[0]);
+  const sceneId = decodeId(parts[1]);
+  if (parts.length !== 2 || npcId === undefined || sceneId === undefined) return null;
+  return { npcId, sceneId };
+}
+
 export function selectionCustomId(action: SelectionAction, state: SelectionState): string {
-  return ["sel", action, state.npcPage, state.scenePage, encodeId(state.npcId), encodeId(state.sceneId)].join(":");
+  return `sel:${action}:${encodeState(state)}`;
 }
 
 export function parseCustomId(customId: string): ParsedCustomId {
@@ -81,24 +99,17 @@ export function parseCustomId(customId: string): ParsedCustomId {
 
   const parts = customId.split(":");
 
-  if (parts[0] === "sel" && parts.length === 6) {
+  if (parts[0] === "sel" && parts.length === 4) {
     const action = parts[1] as SelectionAction;
-    const npcPage = Number(parts[2]);
-    const scenePage = Number(parts[3]);
-    const npcId = decodeId(parts[4]);
-    const sceneId = decodeId(parts[5]);
-    if (
-      !SELECTION_ACTIONS.includes(action) ||
-      !Number.isInteger(npcPage) ||
-      !Number.isInteger(scenePage) ||
-      npcPage < 0 ||
-      scenePage < 0 ||
-      npcId === undefined ||
-      sceneId === undefined
-    ) {
-      return { kind: "unknown" };
-    }
-    return { kind: "selection", action, state: { npcPage, scenePage, npcId, sceneId } };
+    const state = decodeState(parts.slice(2));
+    if (!SELECTION_ACTIONS.includes(action) || !state) return { kind: "unknown" };
+    return { kind: "selection", action, state };
+  }
+
+  if (parts[0] === "srch" && parts.length === 4 && (parts[1] === "npc" || parts[1] === "scene")) {
+    const state = decodeState(parts.slice(2));
+    if (!state) return { kind: "unknown" };
+    return { kind: "search", target: parts[1], state };
   }
 
   if (parts[0] === "mod" && parts.length === 3) {
@@ -122,30 +133,119 @@ export function parseCustomId(customId: string): ParsedCustomId {
 export function applySelection(state: SelectionState, action: SelectionAction, value?: string): SelectionState {
   switch (action) {
     case "npc":
+    case "npc2":
       return { ...state, npcId: value && value !== NO_NPC_VALUE && UUID_RE.test(value) ? value : null };
     case "scene":
+    case "scene2":
       return { ...state, sceneId: value && UUID_RE.test(value) ? value : state.sceneId };
-    case "npc-":
-      return { ...state, npcPage: Math.max(0, state.npcPage - 1) };
-    case "npc+":
-      return { ...state, npcPage: state.npcPage + 1 };
-    case "scene-":
-      return { ...state, scenePage: Math.max(0, state.scenePage - 1) };
-    case "scene+":
-      return { ...state, scenePage: state.scenePage + 1 };
+    case "npc?":
+    case "scene?":
+    case "view":
     case "go":
       return state;
   }
 }
 
 // ---------------------------------------------------------------
-// Paginação dos menus
+// Busca
 // ---------------------------------------------------------------
 
-export function paginate<T>(items: T[], page: number, pageSize = SELECT_PAGE_SIZE) {
-  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
-  const current = Math.min(Math.max(0, page), pageCount - 1);
-  return { items: items.slice(current * pageSize, (current + 1) * pageSize), page: current, pageCount };
+/** Minúsculas, sem acentos, sem aspas e com espaços normalizados. */
+export function normalizeSearch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[“”"'’‘]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Itens cujo nome (ou descrição) contém todas as palavras buscadas,
+ * do mais relevante ao menos: nome começando pela busca, alguma palavra
+ * do nome começando pela 1ª palavra buscada, nome contendo tudo, e por
+ * fim só a descrição batendo. Empate mantém a ordem do catálogo.
+ */
+export function searchCatalog(items: CatalogItem[], query: string): CatalogItem[] {
+  const q = normalizeSearch(query);
+  if (!q) return [];
+  const tokens = q.split(" ");
+
+  const scored: { item: CatalogItem; score: number; index: number }[] = [];
+  items.forEach((item, index) => {
+    const name = normalizeSearch(item.name);
+    const haystack = `${name} ${normalizeSearch(item.description ?? "")}`;
+    if (!tokens.every((token) => haystack.includes(token))) return;
+
+    const words = name.split(/[\s().,&-]+/).filter(Boolean);
+    const score = name.startsWith(q)
+      ? 0
+      : words.some((word) => word.startsWith(tokens[0]))
+        ? 1
+        : tokens.every((token) => name.includes(token))
+          ? 2
+          : 3;
+    scored.push({ item, score, index });
+  });
+
+  return scored.sort((a, b) => a.score - b.score || a.index - b.index).map((entry) => entry.item);
+}
+
+const SEARCH_NOUN: Record<SearchTarget, { one: string; many: string; button: string }> = {
+  npc: { one: "NPC", many: "NPCs", button: "Buscar NPC" },
+  scene: { one: "Cenário", many: "cenários", button: "Buscar cenário" },
+};
+
+/** Formulário (modal) de busca por nome. */
+export function renderSearchModal(target: SearchTarget, state: SelectionState) {
+  return {
+    custom_id: `srch:${target}:${encodeState(state)}`,
+    title: SEARCH_NOUN[target].button,
+    components: [
+      {
+        type: ComponentType.ActionRow,
+        components: [
+          {
+            type: ComponentType.TextInput,
+            custom_id: "query",
+            label: "Nome (ou parte dele)",
+            style: 1,
+            placeholder: target === "npc" ? "Ex.: Moretti, Toreador, Whitlock" : "Ex.: hotel, docks, Palazzi",
+            min_length: 1,
+            max_length: 100,
+            required: true,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------
+// Menus
+// ---------------------------------------------------------------
+
+/** Ordem alfabética ignorando acentos e maiúsculas. */
+export function sortByName<T extends { name: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => normalizeSearch(a.name).localeCompare(normalizeSearch(b.name), "pt-BR"));
+}
+
+/** Divide em até `maxChunks` partes do mesmo tamanho, cada uma com no máximo 25 itens. */
+export function splitEvenly<T>(items: T[], maxChunks: number): { chunks: T[][]; overflow: number } {
+  const capacity = SELECT_PAGE_SIZE * maxChunks;
+  const kept = items.slice(0, capacity);
+  const count = Math.max(1, Math.min(maxChunks, Math.ceil(kept.length / SELECT_PAGE_SIZE)));
+  const size = Math.ceil(kept.length / count);
+  const chunks = Array.from({ length: count }, (_, i) => kept.slice(i * size, (i + 1) * size)).filter(
+    (chunk) => chunk.length > 0,
+  );
+  return { chunks, overflow: items.length - kept.length };
+}
+
+function initialOf(name: string): string {
+  const letter = normalizeSearch(name).match(/[a-z0-9]/)?.[0] ?? "?";
+  return letter.toUpperCase();
 }
 
 function truncate(text: string, max: number): string {
@@ -161,32 +261,14 @@ function toOption(item: CatalogItem, selectedId: string | null): SelectOption {
   };
 }
 
-function navRow(
-  prev: SelectionAction,
-  next: SelectionAction,
-  noun: string,
-  state: SelectionState,
-  page: number,
-  pageCount: number,
-): MessageComponent {
+function button(label: string, customId: string, options: { disabled?: boolean; emoji?: string } = {}): MessageComponent {
   return {
-    type: ComponentType.ActionRow,
-    components: [
-      {
-        type: ComponentType.Button,
-        style: ButtonStyle.Secondary,
-        label: `◀ ${noun} anteriores`,
-        custom_id: selectionCustomId(prev, state),
-        disabled: page === 0,
-      },
-      {
-        type: ComponentType.Button,
-        style: ButtonStyle.Secondary,
-        label: `Mais ${noun} ▶`,
-        custom_id: selectionCustomId(next, state),
-        disabled: page >= pageCount - 1,
-      },
-    ],
+    type: ComponentType.Button,
+    style: ButtonStyle.Secondary,
+    label,
+    custom_id: customId,
+    ...(options.disabled ? { disabled: true } : {}),
+    ...(options.emoji ? { emoji: { name: options.emoji } } : {}),
   };
 }
 
@@ -278,80 +360,117 @@ export function renderPanelMessage(content: PanelEmbedContent = DEFAULT_PANEL_EM
   };
 }
 
-/** Mensagem efêmera de escolha de NPC + cenário. */
+export interface SelectionRenderOptions {
+  /** Mostra os resultados de uma busca no lugar dos menus do alvo. */
+  search?: { target: SearchTarget; query: string };
+  /** Linha de aviso no topo (ex.: "NPC selecionado pela busca"). */
+  notice?: string;
+}
+
+const MAX_MENUS_PER_LIST = 2;
+
+/**
+ * Mensagem efêmera de escolha de NPC + cenário. Tudo numa tela só, em
+ * ordem alfabética: listas com mais de 25 itens viram dois menus lado a
+ * lado (limite do Discord por menu), sem paginação.
+ * Linhas: até 2 menus de NPC + até 2 de cenário + 1 de botões (máx. 5).
+ */
 export function renderSelectionMessage(
   state: SelectionState,
   npcs: CatalogItem[],
   scenes: CatalogItem[],
+  options: SelectionRenderOptions = {},
 ): MessagePayload {
-  const npcEntries: CatalogItem[] = [
-    { id: NO_NPC_VALUE, name: "Sem NPC — narração solo", description: null },
-    ...npcs,
-  ];
-  const npcPage = paginate(npcEntries, state.npcPage);
-  const scenePage = paginate(scenes, state.scenePage);
-  const normalized: SelectionState = { ...state, npcPage: npcPage.page, scenePage: scenePage.page };
-
+  const sortedNpcs = sortByName(npcs);
+  const sortedScenes = sortByName(scenes);
   const selectedNpc = state.npcId ? npcs.find((n) => n.id === state.npcId) : null;
   const selectedScene = state.sceneId ? scenes.find((s) => s.id === state.sceneId) : null;
+  const notices: string[] = options.notice ? [options.notice] : [];
+  let searchActive = false;
 
-  const npcOptions = npcPage.items.map((item) => {
-    if (item.id === NO_NPC_VALUE) {
-      return { label: item.name, value: NO_NPC_VALUE, ...(state.npcId === null ? { default: true } : {}) };
+  function menus(target: SearchTarget): MessageComponent[] {
+    const isNpc = target === "npc";
+    const items = isNpc ? sortedNpcs : sortedScenes;
+    const selectedId = isNpc ? state.npcId : state.sceneId;
+    const actions: SelectionAction[] = isNpc ? ["npc", "npc2"] : ["scene", "scene2"];
+    const base = isNpc ? "NPC (opcional)" : "Cenário (obrigatório)";
+
+    const search = options.search?.target === target ? options.search : null;
+    if (search) {
+      const results = searchCatalog(items, search.query);
+      if (results.length > 0) {
+        searchActive = true;
+        const shown = results.slice(0, SELECT_PAGE_SIZE);
+        if (results.length > shown.length) {
+          notices.push(`Mostrando ${shown.length} de ${results.length} resultados para "${search.query}" — refine a busca.`);
+        }
+        return [
+          selectRow(
+            actions[0],
+            truncate(`${results.length} resultado(s) para "${search.query}"`, 150),
+            shown.map((item) => toOption(item, selectedId)),
+          ),
+        ];
+      }
+      notices.push(`Nenhum ${isNpc ? "NPC" : "cenário"} encontrado para "${search.query}".`);
     }
-    return toOption(item, state.npcId);
-  });
 
-  const rows: MessageComponent[] = [
-    {
-      type: ComponentType.ActionRow,
-      components: [
-        {
-          type: ComponentType.StringSelect,
-          custom_id: selectionCustomId("npc", normalized),
-          placeholder:
-            npcPage.pageCount > 1 ? `NPC (opcional) — página ${npcPage.page + 1}/${npcPage.pageCount}` : "NPC (opcional)",
-          options: npcOptions,
-          min_values: 1,
-          max_values: 1,
-        },
-      ],
-    },
-  ];
+    const entries: CatalogItem[] = isNpc
+      ? [{ id: NO_NPC_VALUE, name: "Sem NPC — narração solo", description: null }, ...items]
+      : items;
+    const { chunks, overflow } = splitEvenly(entries, MAX_MENUS_PER_LIST);
+    if (overflow > 0) {
+      notices.push(`Há mais ${overflow} ${isNpc ? "NPCs" : "cenários"} além dos menus — use 🔍 para encontrá-los.`);
+    }
 
-  if (npcPage.pageCount > 1) rows.push(navRow("npc-", "npc+", "NPCs", normalized, npcPage.page, npcPage.pageCount));
-
-  if (scenes.length > 0) {
-    rows.push({
-      type: ComponentType.ActionRow,
-      components: [
-        {
-          type: ComponentType.StringSelect,
-          custom_id: selectionCustomId("scene", normalized),
-          placeholder:
-            scenePage.pageCount > 1
-              ? `Cenário — página ${scenePage.page + 1}/${scenePage.pageCount}`
-              : "Cenário (obrigatório)",
-          options: scenePage.items.map((item) => toOption(item, state.sceneId)),
-          min_values: 1,
-          max_values: 1,
-        },
-      ],
+    return chunks.map((chunk, index) => {
+      const named = chunk.filter((item) => item.id !== NO_NPC_VALUE);
+      const range =
+        chunks.length > 1 && named.length > 0
+          ? ` — ${initialOf(named[0].name)} a ${initialOf(named[named.length - 1].name)}`
+          : "";
+      return selectRow(
+        actions[index],
+        `${base}${range}`,
+        chunk.map((item) =>
+          item.id === NO_NPC_VALUE
+            ? { label: item.name, value: NO_NPC_VALUE, ...(state.npcId === null ? { default: true } : {}) }
+            : toOption(item, selectedId),
+        ),
+      );
     });
   }
 
-  if (scenePage.pageCount > 1) {
-    rows.push(navRow("scene-", "scene+", "cenários", normalized, scenePage.page, scenePage.pageCount));
+  function selectRow(action: SelectionAction, placeholder: string, opts: SelectOption[]): MessageComponent {
+    return {
+      type: ComponentType.ActionRow,
+      components: [
+        {
+          type: ComponentType.StringSelect,
+          custom_id: selectionCustomId(action, state),
+          placeholder,
+          options: opts,
+          min_values: 1,
+          max_values: 1,
+        },
+      ],
+    };
   }
+
+  const rows: MessageComponent[] = [...menus("npc")];
+  if (scenes.length > 0) rows.push(...menus("scene"));
 
   rows.push({
     type: ComponentType.ActionRow,
     components: [
+      button("Buscar NPC", selectionCustomId("npc?", state), { emoji: "🔍" }),
+      ...(scenes.length > 0 ? [button("Buscar cenário", selectionCustomId("scene?", state), { emoji: "🔍" })] : []),
+      ...(searchActive ? [button("Limpar busca", selectionCustomId("view", state), { emoji: "✖️" })] : []),
       {
         type: ComponentType.Button,
         style: ButtonStyle.Success,
         label: "Continuar",
-        custom_id: selectionCustomId("go", normalized),
+        custom_id: selectionCustomId("go", state),
         disabled: !selectedScene,
       },
     ],
@@ -360,8 +479,9 @@ export function renderSelectionMessage(
   const content = [
     "**Pedido de narração**",
     scenes.length > 0
-      ? "Escolha o cenário e, se quiser, um NPC. Depois clique em **Continuar** para escrever o motivo."
+      ? "Escolha o cenário e, se quiser, um NPC — ou use 🔍 para procurar pelo nome. Depois clique em **Continuar**."
       : "Nenhum cenário está disponível no momento. Fale com a staff.",
+    ...notices.map((notice) => `-# ${notice}`),
     "",
     `> **NPC:** ${selectedNpc ? selectedNpc.name : "Sem NPC (narração solo)"}`,
     `> **Cenário:** ${selectedScene ? selectedScene.name : "_não escolhido_"}`,

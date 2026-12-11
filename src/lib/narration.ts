@@ -28,7 +28,6 @@ export async function listNarrationCatalog(
   const { data } = await supabase
     .from(NARRATION_CATALOG_TABLE[kind])
     .select("id, name, description, is_available")
-    .order("sort_order")
     .order("name");
 
   return (data ?? []).map((row) => ({
