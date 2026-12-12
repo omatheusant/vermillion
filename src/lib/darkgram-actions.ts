@@ -304,3 +304,190 @@ export async function saveDarkgramChannelAction(channelId: string): Promise<Dark
   revalidatePath("/app/conselho/bots");
   return { success: true };
 }
+
+// ---------------------------------------------------------------
+// Stories (fase 2)
+// ---------------------------------------------------------------
+
+/**
+ * Story novo: a imagem (9:16) já subiu do navegador para a pasta do perfil.
+ * Aproveita para limpar stories vencidos da crônica (registro + arquivo) —
+ * sem tarefa agendada, a limpeza acompanha o uso.
+ */
+export async function createStoryAction(input: {
+  profileId: string;
+  path: string;
+  width: number;
+  height: number;
+  caption: string;
+}): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  const caption = input.caption.trim();
+  if (caption.length > 200) return { error: "Legenda longa demais." };
+  if (!input.path.startsWith(`${input.profileId}/`)) return { error: "Imagem inválida." };
+
+  const { data, error } = await ctx.supabase
+    .from("social_stories")
+    .insert({
+      chronicle_id: ctx.chronicleId,
+      profile_id: input.profileId,
+      storage_path: input.path,
+      width: input.width,
+      height: input.height,
+      caption: caption || null,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove([input.path]);
+    return { error: friendly(error, "Não foi possível publicar o story.") };
+  }
+
+  after(() => purgeExpiredStories());
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true, id: data.id };
+}
+
+async function purgeExpiredStories() {
+  try {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("social_stories")
+      .select("id, storage_path")
+      .lt("expires_at", new Date().toISOString())
+      .limit(100);
+    if (!data || data.length === 0) return;
+    await admin.storage.from(DARKGRAM_BUCKET).remove(data.map((s) => s.storage_path));
+    await admin.from("social_stories").delete().in(
+      "id",
+      data.map((s) => s.id),
+    );
+  } catch (error) {
+    console.error("[darkgram] limpeza de stories", error);
+  }
+}
+
+export async function markStorySeenAction(storyId: string): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  if (!ctx.active) return { success: true };
+  await ctx.supabase
+    .from("social_story_views")
+    .upsert(
+      { story_id: storyId, viewer_profile_id: ctx.active.id, chronicle_id: ctx.chronicleId },
+      { onConflict: "story_id,viewer_profile_id", ignoreDuplicates: true },
+    );
+  return { success: true };
+}
+
+export async function deleteStoryAction(storyId: string): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  const { data: story } = await ctx.supabase.from("social_stories").select("storage_path").eq("id", storyId).maybeSingle();
+  if (!story) return { error: "Story não encontrado." };
+  const { error, count } = await ctx.supabase.from("social_stories").delete({ count: "exact" }).eq("id", storyId);
+  if (error || !count) return { error: friendly(error, "Você não pode apagar este story.") };
+  await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove([story.storage_path]);
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+export async function getStoryViewersAction(storyId: string) {
+  const ctx = await requireContext();
+  const { getStoryViewers } = await import("@/lib/darkgram");
+  const viewers = await getStoryViewers(ctx, storyId);
+  return viewers.map((v) => ({
+    handle: v.profile.handle,
+    displayName: v.profile.displayName,
+    avatarUrl: v.profile.avatarUrl,
+    memorial: v.profile.memorial,
+    viewedAt: v.viewedAt,
+  }));
+}
+
+// ---------------------------------------------------------------
+// Notificações (fase 2)
+// ---------------------------------------------------------------
+
+export async function markNotificationsReadAction(): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  if (!ctx.active) return { success: true };
+  await ctx.supabase
+    .from("social_notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("recipient_profile_id", ctx.active.id)
+    .is("read_at", null);
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+// ---------------------------------------------------------------
+// Denúncias (fase 2)
+// ---------------------------------------------------------------
+
+const reportSchema = z.object({
+  targetKind: z.enum(["post", "comment", "story", "profile"]),
+  targetId: uuid,
+  reason: z.enum(["ooc", "inappropriate", "harassment", "spam", "other"]),
+  details: z.string().trim().max(1000),
+});
+
+export async function reportAction(input: z.input<typeof reportSchema>): Promise<DarkgramActionState> {
+  const parsed = reportSchema.safeParse(input);
+  if (!parsed.success) return { error: "Denúncia inválida." };
+  if (parsed.data.reason === "other" && !parsed.data.details) return { error: "Conte em poucas palavras o que aconteceu." };
+  const ctx = await requireContext();
+  const { error } = await ctx.supabase.from("social_reports").insert({
+    chronicle_id: ctx.chronicleId,
+    reporter_id: ctx.userId,
+    target_kind: parsed.data.targetKind,
+    target_id: parsed.data.targetId,
+    reason: parsed.data.reason,
+    details: parsed.data.details || null,
+  });
+  if (error?.code === "23505") return { success: true }; // já havia denúncia aberta desta pessoa
+  if (error) return { error: "Não foi possível enviar a denúncia." };
+  revalidatePath("/app/conselho/darkgram");
+  return { success: true };
+}
+
+/**
+ * Conselho: resolve a denúncia removendo o conteúdo (post, comentário ou
+ * story) ou arquiva sem ação. Perfil denunciado não é apagado por aqui —
+ * a staff edita ou fala com o jogador.
+ */
+export async function resolveReportAction(reportId: string, action: "remove" | "dismiss", note: string): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  if (!ctx.isStaff) return { error: "Só narradores moderam o Darkgram." };
+  const { data: report } = await ctx.supabase.from("social_reports").select("id, target_kind, target_id, status").eq("id", reportId).maybeSingle();
+  if (!report || report.status !== "open") return { error: "Denúncia não encontrada ou já resolvida." };
+
+  if (action === "remove") {
+    let result: DarkgramActionState = { success: true };
+    if (report.target_kind === "post") result = await deletePostAction(report.target_id);
+    else if (report.target_kind === "story") result = await deleteStoryAction(report.target_id);
+    else if (report.target_kind === "comment") {
+      const { error } = await ctx.supabase.from("social_comments").delete().eq("id", report.target_id);
+      if (error) result = { error: "Não foi possível remover o comentário." };
+    }
+    // Já removido por outro caminho: segue e fecha a denúncia.
+    if (result.error && !/não encontrad/i.test(result.error)) return result;
+  }
+
+  const now = new Date().toISOString();
+  const resolution = note.trim().slice(0, 500) || null;
+  // Fecha também as outras denúncias abertas sobre o mesmo alvo.
+  const { error } = await ctx.supabase
+    .from("social_reports")
+    .update({
+      status: action === "remove" ? "resolved" : "dismissed",
+      resolution,
+      resolved_by: ctx.userId,
+      resolved_at: now,
+    })
+    .eq("target_kind", report.target_kind)
+    .eq("target_id", report.target_id)
+    .eq("status", "open");
+  if (error) return { error: "Não foi possível fechar a denúncia." };
+  revalidatePath("/app/conselho/darkgram");
+  return { success: true };
+}

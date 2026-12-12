@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Heart, Link2, MessageCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, Heart, Link2, MessageCircle, MoreHorizontal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
+import { ReportDialog } from "@/components/darkgram/report-dialog";
 import { deletePostAction, toggleLikeAction } from "@/lib/darkgram-actions";
 import { relativeTime, type DarkgramPost } from "@/lib/darkgram-types";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export function PostCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [deleting, startDelete] = useTransition();
 
@@ -115,6 +117,16 @@ export function PostCard({
                   className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-foreground hover:bg-surface-wine"
                 >
                   <Link2 className="size-4" /> Copiar link
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setReportOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-foreground hover:bg-surface-wine"
+                >
+                  <Flag className="size-4" /> Denunciar
                 </button>
                 {post.canDelete ? (
                   <button
@@ -194,6 +206,7 @@ export function PostCard({
         ) : null}
       </div>
 
+      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetKind="post" targetId={post.id} />
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>

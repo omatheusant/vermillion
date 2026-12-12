@@ -6,7 +6,8 @@ import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { DarkgramNav } from "@/components/darkgram/darkgram-nav";
 import { IdentitySwitcher } from "@/components/darkgram/identity-switcher";
-import { getDarkgramContext } from "@/lib/darkgram";
+import { getDarkgramContext, getUnreadCount } from "@/lib/darkgram";
+import { Bell } from "lucide-react";
 
 export const metadata = { title: { default: "Darkgram", template: "%s · Darkgram" } };
 
@@ -19,6 +20,7 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
   const ctx = await getDarkgramContext();
   if (!ctx) notFound();
   const canPost = !!ctx.active && !ctx.active.memorial;
+  const unread = await getUnreadCount(ctx);
 
   return (
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
@@ -31,6 +33,20 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
             <div className="hidden md:block">
               <DarkgramNav profileHref={ctx.active ? `/app/darkgram/u/${ctx.active.handle}` : null} canPost={canPost} />
             </div>
+            {ctx.active ? (
+              <Link
+                href="/app/darkgram/notificacoes"
+                aria-label={unread > 0 ? `Notificações: ${unread} novas` : "Notificações"}
+                className="relative inline-flex size-9 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-surface-wine hover:text-foreground"
+              >
+                <Bell className="size-5" aria-hidden="true" />
+                {unread > 0 ? (
+                  <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent-crimson-bright px-1 text-[0.65rem] font-semibold text-white tabular">
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                ) : null}
+              </Link>
+            ) : null}
             {ctx.active ? <IdentitySwitcher actable={ctx.actable} active={ctx.active} /> : null}
           </div>
         </header>

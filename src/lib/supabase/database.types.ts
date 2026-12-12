@@ -2290,6 +2290,79 @@ export type Database = {
           },
         ];
       };
+      social_notifications: {
+        Row: {
+          actor_profile_id: string;
+          chronicle_id: string;
+          comment_id: string | null;
+          created_at: string;
+          id: string;
+          kind: Database["public"]["Enums"]["social_notification_kind"];
+          post_id: string | null;
+          read_at: string | null;
+          recipient_profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_profile_id: string;
+          chronicle_id: string;
+          comment_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["social_notification_kind"];
+          post_id?: string | null;
+          read_at?: string | null;
+          recipient_profile_id: string;
+        };
+        Update: {
+          actor_profile_id?: string;
+          chronicle_id?: string;
+          comment_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["social_notification_kind"];
+          post_id?: string | null;
+          read_at?: string | null;
+          recipient_profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_notifications_actor_profile_id_fkey";
+            columns: ["actor_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_notifications_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_notifications_comment_id_fkey";
+            columns: ["comment_id"];
+            isOneToOne: false;
+            referencedRelation: "social_comments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_notifications_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "social_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_notifications_recipient_profile_id_fkey";
+            columns: ["recipient_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       social_post_media: {
         Row: {
           chronicle_id: string;
@@ -2473,6 +2546,184 @@ export type Database = {
             columns: ["npc_id"];
             isOneToOne: true;
             referencedRelation: "npcs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_reports: {
+        Row: {
+          chronicle_id: string;
+          created_at: string;
+          details: string | null;
+          id: string;
+          reason: Database["public"]["Enums"]["social_report_reason"];
+          reporter_id: string;
+          resolution: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          status: Database["public"]["Enums"]["social_report_status"];
+          target_id: string;
+          target_kind: Database["public"]["Enums"]["social_report_target"];
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason: Database["public"]["Enums"]["social_report_reason"];
+          reporter_id: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: Database["public"]["Enums"]["social_report_status"];
+          target_id: string;
+          target_kind: Database["public"]["Enums"]["social_report_target"];
+        };
+        Update: {
+          chronicle_id?: string;
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason?: Database["public"]["Enums"]["social_report_reason"];
+          reporter_id?: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: Database["public"]["Enums"]["social_report_status"];
+          target_id?: string;
+          target_kind?: Database["public"]["Enums"]["social_report_target"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_reports_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_reports_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_reports_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_stories: {
+        Row: {
+          caption: string | null;
+          chronicle_id: string;
+          created_at: string;
+          expires_at: string;
+          height: number | null;
+          id: string;
+          profile_id: string;
+          storage_path: string;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          caption?: string | null;
+          chronicle_id: string;
+          created_at?: string;
+          expires_at?: string;
+          height?: number | null;
+          id?: string;
+          profile_id: string;
+          storage_path: string;
+          width?: number | null;
+        };
+        Update: {
+          caption?: string | null;
+          chronicle_id?: string;
+          created_at?: string;
+          expires_at?: string;
+          height?: number | null;
+          id?: string;
+          profile_id?: string;
+          storage_path?: string;
+          width?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_stories_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_stories_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_story_views: {
+        Row: {
+          chronicle_id: string;
+          story_id: string;
+          viewed_at: string;
+          viewer_profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          story_id: string;
+          viewed_at?: string;
+          viewer_profile_id: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          story_id?: string;
+          viewed_at?: string;
+          viewer_profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_story_views_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_story_views_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "social_stories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_story_views_viewer_profile_id_fkey";
+            columns: ["viewer_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -3321,6 +3572,10 @@ export type Database = {
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
       review_event_action: "submitted" | "approved" | "changes_requested" | "published";
+      social_notification_kind: "like" | "comment" | "follow";
+      social_report_reason: "ooc" | "inappropriate" | "harassment" | "spam" | "other";
+      social_report_status: "open" | "resolved" | "dismissed";
+      social_report_target: "post" | "comment" | "story" | "profile";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -3459,6 +3714,10 @@ export const Constants = {
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],
       review_event_action: ["submitted", "approved", "changes_requested", "published"],
+      social_notification_kind: ["like", "comment", "follow"],
+      social_report_reason: ["ooc", "inappropriate", "harassment", "spam", "other"],
+      social_report_status: ["open", "resolved", "dismissed"],
+      social_report_target: ["post", "comment", "story", "profile"],
     },
   },
 } as const;

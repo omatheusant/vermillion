@@ -74,3 +74,45 @@ export function suggestHandle(name: string): string {
     .replace(/\s+/g, ".")
     .slice(0, 30);
 }
+
+export const MAX_STORY_CAPTION = 200;
+export const STORY_DURATION_MS = 5000;
+
+export interface DarkgramStory {
+  id: string;
+  url: string;
+  caption: string | null;
+  createdAt: string;
+  expiresAt: string;
+  seen: boolean;
+}
+
+export interface DarkgramStoryGroup {
+  profile: DarkgramProfile;
+  stories: DarkgramStory[];
+  allSeen: boolean;
+  /** O perfil ativo opera este perfil (vê quem viu, pode apagar). */
+  own: boolean;
+}
+
+export interface DarkgramNotification {
+  id: string;
+  kind: "like" | "comment" | "follow";
+  actor: DarkgramProfile;
+  postId: string | null;
+  postThumb: string | null;
+  commentPreview: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export const REPORT_REASONS = {
+  ooc: "Fora do personagem (OOC)",
+  inappropriate: "Conteúdo impróprio",
+  harassment: "Assédio ou ataque a jogador",
+  spam: "Spam",
+  other: "Outro motivo",
+} as const;
+
+export type ReportReason = keyof typeof REPORT_REASONS;
+export type ReportTarget = "post" | "comment" | "story" | "profile";

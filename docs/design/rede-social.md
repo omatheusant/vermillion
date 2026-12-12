@@ -1,6 +1,6 @@
 # Rede social dos personagens — plano
 
-Status: proposta (2026-12-12). Nada implementado ainda.
+Status: fases 1 e 2 no ar (2026-12-12). Fase 3 pendente.
 
 Uma rede no estilo Instagram **dentro da crônica**: quem posta, curte, comenta e segue é o
 **personagem**, não o jogador. Cada post novo vira um embed no Discord com link direto.
@@ -83,9 +83,10 @@ Regras centrais, todas no banco (nunca só no client):
 
 ## Fases
 
-1. **Base** — perfis (criação ao escolher @, NPCs pela staff), seletor de identidade, criar post com recorte,
+1. **Base** (feito) — perfis (criação ao escolher @, NPCs pela staff), seletor de identidade, criar post com recorte,
    feed, explorar, busca, perfil, seguir, curtir, comentar, moderação básica, embed no Discord.
-2. **Stories e retorno** — stories 24 h com visualizações, notificações no site, denúncias e fila no Conselho.
+2. **Stories e retorno** (feito) — stories 24 h com visualizações (limpeza dos vencidos a cada story novo),
+   notificações no site geradas pelo banco, denúncias e fila em Conselho → Darkgram.
 3. **Acabamentos** — carrossel, @menções e #tags com links, curtir com duplo toque, perfil memorial,
    estatísticas para a staff.
 

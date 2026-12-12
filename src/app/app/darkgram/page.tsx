@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { PostCard } from "@/components/darkgram/post-card";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { FollowButton } from "@/components/darkgram/follow-button";
-import { getDarkgramContext, getFeed, searchProfiles } from "@/lib/darkgram";
+import { getDarkgramContext, getFeed, getStoryGroups, searchProfiles } from "@/lib/darkgram";
+import { StoryTray } from "@/components/darkgram/story-tray";
 
 export default async function DarkgramFeedPage({ searchParams }: { searchParams: Promise<{ antes?: string }> }) {
   const ctx = await getDarkgramContext();
@@ -12,12 +13,13 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
   const { antes } = await searchParams;
   const before = antes && !Number.isNaN(Date.parse(antes)) ? antes : undefined;
 
-  const [{ posts, nextCursor, following }, everyone, followedIds] = await Promise.all([
+  const [{ posts, nextCursor, following }, everyone, followedIds, storyGroups] = await Promise.all([
     getFeed(ctx, before),
     searchProfiles(ctx, ""),
     ctx.active
       ? ctx.supabase.from("social_follows").select("followed_id").eq("follower_id", ctx.active.id).then((r) => new Set((r.data ?? []).map((f) => f.followed_id)))
       : Promise.resolve(new Set<string>()),
+    before ? Promise.resolve([]) : getStoryGroups(ctx),
   ]);
   const suggestions = everyone.filter((p) => p.id !== ctx.active?.id && !followedIds.has(p.id) && !p.memorial).slice(0, 6);
   const canInteract = !!ctx.active && !ctx.active.memorial;
@@ -25,6 +27,7 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,470px)_1fr] lg:justify-center">
       <div className="min-w-0 space-y-6">
+        {!before ? <StoryTray groups={storyGroups} active={ctx.active} canPost={canInteract} /> : null}
         {!ctx.active ? <Onboarding pending={ctx.pendingCharacters} isStaff={ctx.isStaff} /> : null}
 
         {ctx.active && !following && posts.length > 0 ? (

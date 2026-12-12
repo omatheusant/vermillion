@@ -23,6 +23,7 @@ const CONSELHO_SUBPAGES = [
   "acervo",
   "narracoes",
   "bots",
+  "darkgram",
   "npcs",
   "atividade",
   "configuracao",

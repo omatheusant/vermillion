@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { Flag, Trash2 } from "lucide-react";
+import { ReportDialog } from "@/components/darkgram/report-dialog";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { addCommentAction, deleteCommentAction } from "@/lib/darkgram-actions";
 import { MAX_COMMENT, relativeTime, type DarkgramComment, type DarkgramProfile } from "@/lib/darkgram-types";
@@ -21,6 +22,7 @@ export function CommentSection({
   const [body, setBody] = useState("");
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
+  const [reportId, setReportId] = useState<string | null>(null);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -59,6 +61,16 @@ export function CommentSection({
                   {relativeTime(c.createdAt)}
                 </time>
               </div>
+              {c.author.id !== active?.id ? (
+                <button
+                  type="button"
+                  aria-label="Denunciar comentário"
+                  onClick={() => setReportId(c.id)}
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-ink-muted opacity-100 transition-opacity hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                >
+                  <Flag className="size-3.5" />
+                </button>
+              ) : null}
               {c.canDelete ? (
                 <button
                   type="button"
@@ -106,6 +118,9 @@ export function CommentSection({
           Crie o perfil do seu personagem para comentar.
         </p>
       )}
+      {reportId ? (
+        <ReportDialog open onOpenChange={(o) => !o && setReportId(null)} targetKind="comment" targetId={reportId} />
+      ) : null}
       {error ? (
         <p role="alert" className="px-4 pb-3 text-xs text-accent-crimson-bright">
           {error}

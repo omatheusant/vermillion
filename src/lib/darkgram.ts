@@ -4,7 +4,15 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_CHRONICLE_SLUG } from "@/lib/characters";
 import { npcImageUrl } from "@/lib/npc-groups";
-import { DARKGRAM_BUCKET, ACTIVE_PROFILE_COOKIE, type DarkgramComment, type DarkgramPost, type DarkgramProfile } from "@/lib/darkgram-types";
+import {
+  DARKGRAM_BUCKET,
+  ACTIVE_PROFILE_COOKIE,
+  type DarkgramComment,
+  type DarkgramNotification,
+  type DarkgramPost,
+  type DarkgramProfile,
+  type DarkgramStoryGroup,
+} from "@/lib/darkgram-types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -312,4 +320,228 @@ export async function getNpcsWithoutProfile(ctx: DarkgramContext) {
   ]);
   const used = new Set((taken ?? []).map((t) => t.npc_id));
   return (npcs ?? []).filter((n) => !used.has(n.id));
+}
+
+// ---------------------------------------------------------------
+// Stories (fase 2)
+// ---------------------------------------------------------------
+
+/**
+ * Stories no ar, agrupados por perfil. Ordem: os do perfil ativo primeiro,
+ * depois quem tem story não visto, depois o resto. `onlyProfileId`
+ * restringe a um perfil (anel do avatar na página de perfil).
+ */
+export async function getStoryGroups(ctx: DarkgramContext, onlyProfileId?: string): Promise<DarkgramStoryGroup[]> {
+  let query = ctx.supabase
+    .from("social_stories")
+    .select("id, profile_id, storage_path, caption, created_at, expires_at")
+    .eq("chronicle_id", ctx.chronicleId)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: true })
+    .limit(300);
+  if (onlyProfileId) query = query.eq("profile_id", onlyProfileId);
+  const { data: rows } = await query;
+  if (!rows || rows.length === 0) return [];
+
+  const profileIds = [...new Set(rows.map((r) => r.profile_id))];
+  const [profileRows, views, urls] = await Promise.all([
+    ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).in("id", profileIds),
+    ctx.active
+      ? ctx.supabase
+          .from("social_story_views")
+          .select("story_id")
+          .eq("viewer_profile_id", ctx.active.id)
+          .in(
+            "story_id",
+            rows.map((r) => r.id),
+          )
+      : Promise.resolve({ data: [] as { story_id: string }[] }),
+    signPaths(
+      ctx.supabase,
+      rows.map((r) => r.storage_path),
+    ),
+  ]);
+  const seen = new Set((views.data ?? []).map((v) => v.story_id));
+  const profiles = new Map((await hydrateProfiles(ctx.supabase, profileRows.data ?? [])).map((p) => [p.id, p]));
+  const actableIds = new Set(ctx.actable.map((p) => p.id));
+
+  const groups = new Map<string, DarkgramStoryGroup>();
+  for (const r of rows) {
+    const profile = profiles.get(r.profile_id);
+    if (!profile) continue;
+    const own = actableIds.has(r.profile_id);
+    const group = groups.get(r.profile_id) ?? { profile, stories: [], allSeen: true, own };
+    // O que o próprio perfil postou conta como visto.
+    const isSeen = own || seen.has(r.id);
+    group.stories.push({ id: r.id, url: urls.get(r.storage_path) ?? "", caption: r.caption, createdAt: r.created_at, expiresAt: r.expires_at, seen: isSeen });
+    if (!isSeen) group.allSeen = false;
+    groups.set(r.profile_id, group);
+  }
+
+  const activeId = ctx.active?.id;
+  return [...groups.values()].sort((a, b) => {
+    if (a.profile.id === activeId) return -1;
+    if (b.profile.id === activeId) return 1;
+    if (a.allSeen !== b.allSeen) return a.allSeen ? 1 : -1;
+    return (b.stories.at(-1)?.createdAt ?? "").localeCompare(a.stories.at(-1)?.createdAt ?? "");
+  });
+}
+
+/** Quem viu um story (só o dono e a staff conseguem ler — RLS). */
+export async function getStoryViewers(ctx: DarkgramContext, storyId: string) {
+  const { data } = await ctx.supabase
+    .from("social_story_views")
+    .select("viewer_profile_id, viewed_at")
+    .eq("story_id", storyId)
+    .order("viewed_at", { ascending: false });
+  if (!data || data.length === 0) return [];
+  const { data: rows } = await ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).in(
+    "id",
+    data.map((d) => d.viewer_profile_id),
+  );
+  const profiles = new Map((await hydrateProfiles(ctx.supabase, rows ?? [])).map((p) => [p.id, p]));
+  return data.filter((d) => profiles.has(d.viewer_profile_id)).map((d) => ({ profile: profiles.get(d.viewer_profile_id)!, viewedAt: d.viewed_at }));
+}
+
+// ---------------------------------------------------------------
+// Notificações (fase 2) — sempre do perfil ativo
+// ---------------------------------------------------------------
+
+export async function getUnreadCount(ctx: DarkgramContext): Promise<number> {
+  if (!ctx.active) return 0;
+  const { count } = await ctx.supabase
+    .from("social_notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("recipient_profile_id", ctx.active.id)
+    .is("read_at", null);
+  return count ?? 0;
+}
+
+export async function getNotifications(ctx: DarkgramContext, limit = 60): Promise<DarkgramNotification[]> {
+  if (!ctx.active) return [];
+  const { data } = await ctx.supabase
+    .from("social_notifications")
+    .select("id, kind, actor_profile_id, post_id, comment_id, created_at, read_at")
+    .eq("recipient_profile_id", ctx.active.id)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (!data || data.length === 0) return [];
+
+  const postIds = [...new Set(data.map((n) => n.post_id).filter((id): id is string => !!id))];
+  const commentIds = [...new Set(data.map((n) => n.comment_id).filter((id): id is string => !!id))];
+  const [actorRows, media, comments] = await Promise.all([
+    ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).in("id", [...new Set(data.map((n) => n.actor_profile_id))]),
+    postIds.length
+      ? ctx.supabase.from("social_post_media").select("post_id, storage_path").in("post_id", postIds).eq("position", 0)
+      : Promise.resolve({ data: [] as { post_id: string; storage_path: string }[] }),
+    commentIds.length
+      ? ctx.supabase.from("social_comments").select("id, body").in("id", commentIds)
+      : Promise.resolve({ data: [] as { id: string; body: string }[] }),
+  ]);
+  const actors = new Map((await hydrateProfiles(ctx.supabase, actorRows.data ?? [])).map((p) => [p.id, p]));
+  const thumbs = await signPaths(
+    ctx.supabase,
+    (media.data ?? []).map((m) => m.storage_path),
+  );
+  const thumbByPost = new Map((media.data ?? []).map((m) => [m.post_id, thumbs.get(m.storage_path) ?? null]));
+  const commentById = new Map((comments.data ?? []).map((c) => [c.id, c.body]));
+
+  return data
+    .filter((n) => actors.has(n.actor_profile_id))
+    .map((n) => ({
+      id: n.id,
+      kind: n.kind,
+      actor: actors.get(n.actor_profile_id)!,
+      postId: n.post_id,
+      postThumb: n.post_id ? (thumbByPost.get(n.post_id) ?? null) : null,
+      commentPreview: n.comment_id ? (commentById.get(n.comment_id) ?? null) : null,
+      createdAt: n.created_at,
+      read: !!n.read_at,
+    }));
+}
+
+// ---------------------------------------------------------------
+// Denúncias (fase 2) — fila do Conselho
+// ---------------------------------------------------------------
+
+export interface DarkgramReportRow {
+  id: string;
+  targetKind: "post" | "comment" | "story" | "profile";
+  targetId: string;
+  reason: "ooc" | "inappropriate" | "harassment" | "spam" | "other";
+  details: string | null;
+  status: "open" | "resolved" | "dismissed";
+  resolution: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+  reporterUsername: string;
+  /** O que foi denunciado, como está agora (null = já removido). */
+  target: { label: string; href: string | null; thumb: string | null; text: string | null; author: DarkgramProfile | null } | null;
+}
+
+export async function getReports(ctx: DarkgramContext, status: "open" | "closed"): Promise<DarkgramReportRow[]> {
+  if (!ctx.isStaff) return [];
+  let query = ctx.supabase
+    .from("social_reports")
+    .select("id, reporter_id, target_kind, target_id, reason, details, status, resolution, created_at, resolved_at")
+    .eq("chronicle_id", ctx.chronicleId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  query = status === "open" ? query.eq("status", "open") : query.neq("status", "open");
+  const { data } = await query;
+  if (!data || data.length === 0) return [];
+
+  const ids = (kind: string) => data.filter((r) => r.target_kind === kind).map((r) => r.target_id);
+  const [posts, comments, stories, profilesDirect, reporters] = await Promise.all([
+    ids("post").length ? ctx.supabase.from("social_posts").select("id, profile_id, caption").in("id", ids("post")) : Promise.resolve({ data: [] }),
+    ids("comment").length ? ctx.supabase.from("social_comments").select("id, profile_id, body, post_id").in("id", ids("comment")) : Promise.resolve({ data: [] }),
+    ids("story").length ? ctx.supabase.from("social_stories").select("id, profile_id, storage_path, caption").in("id", ids("story")) : Promise.resolve({ data: [] }),
+    ids("profile").length ? ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).in("id", ids("profile")) : Promise.resolve({ data: [] }),
+    ctx.supabase.from("public_profiles").select("id, username").in("id", [...new Set(data.map((r) => r.reporter_id))]),
+  ]);
+  const postRows = (posts.data ?? []) as { id: string; profile_id: string; caption: string | null }[];
+  const commentRows = (comments.data ?? []) as { id: string; profile_id: string; body: string; post_id: string }[];
+  const storyRows = (stories.data ?? []) as { id: string; profile_id: string; storage_path: string; caption: string | null }[];
+  const authorIds = [...postRows, ...commentRows, ...storyRows].map((r) => r.profile_id);
+  const { data: authorRows } = authorIds.length
+    ? await ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).in("id", [...new Set(authorIds)])
+    : { data: [] as ProfileRow[] };
+  const authors = new Map((await hydrateProfiles(ctx.supabase, [...(authorRows ?? []), ...((profilesDirect.data ?? []) as ProfileRow[])])).map((p) => [p.id, p]));
+
+  const { data: firstMedia } = postRows.length
+    ? await ctx.supabase.from("social_post_media").select("post_id, storage_path").in("post_id", postRows.map((p) => p.id)).eq("position", 0)
+    : { data: [] as { post_id: string; storage_path: string }[] };
+  const urls = await signPaths(ctx.supabase, [...(firstMedia ?? []).map((m) => m.storage_path), ...storyRows.map((s) => s.storage_path)]);
+  const reporterName = new Map((reporters.data ?? []).map((r) => [r.id, r.username]));
+
+  return data.map((r) => {
+    let target: DarkgramReportRow["target"] = null;
+    if (r.target_kind === "post") {
+      const p = postRows.find((x) => x.id === r.target_id);
+      const m = (firstMedia ?? []).find((x) => x.post_id === r.target_id);
+      if (p) target = { label: "Post", href: `/app/darkgram/p/${p.id}`, thumb: m ? (urls.get(m.storage_path) ?? null) : null, text: p.caption, author: authors.get(p.profile_id) ?? null };
+    } else if (r.target_kind === "comment") {
+      const c = commentRows.find((x) => x.id === r.target_id);
+      if (c) target = { label: "Comentário", href: `/app/darkgram/p/${c.post_id}`, thumb: null, text: c.body, author: authors.get(c.profile_id) ?? null };
+    } else if (r.target_kind === "story") {
+      const st = storyRows.find((x) => x.id === r.target_id);
+      if (st) target = { label: "Story", href: null, thumb: urls.get(st.storage_path) ?? null, text: st.caption, author: authors.get(st.profile_id) ?? null };
+    } else {
+      const pr = authors.get(r.target_id);
+      if (pr) target = { label: "Perfil", href: `/app/darkgram/u/${pr.handle}`, thumb: pr.avatarUrl, text: pr.bio, author: pr };
+    }
+    return {
+      id: r.id,
+      targetKind: r.target_kind,
+      targetId: r.target_id,
+      reason: r.reason,
+      details: r.details,
+      status: r.status,
+      resolution: r.resolution,
+      createdAt: r.created_at,
+      resolvedAt: r.resolved_at,
+      reporterUsername: reporterName.get(r.reporter_id) ?? "desconhecido",
+      target,
+    };
+  });
 }

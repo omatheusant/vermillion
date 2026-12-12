@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { FollowButton } from "@/components/darkgram/follow-button";
 import { PostGrid } from "@/components/darkgram/post-grid";
-import { getDarkgramContext, getProfileByHandle } from "@/lib/darkgram";
+import { getDarkgramContext, getProfileByHandle, getStoryGroups } from "@/lib/darkgram";
+import { ProfileStoryAvatar } from "@/components/darkgram/story-tray";
+import { ProfileReportButton } from "@/components/darkgram/profile-report-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { handle } = await params;
@@ -20,11 +22,14 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
   if (!data) notFound();
   const { profile, posts, followerCount, followingCount, isFollowing, isOwn, codexHref } = data;
   const canFollow = !!ctx.active && !ctx.active.memorial && !isOwn && !profile.memorial;
+  const [storyGroup] = await getStoryGroups(ctx, profile.id);
 
   return (
     <div className="mx-auto max-w-[935px]">
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12 sm:px-8">
-        <DarkgramAvatar profile={profile} size="xl" className="mx-auto sm:mx-0" />
+        <ProfileStoryAvatar group={storyGroup ?? null} profile={profile} canInteract={!!ctx.active && !ctx.active.memorial}>
+          <DarkgramAvatar profile={profile} size="xl" className="mx-auto sm:mx-0" />
+        </ProfileStoryAvatar>
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap">
             <h1 className="truncate text-xl text-foreground">@{profile.handle}</h1>
@@ -39,6 +44,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
               </Button>
             ) : null}
             {canFollow ? <FollowButton profileId={profile.id} following={isFollowing} /> : null}
+            {!isOwn ? <ProfileReportButton profileId={profile.id} /> : null}
           </div>
 
           <dl className="mt-5 flex justify-center gap-8 text-sm sm:justify-start">
