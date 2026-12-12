@@ -15,6 +15,7 @@ export function FeatureImage({
   frame = true,
   className,
   imageClassName,
+  position = "center",
   children,
 }: {
   src: string;
@@ -25,6 +26,8 @@ export function FeatureImage({
   frame?: boolean;
   className?: string;
   imageClassName?: string;
+  /** CSS background-position da arte (retratos: "center 18%"). */
+  position?: string;
   children?: ReactNode;
 }) {
   return (
@@ -55,10 +58,10 @@ export function FeatureImage({
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-700 [transition-timing-function:var(--ease-out)]",
+          "absolute inset-0 bg-cover bg-no-repeat transition-transform duration-700 [transition-timing-function:var(--ease-out)]",
           imageClassName
         )}
-        style={{ backgroundImage: `url("${src}")` }}
+        style={{ backgroundImage: src ? `url("${src}")` : undefined, backgroundPosition: position }}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/70 to-transparent" />
       {frame ? <OrnateFrame size="sm" className="m-2.5 opacity-80" /> : null}

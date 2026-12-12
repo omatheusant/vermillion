@@ -1,22 +1,33 @@
-import { Ghost } from "lucide-react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NpcBrowser } from "@/components/vermillion/npc-browser";
+import { requireCouncilStaff } from "@/lib/council";
+import { getCouncilNpcs } from "@/lib/npcs";
 
 export default async function ConselhoNpcsPage() {
+  const { supabase } = await requireCouncilStaff();
+  const npcs = await getCouncilNpcs(supabase);
+  const published = npcs.filter((n) => n.status === "published").length;
+
   return (
     <div>
-      <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">NPCs</h1>
-      <p className="mt-2 text-sm text-ink-muted">Figurantes e antagonistas da crônica, geridos direto pela staff.</p>
-
-      <div className="mt-8 flex flex-col items-center gap-4 rounded-sm border border-dashed border-border px-6 py-20 text-center">
-        <Ghost className="size-8 text-ink-muted" aria-hidden="true" />
-        <p className="max-w-md text-sm text-ink-muted">
-          Em breve o Conselho vai poder criar e manter NPCs aqui, com um formulário bem mais simples que o Abraço do
-          jogador — sem wizard de 9 etapas, só o essencial para mestrar.
-        </p>
-        <Button type="button" disabled>
-          Criar NPC
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">NPCs</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            {published} no Códice, {npcs.length - published} em rascunho. As notas e as seções dos narradores nunca
+            saem do Conselho.
+          </p>
+        </div>
+        <Button asChild size="sm">
+          <Link href="/app/conselho/npcs/novo">
+            <Plus className="size-3.5" /> Novo NPC
+          </Link>
         </Button>
-        <p className="font-badge text-[0.6rem] uppercase tracking-[0.1em] text-ink-muted/60">Em construção</p>
+      </div>
+      <div className="mt-8">
+        <NpcBrowser npcs={npcs} hrefBase="/app/conselho/npcs" council />
       </div>
     </div>
   );

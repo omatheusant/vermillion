@@ -1,4 +1,4 @@
-import { Handshake, Swords, Eye, FileText, ThumbsUp, MessageSquareWarning } from "lucide-react";
+import { Handshake, Swords, Eye, FileText, ThumbsUp, MessageSquareWarning, Dices } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NoteCategoryDef {
@@ -53,3 +53,29 @@ export const PLAYER_NOTE_CATEGORIES = {
 } satisfies Record<string, NoteCategoryDef>;
 
 export type PlayerNoteCategory = keyof typeof PLAYER_NOTE_CATEGORIES;
+
+/** Notas de NPC — só dos narradores (segredos, ganchos, ficha mecânica). */
+export const NPC_NOTE_CATEGORIES = {
+  secret: {
+    label: "Segredo",
+    icon: Eye,
+    className: "border-accent-crimson-bright/50 text-accent-crimson-bright",
+  },
+  hook: {
+    label: "Gancho de trama",
+    icon: Swords,
+    className: "border-ornament-gold/50 text-ornament-gold",
+  },
+  mechanics: {
+    label: "Ficha / mecânica",
+    icon: Dices,
+    className: "border-border text-ink-muted",
+  },
+  general: {
+    label: "Observação geral",
+    icon: FileText,
+    className: "border-border text-ink-muted",
+  },
+} satisfies Record<string, NoteCategoryDef>;
+
+export type NpcNoteCategory = keyof typeof NPC_NOTE_CATEGORIES;

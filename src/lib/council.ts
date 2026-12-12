@@ -229,7 +229,7 @@ export async function getPlayerDetail(
 }
 
 /** Resolve username de uma lista de author_id, uma consulta só, nunca uma por nota. */
-async function resolveAuthorUsernames(
+export async function resolveAuthorUsernames(
   supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
   authorIds: (string | null)[],
 ) {

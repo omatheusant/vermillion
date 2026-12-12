@@ -1443,6 +1443,259 @@ export type Database = {
           },
         ];
       };
+      npc_note_entries: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          note_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          note_id: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
+          note_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "npc_note_entries_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_note_entries_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_note_entries_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_note_entries_note_id_fkey";
+            columns: ["note_id"];
+            isOneToOne: false;
+            referencedRelation: "npc_notes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      npc_notes: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          category: Database["public"]["Enums"]["npc_note_category"];
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          npc_id: string;
+          title: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          category?: Database["public"]["Enums"]["npc_note_category"];
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          npc_id: string;
+          title?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          category?: Database["public"]["Enums"]["npc_note_category"];
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
+          npc_id?: string;
+          title?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "npc_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_notes_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_notes_npc_id_fkey";
+            columns: ["npc_id"];
+            isOneToOne: false;
+            referencedRelation: "npcs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      npc_private_details: {
+        Row: {
+          chronicle_id: string;
+          npc_id: string;
+          private_sections: NonNullable<Json>;
+          source_url: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          npc_id: string;
+          private_sections?: NonNullable<Json>;
+          source_url?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          npc_id?: string;
+          private_sections?: NonNullable<Json>;
+          source_url?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "npc_private_details_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_private_details_npc_id_fkey";
+            columns: ["npc_id"];
+            isOneToOne: true;
+            referencedRelation: "npcs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      npcs: {
+        Row: {
+          chronicle_id: string;
+          clan_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          domain: string | null;
+          gallery_paths: string[];
+          id: string;
+          name: string;
+          npc_group: string;
+          portrait_path: string | null;
+          public_sections: NonNullable<Json>;
+          quote: string | null;
+          role: string | null;
+          slug: string;
+          sort_order: number;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          clan_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          domain?: string | null;
+          gallery_paths?: string[];
+          id?: string;
+          name: string;
+          npc_group?: string;
+          portrait_path?: string | null;
+          public_sections?: NonNullable<Json>;
+          quote?: string | null;
+          role?: string | null;
+          slug: string;
+          sort_order?: number;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          clan_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          domain?: string | null;
+          gallery_paths?: string[];
+          id?: string;
+          name?: string;
+          npc_group?: string;
+          portrait_path?: string | null;
+          public_sections?: NonNullable<Json>;
+          quote?: string | null;
+          role?: string | null;
+          slug?: string;
+          sort_order?: number;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "npcs_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npcs_clan_id_fkey";
+            columns: ["clan_id"];
+            isOneToOne: false;
+            referencedRelation: "reference_clans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npcs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npcs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       player_note_entries: {
         Row: {
           author_id: string | null;
@@ -2582,6 +2835,15 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_npc: {
+        Args: {
+          p_chronicle_id: string;
+          p_npc_id: string;
+          p_private_sections: Json;
+          p_public: Json;
+        };
+        Returns: string;
+      };
       set_member_role: {
         Args: {
           p_chronicle_id: string;
@@ -2680,6 +2942,7 @@ export type Database = {
       chronicle_role: "player" | "storyteller" | "admin";
       media_kind: "portrait" | "avatar" | "other";
       narration_ticket_status: "open" | "claimed" | "closed";
+      npc_note_category: "secret" | "hook" | "mechanics" | "general";
       player_note_category: "praise" | "warning" | "observation";
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
@@ -2817,6 +3080,7 @@ export const Constants = {
       chronicle_role: ["player", "storyteller", "admin"],
       media_kind: ["portrait", "avatar", "other"],
       narration_ticket_status: ["open", "claimed", "closed"],
+      npc_note_category: ["secret", "hook", "mechanics", "general"],
       player_note_category: ["praise", "warning", "observation"],
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],
