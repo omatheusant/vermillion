@@ -32,7 +32,7 @@ export function DarkgramAvatar({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={profile.avatarUrl} alt="" className="size-full object-cover object-[center_20%]" />
       ) : (
-        <span aria-hidden="true">{profile.displayName.charAt(0)}</span>
+        <span aria-hidden="true">{profile.displayName.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? "?"}</span>
       )}
     </span>
   );
