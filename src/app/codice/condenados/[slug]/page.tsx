@@ -46,7 +46,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
   return (
     <GothicShell>
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 md:pt-20">
-        <Link href="/personagens" className="link-gilded text-sm text-ink-muted">
+        <Link href="/codice/condenados" className="link-gilded text-sm text-ink-muted">
           Voltar para Os Condenados
         </Link>
 

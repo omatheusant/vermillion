@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "35mb",
     },
   },
+  // Os Condenados viraram uma aba do Códice (wiki única). Links antigos,
+  // inclusive dossiês já compartilhados, seguem funcionando.
+  async redirects() {
+    return [
+      { source: "/personagens", destination: "/codice/condenados", permanent: true },
+      { source: "/personagens/:slug", destination: "/codice/condenados/:slug", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

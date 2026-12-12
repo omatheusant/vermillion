@@ -51,7 +51,7 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
             {characters.map((character) => (
               <DossierCard
                 key={character.id}
-                href={`/personagens/${character.slug}`}
+                href={`/codice/condenados/${character.slug}`}
                 name={character.name}
                 concept={character.concept}
                 lineage={character.lineage === "clan" ? character.clanName : LINEAGE_LABELS[character.lineage]}

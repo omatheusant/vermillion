@@ -81,13 +81,13 @@ test.describe("Acessibilidade (WCAG 2.1 AA)", () => {
   });
 
   test("galeria pública", async ({ page }, testInfo) => {
-    await page.goto("/personagens");
+    await page.goto("/codice/condenados");
     await expect(page.getByText("Orfeu das Sombras")).toBeVisible();
     await assertNoViolations(page, testInfo);
   });
 
   test("ficha viva pública", async ({ page }, testInfo) => {
-    await page.goto(`/personagens/${slug}`);
+    await page.goto(`/codice/condenados/${slug}`);
     await assertNoViolations(page, testInfo);
   });
 

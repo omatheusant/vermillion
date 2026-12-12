@@ -60,7 +60,8 @@ export function GothicShell({
             <p className="marginalia">A crônica</p>
             <ul className="space-y-2 text-ink-muted">
               <li><Link href="/codice" className="link-gilded">O Códice</Link></li>
-              <li><Link href="/personagens" className="link-gilded">Os Condenados</Link></li>
+              <li><Link href="/codice/condenados" className="link-gilded">Os Condenados</Link></li>
+              <li><Link href="/codice/londres" className="link-gilded">Londres 2027</Link></li>
               <li><Link href="/lista-de-espera" className="link-gilded">Lista de espera</Link></li>
             </ul>
           </nav>

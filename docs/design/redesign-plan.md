@@ -203,5 +203,6 @@ Todas em WebP. Enquanto um arquivo não existir, o site mostra degradê/placehol
 | `public/landing/sistema-destaque.webp` | 2520×1080 (21:9) |
 | `public/landing/passo-{abraco,conselho,ficha}.webp` | 1200×800 (3:2) |
 | `public/backgrounds/{geral,entrada,lista-de-espera,codice,condenados,dossie,perfil,inicio,grimorio,abraco,ficha,acervo,conselho}.webp` | 2560×1440 |
+| `public/backgrounds/{npcs,londres}.webp` (abas do Códice; opcionais, caem para `codice`) | 2560×1440 |
 | `public/backgrounds/conselho-{fila,personagens,jogadores,lista-de-espera,acervo,narracoes,npcs,atividade,configuracao,revisao}.webp` (opcionais) | 2560×1440 |
 | `public/clans/{banu-haqim,brujah,gangrel,hecata,lasombra,malkavian,ministry,nosferatu,ravnos,salubri,toreador,tremere,tzimisce,ventrue,caitiff,sangue-ralo}.webp` | 900×1200 (3:4) |

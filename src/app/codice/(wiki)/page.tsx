@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
 import { AFFILIATION_LABELS, getCodexClans, type CodexClan } from "@/lib/codex";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
@@ -8,7 +7,7 @@ import { clanImageUrl } from "@/lib/clan-images";
 
 export const metadata: Metadata = {
   title: "O Códice",
-  description: "Os clãs da noite londrina de Vermillion, nas palavras dos narradores da crônica.",
+  description: "A wiki de Vermillion. Os clãs da noite londrina de Vermillion, nas palavras dos narradores da crônica.",
 };
 
 function ClanDossier({ clan }: { clan: CodexClan }) {
@@ -16,7 +15,7 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
   const source = [clan.sourceDocument, clan.sourcePage ? `p. ${clan.sourcePage}` : null].filter(Boolean).join(", ");
 
   return (
-    <article id={clan.id} aria-labelledby={`${clan.id}-titulo`} className="scroll-mt-24 border-t border-border/60 py-16 md:py-20">
+    <article id={clan.id} aria-labelledby={`${clan.id}-titulo`} className="scroll-mt-24 border-t border-border/60 py-16 first:border-t-0 first:pt-0 md:py-20 md:first:pt-0">
       <header className="flex items-end gap-6">
         <FeatureImage
           src={clanImageUrl(clan.id)}
@@ -81,53 +80,39 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
 export default async function CodicePage() {
   const clans = await getCodexClans();
 
-  return (
-    <GothicShell>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <header className="max-w-2xl pt-20 pb-14 md:pt-28">
-          <h1 className="title-display text-5xl md:text-6xl">O Códice</h1>
-          <p className="mt-5 text-pretty text-lg text-ink-muted">
-            Os clãs da noite londrina, nas palavras dos narradores de Vermillion. Resumos autorais, nunca o texto
-            integral do livro, cada um com sua fonte registrada.
-          </p>
-        </header>
+  return clans.length === 0 ? (
+    <div className="py-24 text-center">
+      <LoreDivider className="mx-auto mb-8 max-w-xs" />
+      <p className="text-ink-muted">Os registros dos clãs não puderam ser carregados agora. Tente de novo em instantes.</p>
+    </div>
+  ) : (
+    <div className="grid gap-12 lg:grid-cols-[220px_1fr] lg:gap-16">
+      {/* Índice dos clãs, fixo no desktop */}
+      <nav aria-label="Clãs" className="lg:sticky lg:top-24 lg:self-start">
+        <p className="marginalia mb-4">{clans.length} clãs</p>
+        <ol className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-1">
+          {clans.map((clan) => (
+            <li key={clan.id}>
+              <a
+                href={`#${clan.id}`}
+                className="group flex items-center gap-3 border-b border-border/40 py-2.5 font-display text-lg text-ink-muted transition-colors hover:text-foreground"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-1 rotate-45 bg-ornament-gold/40 transition-all group-hover:size-1.5 group-hover:bg-ornament-gold"
+                />
+                {clan.name}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-        {clans.length === 0 ? (
-          <div className="py-24 text-center">
-            <LoreDivider className="mx-auto mb-8 max-w-xs" />
-            <p className="text-ink-muted">Os registros dos clãs não puderam ser carregados agora. Tente de novo em instantes.</p>
-          </div>
-        ) : (
-          <div className="grid gap-12 pb-24 lg:grid-cols-[220px_1fr] lg:gap-16">
-            {/* Índice — registro dos clãs, fixo no desktop */}
-            <nav aria-label="Clãs" className="lg:sticky lg:top-24 lg:self-start">
-              <p className="marginalia mb-4">{clans.length} clãs</p>
-              <ol className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-1">
-                {clans.map((clan) => (
-                  <li key={clan.id}>
-                    <a
-                      href={`#${clan.id}`}
-                      className="group flex items-center gap-3 border-b border-border/40 py-2.5 font-display text-lg text-ink-muted transition-colors hover:text-foreground"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="size-1 rotate-45 bg-ornament-gold/40 transition-all group-hover:size-1.5 group-hover:bg-ornament-gold"
-                      />
-                      {clan.name}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-
-            <div className="min-w-0">
-              {clans.map((clan) => (
-                <ClanDossier key={clan.id} clan={clan} />
-              ))}
-            </div>
-          </div>
-        )}
+      <div className="min-w-0">
+        {clans.map((clan) => (
+          <ClanDossier key={clan.id} clan={clan} />
+        ))}
       </div>
-    </GothicShell>
+    </div>
   );
 }

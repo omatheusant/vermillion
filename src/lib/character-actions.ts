@@ -15,7 +15,8 @@ export async function publishCharacterAction(characterId: string): Promise<Publi
 
   revalidatePath(`/app/personagens/${characterId}`);
   revalidatePath("/app/personagens");
-  revalidatePath("/personagens");
+  revalidatePath("/codice/condenados");
+  revalidatePath("/");
   return { success: true };
 }
 
@@ -26,7 +27,8 @@ export async function archiveCharacterAction(characterId: string): Promise<Publi
 
   revalidatePath(`/app/personagens/${characterId}`);
   revalidatePath("/app/personagens");
-  revalidatePath("/personagens");
+  revalidatePath("/codice/condenados");
+  revalidatePath("/");
   return { success: true };
 }
 

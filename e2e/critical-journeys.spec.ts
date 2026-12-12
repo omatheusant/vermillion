@@ -149,14 +149,14 @@ test.describe("Jornadas críticas", () => {
     await page.getByRole("button", { name: "Publicar" }).click();
     await expect(page.getByText(/Público em/)).toBeVisible();
 
-    const slugText = await page.locator("text=/personagens\\//").textContent();
-    slug = slugText?.split("/personagens/")[1]?.trim() ?? null;
+    const slugText = await page.locator("text=/condenados\\//").textContent();
+    slug = slugText?.split("/codice/condenados/")[1]?.trim() ?? null;
     expect(slug).toBeTruthy();
 
     // Visitante anônimo enxerga na galeria pública.
     const visitorContext = await browser.newContext();
     const visitorPage = await visitorContext.newPage();
-    await visitorPage.goto("/personagens");
+    await visitorPage.goto("/codice/condenados");
     await expect(visitorPage.getByText("Lucrécia Valmont")).toBeVisible();
     await visitorPage.getByText("Lucrécia Valmont").click();
     await expect(visitorPage.getByText("Curadora de galeria obcecada")).toBeVisible();

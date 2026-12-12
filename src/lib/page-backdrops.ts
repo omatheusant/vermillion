@@ -28,9 +28,11 @@ const CONSELHO_SUBPAGES = [
 ] as const;
 
 const ROUTES: [RegExp, string[], PageBackdrop["tone"]][] = [
+  [/^\/codice\/condenados\/[^/]+/, ["dossie", "condenados", "codice"], "showcase"],
+  [/^\/codice\/condenados\/?$/, ["condenados", "codice"], "showcase"],
+  [/^\/codice\/npcs/, ["npcs", "codice"], "showcase"],
+  [/^\/codice\/londres/, ["londres", "codice"], "showcase"],
   [/^\/codice/, ["codice"], "showcase"],
-  [/^\/personagens\/[^/]+/, ["dossie", "condenados"], "showcase"],
-  [/^\/personagens\/?$/, ["condenados"], "showcase"],
   [/^\/u\//, ["perfil"], "showcase"],
   [/^\/(entrar|cadastro|recuperar-senha|redefinir-senha)/, ["entrada"], "showcase"],
   [/^\/lista-de-espera/, ["lista-de-espera", "entrada"], "showcase"],

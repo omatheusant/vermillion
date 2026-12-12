@@ -155,7 +155,7 @@ export function PublishPanel({
         <div className="mt-3 flex items-center gap-3">
           {justPublished ? <WaxSeal size="sm" label="Publicado" animateStamp /> : null}
           <p className="text-xs text-ink-muted">
-            Público em <span className="text-foreground">/personagens/{slug}</span>
+            Público em <span className="text-foreground">/codice/condenados/{slug}</span>
             {publicShareToken ? (
               <>
                 {" "}

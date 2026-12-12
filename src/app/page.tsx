@@ -12,6 +12,7 @@ import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import { DossierCard } from "@/components/vermillion/dossier-card";
 import { DISCORD_INVITE_URL } from "@/lib/site-nav";
+import { FACTIONS, MASQUERADE_TEXT } from "@/lib/chronicle-setting";
 import { getCodexClans } from "@/lib/codex";
 import { getPublicGallery } from "@/lib/public-gallery";
 import { clanImageUrl } from "@/lib/clan-images";
@@ -64,32 +65,6 @@ const ARCHIVE_STEPS = [
       "Atributos, Disciplinas, Humanidade e História num único arquivo que acompanha o personagem da criação à publicação.",
   },
 ];
-
-const FACTIONS = [
-  {
-    title: "A Camarilla",
-    image: "/landing/faccao-camarilla.webp",
-    body: "Depois de 2012, quando a Segunda Inquisição devastou grande parte da sociedade vampírica londrina, a Camarilla reconstruiu seu domínio sobre a cidade — hierarquia, influência política, controle territorial. Hoje ela é a autoridade inconteste. Por baixo da aparência de ordem e unidade, porém, vivem rivalidades antigas, disputas de influência e alianças que nunca foram tão sólidas quanto parecem.",
-  },
-  {
-    title: "Os Anarquistas",
-    image: "/landing/faccao-anarquistas.webp",
-    body: "Mantêm presença em territórios menores, com uma autonomia tolerada — desde que nunca ameacem diretamente a autoridade da Camarilla. A convivência é relativamente pacífica: a estabilidade da cidade beneficia também quem vive à margem de sua hierarquia.",
-  },
-  {
-    title: "O Sabá",
-    image: "/landing/faccao-saba.webp",
-    body: "Prepara uma expansão silenciosa. Aproveitando as fragilidades da Camarilla, a seita já estabelece influência em cidades menores ao redor de Londres, planejando uma ofensiva gradual contra um dos principais redutos de seus inimigos. Entre suas operações, há indícios de experimentos conduzidos por um poderoso ancião Tzimisce — suas verdadeiras intenções permanecem desconhecidas.",
-  },
-  {
-    title: "A Segunda Inquisição",
-    image: "/landing/faccao-inquisicao.webp",
-    body: "A ameaça mais perigosa continua sendo a mesma de sempre. A sociedade vampírica se reorganizou, mas a lembrança das caçadas de 2012 segue viva. Operações clandestinas, agentes religiosos e organizações de inteligência continuam de prontidão — e qualquer violação significativa da Máscara pode despertar os caçadores outra vez, colocando toda a cidade em risco.",
-  },
-];
-
-const MASQUERADE_TEXT =
-  "Para a população humana, vampiros continuam sendo criaturas de histórias, lendas e ficção — sua existência real preservada pela Máscara. Mas certas organizações religiosas, militares e de inteligência conhecem, ou suspeitam, a verdade, e investigam em segredo para encontrá-los e eliminá-los. Assim Londres vive sua aparente estabilidade: a Camarilla governa, os Anarquistas coexistem nas margens, o Sabá conspira nas sombras — e todos precisam evitar que a humanidade descubra o que de fato habita a cidade.";
 
 const primaryCta =
   "hover-glow-cta inline-flex items-center justify-center rounded-sm bg-primary px-6 py-3 font-badge text-xs uppercase tracking-[0.14em] text-primary-foreground hover:bg-primary/80";
@@ -316,7 +291,7 @@ export default async function LandingPage() {
               {featured.map((character) => (
                 <div key={character.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]">
                 <DossierCard
-                  href={`/personagens/${character.slug}`}
+                  href={`/codice/condenados/${character.slug}`}
                   name={character.name}
                   portraitUrl={character.portraitUrl}
                   concept={character.concept}
@@ -328,7 +303,7 @@ export default async function LandingPage() {
               ))}
             </div>
             <div className="mt-10 text-center">
-              <Link href="/personagens" className={secondaryCta}>
+              <Link href="/codice/condenados" className={secondaryCta}>
                 Ver todos os condenados
               </Link>
             </div>

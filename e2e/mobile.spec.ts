@@ -37,7 +37,7 @@ test.describe("Mobile (Pixel 7)", () => {
   });
 
   test("galeria pública sem overflow horizontal", async ({ page }) => {
-    await page.goto("/personagens");
+    await page.goto("/codice/condenados");
     await expectNoHorizontalOverflow(page);
   });
 

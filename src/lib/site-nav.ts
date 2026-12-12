@@ -6,7 +6,6 @@ export interface SiteNavItem {
 /** Navegação de visitante — mesma em todas as páginas públicas. */
 export const PUBLIC_NAV: SiteNavItem[] = [
   { label: "O Códice", href: "/codice" },
-  { label: "Os Condenados", href: "/personagens" },
   { label: "Lista de espera", href: "/lista-de-espera" },
 ];
 
@@ -16,7 +15,6 @@ export const APP_NAV: SiteNavItem[] = [
   { label: "Meu Grimório", href: "/app/personagens" },
   { label: "O Acervo", href: "/app/acervo" },
   { label: "O Códice", href: "/codice" },
-  { label: "Os Condenados", href: "/personagens" },
 ];
 
 export const DISCORD_INVITE_URL = "https://discord.gg/yFAhVJZHt3";

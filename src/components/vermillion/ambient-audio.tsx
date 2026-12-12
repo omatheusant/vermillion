@@ -7,6 +7,11 @@ import { cn } from "@/lib/utils";
 
 /** Arquivo em `public/audio/ambiente.mp3`. */
 const SRC = "/audio/ambiente.mp3";
+/** Clique de interface, recortado do arquivo enviado (0,34 s, mono). */
+const CLICK_SRC = "/audio/clique.wav";
+/** O que soa ao ser pressionado: links, botões, abas, opções, caixas. */
+const CLICKABLE =
+  'a[href], button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], summary, select, input[type="checkbox"], input[type="radio"]';
 const STORAGE_KEY = "vermillion:ambient";
 const DEFAULT_VOLUME = 0.35;
 const FADE_IN_S = 2.5;
@@ -45,6 +50,8 @@ const subscribeNoop = () => () => {};
 
 /** Curva perceptual: o ouvido percebe volume de forma logarítmica. */
 const toGain = (v: number) => v * v;
+/** O clique acompanha o volume, mas nunca some enquanto não estiver mudo. */
+const clickGain = (v: number) => 0.2 + 0.6 * v;
 
 /**
  * Música ambiente do site inteiro, montada uma vez no layout raiz — segue
@@ -59,11 +66,15 @@ const toGain = (v: number) => v * v;
  * - Pausa com fade quando a aba fica oculta e retoma ao voltar.
  * - Se o arquivo não existir ou falhar, o controle simplesmente não
  *   aparece.
+ * - Clique de interface em links, botões e abas, no mesmo contexto de
+ *   áudio. O botão de mudo silencia música e cliques juntos.
  */
 export function AmbientAudio() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
+  const sourceConnectedRef = useRef(false);
+  const clickBufferRef = useRef<AudioBuffer | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   // No servidor (e na hidratação) o controle não renderiza; preferências
@@ -90,22 +101,30 @@ export function AmbientAudio() {
     gain.gain.linearRampToValueAtTime(target, now + seconds);
   }, []);
 
-  /** Cria o grafo de áudio no primeiro gesto (exigência dos navegadores). */
+  /** Contexto de áudio, criado só dentro de um gesto (exigência dos navegadores). */
+  const getContext = useCallback(() => {
+    if (!ctxRef.current) {
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctxRef.current = new Ctx();
+    }
+    return ctxRef.current;
+  }, []);
+
+  /** Liga o elemento da música ao contexto (uma única vez). */
   const ensureGraph = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return null;
-    if (!ctxRef.current) {
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new Ctx();
+    const ctx = getContext();
+    if (!sourceConnectedRef.current) {
       const source = ctx.createMediaElementSource(audio);
       const gain = ctx.createGain();
       gain.gain.value = 0;
       source.connect(gain).connect(ctx.destination);
-      ctxRef.current = ctx;
       gainRef.current = gain;
+      sourceConnectedRef.current = true;
     }
-    return ctxRef.current;
-  }, []);
+    return ctx;
+  }, [getContext]);
 
   const start = useCallback(async () => {
     const audio = audioRef.current;
@@ -146,6 +165,8 @@ export function AmbientAudio() {
       void ctxRef.current?.close();
       ctxRef.current = null;
       gainRef.current = null;
+      sourceConnectedRef.current = false;
+      clickBufferRef.current = null;
     };
   }, []);
 
@@ -162,6 +183,57 @@ export function AmbientAudio() {
     events.forEach((e) => window.addEventListener(e, onGesture, { passive: true }));
     return () => events.forEach((e) => window.removeEventListener(e, onGesture));
   }, [hydrated, available, playing, start]);
+
+  // Clique de interface: toca ao pressionar (não ao soltar), para soar
+  // junto com o gesto. O arquivo (30 KB) é baixado logo de início; o
+  // primeiro toque só decodifica e já toca.
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    let pending: Promise<AudioBuffer | null> | null = null;
+    const raw = fetch(CLICK_SRC)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => null);
+
+    function decode(ctx: AudioContext) {
+      pending ??= raw.then((data) => (data ? ctx.decodeAudioData(data) : null)).catch(() => null);
+      return pending;
+    }
+
+    function play(ctx: AudioContext, buffer: AudioBuffer) {
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = clickGain(prefsRef.current.volume);
+      source.buffer = buffer;
+      source.connect(gain).connect(ctx.destination);
+      source.start();
+    }
+
+    function onPress(event: PointerEvent) {
+      if (event.button !== 0 || prefsRef.current.muted) return;
+      const target = (event.target as Element | null)?.closest?.(CLICKABLE);
+      if (!target || target.matches(":disabled, [aria-disabled='true']")) return;
+
+      const ctx = getContext();
+      if (ctx.state === "suspended") void ctx.resume();
+      const buffer = clickBufferRef.current;
+      if (buffer) {
+        play(ctx, buffer);
+        return;
+      }
+      void decode(ctx).then((decoded) => {
+        if (cancelled || !decoded) return;
+        clickBufferRef.current = decoded;
+        play(ctx, decoded);
+      });
+    }
+
+    window.addEventListener("pointerdown", onPress, { capture: true, passive: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pointerdown", onPress, { capture: true });
+    };
+  }, [hydrated, getContext]);
 
   // Aba oculta: fade-out e pausa; ao voltar, retoma.
   useEffect(() => {

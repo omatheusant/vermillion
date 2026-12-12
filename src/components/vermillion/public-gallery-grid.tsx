@@ -76,7 +76,7 @@ export function PublicGalleryGrid({ characters }: { characters: PublicCharacterC
           {filtered.map((character) => (
             <DossierCard
               key={character.id}
-              href={`/personagens/${character.slug}`}
+              href={`/codice/condenados/${character.slug}`}
               name={character.name}
               portraitUrl={character.portraitUrl}
               concept={character.concept}

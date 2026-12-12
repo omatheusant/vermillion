@@ -26,7 +26,7 @@ export default function NotFound() {
               Voltar ao início
             </Link>
             <Link
-              href="/personagens"
+              href="/codice/condenados"
               className="inline-flex h-11 items-center justify-center rounded-sm border border-border px-6 font-badge text-xs uppercase tracking-[0.16em] text-ink-muted transition-colors hover:border-ornament-gold/60 hover:text-foreground"
             >
               Ver Os Condenados
