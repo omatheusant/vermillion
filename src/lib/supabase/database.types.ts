@@ -1646,7 +1646,6 @@ export type Database = {
           name: string;
           npc_group: string;
           portrait_path: string | null;
-          public_sections: NonNullable<Json>;
           quote: string | null;
           role: string | null;
           slug: string;
@@ -1668,7 +1667,6 @@ export type Database = {
           name: string;
           npc_group?: string;
           portrait_path?: string | null;
-          public_sections?: NonNullable<Json>;
           quote?: string | null;
           role?: string | null;
           slug: string;
@@ -1689,7 +1687,6 @@ export type Database = {
           name?: string;
           npc_group?: string;
           portrait_path?: string | null;
-          public_sections?: NonNullable<Json>;
           quote?: string | null;
           role?: string | null;
           slug?: string;
@@ -3529,17 +3526,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      save_npc:
-        | { Args: { p_chronicle_id: string; p_npc: Json; p_npc_id: string }; Returns: string }
-        | {
-            Args: {
-              p_chronicle_id: string;
-              p_npc_id: string;
-              p_private_sections: Json;
-              p_public: Json;
-            };
-            Returns: string;
-          };
+      save_npc: {
+        Args: { p_chronicle_id: string; p_npc: Json; p_npc_id: string };
+        Returns: string;
+      };
       set_member_role: {
         Args: {
           p_chronicle_id: string;
