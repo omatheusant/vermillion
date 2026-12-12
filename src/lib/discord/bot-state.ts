@@ -29,6 +29,7 @@ export async function loadBotState(settings: DiscordBotSettings | null) {
     category: find(structure?.categories, settings?.narration_category_id),
     panelChannel: find(structure?.textChannels, settings?.panel_channel_id),
     darkgramChannel: find(structure?.textChannels, settings?.darkgram_channel_id),
+    darkgramStoriesChannel: find(structure?.textChannels, settings?.darkgram_stories_channel_id),
     roles: (settings?.narrator_role_ids ?? []).map(
       (id) => structure?.roles.find((r) => r.id === id) ?? { id, label: "Cargo removido", color: null },
     ),

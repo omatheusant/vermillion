@@ -181,8 +181,8 @@ async function ConnectionSection({
             <FunctionRow
               icon={Smartphone}
               title="Darkgram"
-              ok={Boolean(settings?.darkgram_channel_id)}
-              text={settings?.darkgram_channel_id ? `Posts em ${bot.darkgramChannel?.label ?? "canal configurado"}.` : "Sem canal: posts ficam só no site."}
+              ok={Boolean(settings?.darkgram_channel_id || settings?.darkgram_stories_channel_id)}
+              text={darkgramSummary(settings, bot)}
               href={`${BOTS_PATH}?aba=darkgram`}
             />
           </dl>
@@ -246,40 +246,74 @@ function NarrationSection({ settings, bot }: { settings: DiscordBotSettings | nu
 // Darkgram
 // ---------------------------------------------------------------
 
+function darkgramSummary(settings: DiscordBotSettings | null, bot: BotState): string {
+  const parts = [
+    settings?.darkgram_channel_id ? `Posts em ${bot.darkgramChannel?.label ?? "canal configurado"}` : null,
+    settings?.darkgram_stories_channel_id ? `stories em ${bot.darkgramStoriesChannel?.label ?? "canal configurado"}` : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return "Sem canal: posts e stories ficam só no site.";
+  const text = parts.join(", ");
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+}
+
 async function DarkgramSection({ settings, bot }: { settings: DiscordBotSettings | null; bot: BotState }) {
-  const webhook = await getDarkgramWebhookStatus();
-  const webhookReady = webhook && webhook.channelId === settings?.darkgram_channel_id;
+  const postsChannelId = settings?.darkgram_channel_id ?? null;
+  const storiesChannelId = settings?.darkgram_stories_channel_id ?? null;
+  const webhooks = await getDarkgramWebhookStatus([postsChannelId ?? "", storiesChannelId ?? ""]);
+  const sameChannel = Boolean(postsChannelId) && postsChannelId === storiesChannelId;
+
+  function webhookText(channelId: string | null, noun: "posts" | "stories"): string {
+    if (!channelId) return "Escolha um canal primeiro.";
+    const createdAt = webhooks.get(channelId);
+    if (createdAt) return `Criado em ${formatDateTime(createdAt)}.`;
+    return `Será criado no primeiro envio. Se o bot não tiver “Gerenciar Webhooks” no canal, os ${noun} saem com o nome do bot até a permissão ser dada.`;
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <VelvetCard className="h-fit">
-        <h2 className="font-display text-xl text-foreground">Canal</h2>
-        <p className="mt-1 mb-5 text-sm text-ink-muted">Para onde vai cada post novo do Darkgram.</p>
+        <h2 className="font-display text-xl text-foreground">Canais</h2>
+        <p className="mt-1 mb-5 text-sm text-ink-muted">
+          Para onde vai cada post e cada story novo do Darkgram. Podem ser canais diferentes ou o mesmo.
+        </p>
         <Structure bot={bot}>
-          {(structure) => <DarkgramChannelForm textChannels={structure.textChannels} current={settings?.darkgram_channel_id ?? null} />}
+          {(structure) => (
+            <div className="space-y-8">
+              <DarkgramChannelForm kind="posts" textChannels={structure.textChannels} current={postsChannelId} />
+              <div className="border-t border-border/60 pt-6">
+                <DarkgramChannelForm kind="stories" textChannels={structure.textChannels} current={storiesChannelId} />
+              </div>
+            </div>
+          )}
         </Structure>
       </VelvetCard>
 
       <VelvetCard className="h-fit">
         <h2 className="font-display text-xl text-foreground">Como aparece no Discord</h2>
         <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-          <li>• O post sai com o <span className="text-foreground">nome e a foto do personagem</span>, não com o nome do bot.</li>
-          <li>• As imagens vão anexadas, a legenda vai no embed e o botão “Ver no Darkgram” leva ao post (pede login).</li>
+          <li>• Posts e stories saem com o <span className="text-foreground">nome e a foto do personagem</span>, não com o nome do bot.</li>
+          <li>• As imagens vão anexadas, a legenda vai no embed e o botão “Ver no Darkgram” leva ao site (pede login).</li>
+          <li>• O story mostra quando some. Ao vencer ou ser apagado no site, a mensagem também sai do Discord.</li>
           <li>• Post apagado no site é apagado no Discord.</li>
-          <li>• Para isso, só o avatar do perfil fica com um link público. As imagens dos posts continuam privadas.</li>
+          <li>• Para isso, só o avatar do perfil fica com um link público. As imagens continuam privadas.</li>
         </ul>
-        <div className="mt-5 border-t border-border/60 pt-4">
-          <StatusLine
-            done={Boolean(webhookReady)}
-            title="Webhook do Darkgram"
-            text={
-              webhookReady
-                ? `Criado em ${formatDateTime(webhook.updatedAt)} no canal do Darkgram.`
-                : settings?.darkgram_channel_id
-                  ? "Será criado no primeiro post. Se o bot não tiver “Gerenciar Webhooks” no canal, os posts saem com o nome do bot até a permissão ser dada."
-                  : "Escolha um canal primeiro."
-            }
-          />
+        <div className="mt-5 space-y-3 border-t border-border/60 pt-4">
+          {sameChannel ? (
+            <StatusLine done={webhooks.has(postsChannelId!)} title="Webhook do Darkgram" text={webhookText(postsChannelId, "posts")} />
+          ) : (
+            <>
+              <StatusLine
+                done={Boolean(postsChannelId && webhooks.has(postsChannelId))}
+                title="Webhook dos posts"
+                text={webhookText(postsChannelId, "posts")}
+              />
+              <StatusLine
+                done={Boolean(storiesChannelId && webhooks.has(storiesChannelId))}
+                title="Webhook dos stories"
+                text={webhookText(storiesChannelId, "stories")}
+              />
+            </>
+          )}
         </div>
       </VelvetCard>
     </div>

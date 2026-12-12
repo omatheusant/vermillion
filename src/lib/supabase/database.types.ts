@@ -1102,7 +1102,6 @@ export type Database = {
       darkgram_discord_webhook: {
         Row: {
           channel_id: string;
-          id: boolean;
           updated_at: string;
           webhook_id: string;
           webhook_token: string;
@@ -1110,14 +1109,12 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           channel_id: string;
-          id?: boolean;
           updated_at?: string;
           webhook_id: string;
           webhook_token: string;
         };
         Update: {
           channel_id?: string;
-          id?: boolean;
           updated_at?: string;
           webhook_id?: string;
           webhook_token?: string;
@@ -1131,6 +1128,7 @@ export type Database = {
           connected_by_discord_id: string | null;
           connected_by_discord_username: string | null;
           darkgram_channel_id: string | null;
+          darkgram_stories_channel_id: string | null;
           guild_id: string | null;
           guild_name: string | null;
           id: boolean;
@@ -1152,6 +1150,7 @@ export type Database = {
           connected_by_discord_id?: string | null;
           connected_by_discord_username?: string | null;
           darkgram_channel_id?: string | null;
+          darkgram_stories_channel_id?: string | null;
           guild_id?: string | null;
           guild_name?: string | null;
           id?: boolean;
@@ -1172,6 +1171,7 @@ export type Database = {
           connected_by_discord_id?: string | null;
           connected_by_discord_username?: string | null;
           darkgram_channel_id?: string | null;
+          darkgram_stories_channel_id?: string | null;
           guild_id?: string | null;
           guild_name?: string | null;
           id?: boolean;
@@ -2674,6 +2674,10 @@ export type Database = {
           caption: string | null;
           chronicle_id: string;
           created_at: string;
+          discord_channel_id: string | null;
+          discord_message_id: string | null;
+          discord_status: string;
+          discord_webhook_id: string | null;
           expires_at: string;
           height: number | null;
           id: string;
@@ -2686,6 +2690,10 @@ export type Database = {
           caption?: string | null;
           chronicle_id: string;
           created_at?: string;
+          discord_channel_id?: string | null;
+          discord_message_id?: string | null;
+          discord_status?: string;
+          discord_webhook_id?: string | null;
           expires_at?: string;
           height?: number | null;
           id?: string;
@@ -2697,6 +2705,10 @@ export type Database = {
           caption?: string | null;
           chronicle_id?: string;
           created_at?: string;
+          discord_channel_id?: string | null;
+          discord_message_id?: string | null;
+          discord_status?: string;
+          discord_webhook_id?: string | null;
           expires_at?: string;
           height?: number | null;
           id?: string;

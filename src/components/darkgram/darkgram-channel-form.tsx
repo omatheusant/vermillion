@@ -6,8 +6,29 @@ import { FormField, fieldInputClassName } from "@/components/vermillion/form-fie
 import { saveDarkgramChannelAction } from "@/lib/darkgram-actions";
 import type { GuildOption } from "@/lib/discord/settings";
 
-/** Canal onde o bot publica cada post novo do Darkgram (vazio = não publica). */
-export function DarkgramChannelForm({ textChannels, current }: { textChannels: GuildOption[]; current: string | null }) {
+const COPY = {
+  posts: {
+    label: "Canal dos posts",
+    help: "Cada post novo vira um embed com as imagens e o botão “Ver no Darkgram”.",
+  },
+  stories: {
+    label: "Canal dos stories",
+    help: "Cada story novo vira um embed com a imagem e a hora em que some. Quando o story vence ou é apagado, a mensagem sai do canal.",
+  },
+} as const;
+
+/** Canal onde o bot publica cada post ou story novo do Darkgram (vazio = não publica). */
+export function DarkgramChannelForm({
+  kind,
+  textChannels,
+  current,
+}: {
+  kind: "posts" | "stories";
+  textChannels: GuildOption[];
+  current: string | null;
+}) {
+  const copy = COPY[kind];
+  const inputId = `darkgram-channel-${kind}`;
   const [channelId, setChannelId] = useState(current ?? "");
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string }>();
   const [isPending, startTransition] = useTransition();
@@ -15,9 +36,9 @@ export function DarkgramChannelForm({ textChannels, current }: { textChannels: G
 
   return (
     <div className="space-y-4">
-      <FormField label="Canal do Darkgram" htmlFor="darkgram-channel">
+      <FormField label={copy.label} htmlFor={inputId}>
         <select
-          id="darkgram-channel"
+          id={inputId}
           value={channelId}
           onChange={(e) => {
             setChannelId(e.target.value);
@@ -34,8 +55,7 @@ export function DarkgramChannelForm({ textChannels, current }: { textChannels: G
           ))}
         </select>
         <p className="text-xs text-ink-muted">
-          Cada post novo vira um embed com as imagens e o botão “Ver no Darkgram”. O bot precisa poder enviar mensagens,
-          incorporar links e anexar arquivos nesse canal.
+          {copy.help} O bot precisa poder enviar mensagens, incorporar links e anexar arquivos nesse canal.
         </p>
       </FormField>
       <div className="flex items-center gap-3">
@@ -45,7 +65,7 @@ export function DarkgramChannelForm({ textChannels, current }: { textChannels: G
           disabled={isPending || channelId === (current ?? "")}
           onClick={() =>
             startTransition(async () => {
-              const result = await saveDarkgramChannelAction(channelId);
+              const result = await saveDarkgramChannelAction(kind, channelId);
               setFeedback(result.error ? { ok: false, text: result.error } : { ok: true, text: "Canal salvo." });
             })
           }

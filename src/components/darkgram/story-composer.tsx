@@ -47,7 +47,7 @@ async function renderStory(file: File, focus: number): Promise<{ blob: Blob; wid
   }
 }
 
-/** Story 9:16: some em 24 h. Não vai para o Discord. */
+/** Story 9:16: some em 24 h (no site e no canal de stories do Discord, se houver). */
 export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -187,7 +187,7 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
         <Button type="button" size="lg" className="w-full" disabled={!file || busy} onClick={publish}>
           {busy ? "Publicando…" : "Publicar story"}
         </Button>
-        <p className="text-center text-xs text-ink-muted">Fica no ar por 24 horas e não vai para o Discord. Você vê quem assistiu.</p>
+        <p className="text-center text-xs text-ink-muted">Fica no ar por 24 horas, aqui e no canal de stories do Discord. Você vê quem assistiu.</p>
       </div>
     </div>
   );

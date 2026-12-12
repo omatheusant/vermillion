@@ -321,7 +321,7 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
         <Button type="button" className="w-full" size="lg" disabled={busy || items.length === 0} onClick={publish}>
           {status === "uploading" ? "Enviando imagens…" : status === "saving" ? "Publicando…" : "Publicar"}
         </Button>
-        <p className="text-center text-xs text-ink-muted">O post também é enviado ao canal do Darkgram no Discord.</p>
+        <p className="text-center text-xs text-ink-muted">O post também é enviado ao canal de posts do Darkgram no Discord.</p>
       </aside>
     </div>
   );

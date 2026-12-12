@@ -15,7 +15,7 @@ import {
   MAX_POST_IMAGES,
 } from "@/lib/darkgram-types";
 import { getSiteUrl } from "@/lib/site-url";
-import { publishDarkgramPost, deleteDarkgramDiscordMessage } from "@/lib/discord/darkgram";
+import { publishDarkgramPost, publishDarkgramStory, deleteDarkgramDiscordMessage } from "@/lib/discord/darkgram";
 import { requireCouncilStaff } from "@/lib/council";
 import { getDiscordCredentials } from "@/lib/discord/config";
 import { loadBotSettings, loadGuildStructure } from "@/lib/discord/settings";
@@ -285,7 +285,8 @@ export async function toggleFollowAction(profileId: string, follow: boolean): Pr
 // Conselho: canal do Discord
 // ---------------------------------------------------------------
 
-export async function saveDarkgramChannelAction(channelId: string): Promise<DarkgramActionState> {
+export async function saveDarkgramChannelAction(kind: "posts" | "stories", channelId: string): Promise<DarkgramActionState> {
+  if (kind !== "posts" && kind !== "stories") return { error: "Tipo de canal inválido." };
   if (channelId && !/^\d+$/.test(channelId)) return { error: "Canal inválido." };
   const { supabase } = await requireCouncilStaff();
   if (channelId) {
@@ -299,7 +300,8 @@ export async function saveDarkgramChannelAction(channelId: string): Promise<Dark
       return { error: "Não consegui ler o servidor. Tente reconectar." };
     }
   }
-  const { error } = await supabase.from("discord_bot_settings").update({ darkgram_channel_id: channelId || null }).eq("id", true);
+  const patch = kind === "posts" ? { darkgram_channel_id: channelId || null } : { darkgram_stories_channel_id: channelId || null };
+  const { error } = await supabase.from("discord_bot_settings").update(patch).eq("id", true);
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath("/app/conselho/bots");
   return { success: true };
@@ -343,7 +345,12 @@ export async function createStoryAction(input: {
     return { error: friendly(error, "Não foi possível publicar o story.") };
   }
 
-  after(() => purgeExpiredStories());
+  const siteUrl = await getSiteUrl();
+  const storyId = data.id;
+  after(async () => {
+    await publishDarkgramStory(storyId, siteUrl);
+    await purgeExpiredStories();
+  });
   revalidatePath("/app/darkgram", "layout");
   return { success: true, id: data.id };
 }
@@ -354,10 +361,15 @@ async function purgeExpiredStories() {
     const admin = createAdminClient();
     const { data } = await admin
       .from("social_stories")
-      .select("id, storage_path")
+      .select("id, storage_path, discord_channel_id, discord_message_id, discord_webhook_id")
       .lt("expires_at", new Date().toISOString())
       .limit(100);
     if (!data || data.length === 0) return;
+    for (const s of data) {
+      if (s.discord_channel_id && s.discord_message_id) {
+        await deleteDarkgramDiscordMessage(s.discord_channel_id, s.discord_message_id, s.discord_webhook_id);
+      }
+    }
     await admin.storage.from(DARKGRAM_BUCKET).remove(data.map((s) => s.storage_path));
     await admin.from("social_stories").delete().in(
       "id",
@@ -382,11 +394,19 @@ export async function markStorySeenAction(storyId: string): Promise<DarkgramActi
 
 export async function deleteStoryAction(storyId: string): Promise<DarkgramActionState> {
   const ctx = await requireContext();
-  const { data: story } = await ctx.supabase.from("social_stories").select("storage_path").eq("id", storyId).maybeSingle();
+  const { data: story } = await ctx.supabase
+    .from("social_stories")
+    .select("storage_path, discord_channel_id, discord_message_id, discord_webhook_id")
+    .eq("id", storyId)
+    .maybeSingle();
   if (!story) return { error: "Story não encontrado." };
   const { error, count } = await ctx.supabase.from("social_stories").delete({ count: "exact" }).eq("id", storyId);
   if (error || !count) return { error: friendly(error, "Você não pode apagar este story.") };
   await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove([story.storage_path]);
+  if (story.discord_channel_id && story.discord_message_id) {
+    const { discord_channel_id, discord_message_id, discord_webhook_id } = story;
+    after(() => deleteDarkgramDiscordMessage(discord_channel_id, discord_message_id, discord_webhook_id));
+  }
   revalidatePath("/app/darkgram", "layout");
   return { success: true };
 }
