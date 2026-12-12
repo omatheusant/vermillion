@@ -2458,6 +2458,7 @@ export type Database = {
           discord_message_id: string | null;
           discord_status: string;
           discord_webhook_id: string | null;
+          extra_likes: number;
           id: string;
           profile_id: string;
           updated_at: string;
@@ -2471,6 +2472,7 @@ export type Database = {
           discord_message_id?: string | null;
           discord_status?: string;
           discord_webhook_id?: string | null;
+          extra_likes?: number;
           id?: string;
           profile_id: string;
           updated_at?: string;
@@ -2483,6 +2485,7 @@ export type Database = {
           discord_message_id?: string | null;
           discord_status?: string;
           discord_webhook_id?: string | null;
+          extra_likes?: number;
           id?: string;
           profile_id?: string;
           updated_at?: string;
@@ -2513,6 +2516,8 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           display_name: string;
+          extra_followers: number;
+          extra_following: number;
           handle: string;
           id: string;
           npc_id: string | null;
@@ -2527,6 +2532,8 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           display_name: string;
+          extra_followers?: number;
+          extra_following?: number;
           handle: string;
           id?: string;
           npc_id?: string | null;
@@ -2540,6 +2547,8 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           display_name?: string;
+          extra_followers?: number;
+          extra_following?: number;
           handle?: string;
           id?: string;
           npc_id?: string | null;

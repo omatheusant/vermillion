@@ -3,7 +3,7 @@
 -- identidade, imagens e uma descrição curta sem spoilers.
 --
 -- • npcs.summary substitui as seções públicas longas (public_sections),
---   que saem da tabela em 20261213000003 (junto com o deploy do código
+--   que saem da tabela em 20261213000005 (junto com o deploy do código
 --   novo): a API pública não pode continuar servindo texto que agora
 --   conta como spoiler. Backup local feito antes.
 -- • save_npc(uuid, uuid, jsonb) grava só `npcs`. npc_private_details, npc_notes e

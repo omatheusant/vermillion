@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { MentionField } from "@/components/darkgram/mention-field";
 import { createClient } from "@/lib/supabase/client";
-import { createPostAction } from "@/lib/darkgram-actions";
-import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_POST_IMAGES, type DarkgramProfile } from "@/lib/darkgram-types";
+import { createPostAction, setPostLikesAction } from "@/lib/darkgram-actions";
+import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_EXTRA_COUNT, MAX_POST_IMAGES, type DarkgramProfile } from "@/lib/darkgram-types";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +69,9 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
   const [selected, setSelected] = useState(0);
   const [aspect, setAspect] = useState<Aspect>("4:5");
   const [caption, setCaption] = useState("");
+  // Só perfis de NPC (operados pela staff) recebem curtidas de cenário.
+  const [likes, setLikes] = useState("");
+  const likesId = useId();
   const [status, setStatus] = useState<"idle" | "uploading" | "saving">("idle");
   const [error, setError] = useState<string>();
 
@@ -142,6 +145,7 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
       setStatus("saving");
       const result = await createPostAction({ profileId: profile.id, caption, media: uploaded });
       if (result.error || !result.id) throw new Error(result.error ?? "Não foi possível publicar.");
+      if (profile.kind === "npc" && Number(likes) > 0) await setPostLikesAction(result.id, Number(likes));
       router.push(`/app/darkgram/p/${result.id}`);
       router.refresh();
     } catch (e) {
@@ -311,6 +315,26 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
             {caption.length}/{MAX_CAPTION}
           </p>
         </div>
+
+        {profile.kind === "npc" ? (
+          <div>
+            <label htmlFor={likesId} className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
+              Curtidas exibidas
+            </label>
+            <input
+              id={likesId}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_EXTRA_COUNT}
+              value={likes}
+              onChange={(e) => setLikes(e.target.value.replace(/\D/g, "").slice(0, 7))}
+              placeholder="0"
+              className={cn(fieldInputClassName, "mt-1.5 tabular")}
+            />
+            <p className="mt-1 text-xs text-ink-muted">Número de cenário para o NPC. Curtidas reais somam por cima.</p>
+          </div>
+        ) : null}
 
         {error ? (
           <p role="alert" className="text-sm text-accent-crimson-bright">

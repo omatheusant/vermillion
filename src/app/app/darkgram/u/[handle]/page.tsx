@@ -21,7 +21,9 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
   const data = await getProfileByHandle(ctx, decodeURIComponent(handle));
   if (!data) notFound();
   const { profile, posts, followerCount, followingCount, isFollowing, isOwn, codexHref } = data;
-  const canFollow = !!ctx.active && !ctx.active.memorial && !isOwn && !profile.memorial;
+  // Seguir depende do perfil ATIVO, não de "poder operar": a staff opera
+  // todos os NPCs, e o Ren precisa conseguir seguir a Ivy.
+  const canFollow = !!ctx.active && !ctx.active.memorial && profile.id !== ctx.active.id && !profile.memorial;
   const [storyGroup] = await getStoryGroups(ctx, profile.id);
 
   return (

@@ -12,6 +12,7 @@ import {
   MAX_BIO,
   MAX_CAPTION,
   MAX_COMMENT,
+  MAX_EXTRA_COUNT,
   MAX_POST_IMAGES,
 } from "@/lib/darkgram-types";
 import { getSiteUrl } from "@/lib/site-url";
@@ -277,6 +278,69 @@ export async function toggleFollowAction(profileId: string, follow: boolean): Pr
       )
     : await ctx.supabase.from("social_follows").delete().eq("follower_id", ctx.active.id).eq("followed_id", profileId);
   if (error) return { error: friendly(error, "Não foi possível seguir.") };
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+// ---------------------------------------------------------------
+// Números de cenário dos NPCs (só staff; o banco também barra)
+// ---------------------------------------------------------------
+
+const displayCount = z.coerce.number().int("Use um número inteiro.").min(0, "Use um número a partir de 0.").max(MAX_EXTRA_COUNT, "Número grande demais.");
+
+/**
+ * Seguidores e seguindo exibidos no perfil de um NPC. Quem digita pensa no
+ * total ("1329 seguidores"); guardamos só o que falta sobre os números
+ * reais, então seguir de verdade continua somando.
+ */
+export async function setNpcProfileCountsAction(
+  profileId: string,
+  input: { followers: number; following: number },
+): Promise<DarkgramActionState> {
+  const followers = displayCount.safeParse(input.followers);
+  const following = displayCount.safeParse(input.following);
+  if (!followers.success) return { error: followers.error.issues[0]?.message };
+  if (!following.success) return { error: following.error.issues[0]?.message };
+  const ctx = await requireContext();
+  if (!ctx.isStaff) return { error: "Só narradores ajustam esses números." };
+
+  const { data: profile } = await ctx.supabase.from("social_profiles").select("id, npc_id").eq("id", profileId).maybeSingle();
+  if (!profile?.npc_id) return { error: "Só perfis de NPC têm números de cenário." };
+
+  const [realFollowers, realFollowing] = await Promise.all([
+    ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", profileId),
+    ctx.supabase.from("social_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", profileId),
+  ]);
+  const { error } = await ctx.supabase
+    .from("social_profiles")
+    .update({
+      extra_followers: Math.max(0, followers.data - (realFollowers.count ?? 0)),
+      extra_following: Math.max(0, following.data - (realFollowing.count ?? 0)),
+    })
+    .eq("id", profileId);
+  if (error) return { error: friendly(error, "Não foi possível salvar os números.") };
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+/** Curtidas exibidas num post de NPC (total; guarda a diferença sobre as reais). */
+export async function setPostLikesAction(postId: string, total: number): Promise<DarkgramActionState> {
+  const parsed = displayCount.safeParse(total);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const ctx = await requireContext();
+  if (!ctx.isStaff) return { error: "Só narradores ajustam curtidas." };
+
+  const { data: post } = await ctx.supabase.from("social_posts").select("id, profile_id").eq("id", postId).maybeSingle();
+  if (!post) return { error: "Post não encontrado." };
+  const { data: author } = await ctx.supabase.from("social_profiles").select("npc_id").eq("id", post.profile_id).maybeSingle();
+  if (!author?.npc_id) return { error: "Curtidas extras só valem para posts de NPC." };
+
+  const { count } = await ctx.supabase.from("social_likes").select("profile_id", { count: "exact", head: true }).eq("post_id", postId);
+  const { error } = await ctx.supabase
+    .from("social_posts")
+    .update({ extra_likes: Math.max(0, parsed.data - (count ?? 0)) })
+    .eq("id", postId);
+  if (error) return { error: friendly(error, "Não foi possível salvar as curtidas.") };
   revalidatePath("/app/darkgram", "layout");
   return { success: true };
 }

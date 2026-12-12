@@ -153,7 +153,7 @@ export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null
 // Posts
 // ---------------------------------------------------------------
 
-type PostRow = { id: string; profile_id: string; caption: string | null; created_at: string };
+type PostRow = { id: string; profile_id: string; caption: string | null; created_at: string; extra_likes: number };
 
 async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<DarkgramPost[]> {
   if (rows.length === 0) return [];
@@ -188,7 +188,9 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
         media: (media.data ?? [])
           .filter((m) => m.post_id === r.id)
           .map((m) => ({ url: urls.get(m.storage_path) ?? "", width: m.width, height: m.height })),
-        likeCount: postLikes.length,
+        // Real + curtidas "de cenário" que a staff dá aos posts de NPC.
+        likeCount: postLikes.length + r.extra_likes,
+        extraLikes: r.extra_likes,
         likedByActive: !!activeId && postLikes.some((l) => l.profile_id === activeId),
         commentCount: (comments.data ?? []).filter((c) => c.post_id === r.id).length,
         canDelete: actableIds.has(r.profile_id) || ctx.isStaff,
@@ -210,7 +212,7 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
   }
   let query = ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at")
+    .select("id, profile_id, caption, created_at, extra_likes")
     .eq("chronicle_id", ctx.chronicleId)
     .order("created_at", { ascending: false })
     .limit(FEED_PAGE + 1);
@@ -229,7 +231,7 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
 export async function getExplore(ctx: DarkgramContext, limit = 60) {
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at")
+    .select("id, profile_id, caption, created_at, extra_likes")
     .eq("chronicle_id", ctx.chronicleId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -237,7 +239,7 @@ export async function getExplore(ctx: DarkgramContext, limit = 60) {
 }
 
 export async function getPost(ctx: DarkgramContext, id: string): Promise<{ post: DarkgramPost; comments: DarkgramComment[] } | null> {
-  const { data } = await ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at").eq("id", id).maybeSingle();
+  const { data } = await ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at, extra_likes").eq("id", id).maybeSingle();
   if (!data) return null;
   const [post] = await hydratePosts(ctx, [data]);
   if (!post) return null;
@@ -277,8 +279,8 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
   if (!data) return null;
   const [profile] = await hydrateProfiles(ctx.supabase, [data]);
 
-  const [posts, followers, following, isFollowing, publicLink] = await Promise.all([
-    ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at").eq("profile_id", data.id).order("created_at", { ascending: false }),
+  const [posts, followers, following, isFollowing, publicLink, extras] = await Promise.all([
+    ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at, extra_likes").eq("profile_id", data.id).order("created_at", { ascending: false }),
     ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", data.id),
     ctx.supabase.from("social_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", data.id),
     ctx.active
@@ -288,6 +290,7 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
     data.npc_id
       ? Promise.resolve({ data: null })
       : ctx.supabase.from("public_characters").select("slug").eq("id", data.character_id!).maybeSingle(),
+    ctx.supabase.from("social_profiles").select("extra_followers, extra_following").eq("id", data.id).single(),
   ]);
 
   const link = publicLink.data as { slug: string | null } | null;
@@ -296,11 +299,31 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
   return {
     profile,
     posts: await hydratePosts(ctx, posts.data ?? []),
-    followerCount: followers.count ?? 0,
-    followingCount: following.count ?? 0,
+    // Exibido = real + extras de cenário (só NPC tem extras).
+    followerCount: (followers.count ?? 0) + (extras.data?.extra_followers ?? 0),
+    followingCount: (following.count ?? 0) + (extras.data?.extra_following ?? 0),
+    realFollowerCount: followers.count ?? 0,
+    realFollowingCount: following.count ?? 0,
     isFollowing: !!isFollowing.data,
     isOwn: ctx.actable.some((p) => p.id === data.id),
     codexHref,
+  };
+}
+
+/** Números do perfil para o formulário da staff: exibidos (real + extras) e reais. */
+export async function getProfileCounts(ctx: DarkgramContext, profileId: string) {
+  const [followers, following, extras] = await Promise.all([
+    ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", profileId),
+    ctx.supabase.from("social_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", profileId),
+    ctx.supabase.from("social_profiles").select("extra_followers, extra_following").eq("id", profileId).single(),
+  ]);
+  const realFollowers = followers.count ?? 0;
+  const realFollowing = following.count ?? 0;
+  return {
+    followers: realFollowers + (extras.data?.extra_followers ?? 0),
+    following: realFollowing + (extras.data?.extra_following ?? 0),
+    realFollowers,
+    realFollowing,
   };
 }
 
@@ -370,8 +393,11 @@ export async function getStoryGroups(ctx: DarkgramContext, onlyProfileId?: strin
   for (const r of rows) {
     const profile = profiles.get(r.profile_id);
     if (!profile) continue;
-    const own = actableIds.has(r.profile_id);
-    const group = groups.get(r.profile_id) ?? { profile, stories: [], allSeen: true, own };
+    // "Próprio" é o perfil ATIVO. A staff opera todos os NPCs, mas, como Ren,
+    // ver o story da Ivy precisa contar como visualização.
+    const own = r.profile_id === ctx.active?.id;
+    const canManage = actableIds.has(r.profile_id);
+    const group = groups.get(r.profile_id) ?? { profile, stories: [], allSeen: true, own, canManage };
     // O que o próprio perfil postou conta como visto.
     const isSeen = own || seen.has(r.id);
     group.stories.push({ id: r.id, url: urls.get(r.storage_path) ?? "", caption: r.caption, createdAt: r.created_at, expiresAt: r.expires_at, seen: isSeen });
@@ -563,7 +589,7 @@ export async function getPostsByTag(ctx: DarkgramContext, tag: string) {
   if (ids.length === 0) return [];
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at")
+    .select("id, profile_id, caption, created_at, extra_likes")
     .in("id", ids)
     .order("created_at", { ascending: false });
   return hydratePosts(ctx, data ?? []);

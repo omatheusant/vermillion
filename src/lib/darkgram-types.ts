@@ -6,6 +6,8 @@ export const MAX_POST_IMAGES = 3;
 export const MAX_CAPTION = 2200;
 export const MAX_COMMENT = 1000;
 export const MAX_BIO = 300;
+/** Teto dos números de cenário dos NPCs (igual aos checks do banco). */
+export const MAX_EXTRA_COUNT = 9_999_999;
 export const HANDLE_PATTERN = /^[a-z0-9._]{3,30}$/;
 
 export interface DarkgramProfile {
@@ -36,7 +38,9 @@ export interface DarkgramPost {
   createdAt: string;
   author: DarkgramProfile;
   media: DarkgramMedia[];
+  /** Real + extras de cenário (posts de NPC). */
   likeCount: number;
+  extraLikes: number;
   likedByActive: boolean;
   commentCount: number;
   canDelete: boolean;
@@ -91,8 +95,10 @@ export interface DarkgramStoryGroup {
   profile: DarkgramProfile;
   stories: DarkgramStory[];
   allSeen: boolean;
-  /** O perfil ativo opera este perfil (vê quem viu, pode apagar). */
+  /** Story do perfil ATIVO: não conta visualização de si mesmo. */
   own: boolean;
+  /** Perfil que o usuário pode operar (o seu ou, para a staff, um NPC): vê quem assistiu e pode apagar. */
+  canManage: boolean;
 }
 
 export interface DarkgramNotification {

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProfileForm } from "@/components/darkgram/profile-form";
 import { NpcProfilePicker } from "@/components/darkgram/npc-profile-picker";
+import { NpcCountsForm } from "@/components/darkgram/npc-counts-form";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
-import { getDarkgramContext, getNpcsWithoutProfile } from "@/lib/darkgram";
+import { getDarkgramContext, getNpcsWithoutProfile, getProfileCounts } from "@/lib/darkgram";
 
 export const metadata = { title: "Perfis" };
 
@@ -19,12 +20,24 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
   const npcs = await getNpcsWithoutProfile(ctx);
 
   if (editing) {
+    const counts = ctx.isStaff && editing.kind === "npc" ? await getProfileCounts(ctx, editing.id) : null;
     return (
       <div className="mx-auto max-w-lg">
         <h1 className="font-display text-3xl text-foreground">Editar perfil</h1>
         <div className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
           <ProfileForm mode={{ kind: "edit", profile: editing }} />
         </div>
+        {counts ? (
+          <section aria-labelledby="numeros-npc" className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
+            <h2 id="numeros-npc" className="font-display text-xl text-foreground">
+              Números do perfil
+            </h2>
+            <p className="mt-1 mb-5 text-sm text-ink-muted">
+              NPCs podem ter números de cenário para dar vida ao Darkgram. Só a staff vê e ajusta isto.
+            </p>
+            <NpcCountsForm profileId={editing.id} {...counts} />
+          </section>
+        ) : null}
       </div>
     );
   }

@@ -224,7 +224,7 @@ export function StoryViewer({
         <div className="absolute inset-x-4 bottom-4 z-20 space-y-3">
           {story.caption ? <p className="text-center text-[0.95rem] leading-snug text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">{story.caption}</p> : null}
           <div className="flex items-center justify-between">
-            {group.own ? (
+            {group.canManage ? (
               <>
                 <button
                   type="button"

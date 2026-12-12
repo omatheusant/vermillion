@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostCard } from "@/components/darkgram/post-card";
 import { CommentSection } from "@/components/darkgram/comment-section";
+import { PostLikesControl } from "@/components/darkgram/post-likes-control";
 import { getDarkgramContext, getPost } from "@/lib/darkgram";
 
 export const metadata = { title: "Post" };
@@ -22,7 +23,14 @@ export default async function DarkgramPostPage({ params }: { params: Promise<{ i
       </Link>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <PostCard post={result.post} canInteract={!!ctx.active && !ctx.active.memorial} showAllComments priority />
-        <div className="lg:sticky lg:top-24">
+        <div className="space-y-4 lg:sticky lg:top-24">
+          {ctx.isStaff && result.post.author.kind === "npc" ? (
+            <PostLikesControl
+              postId={result.post.id}
+              likeCount={result.post.likeCount}
+              realLikes={result.post.likeCount - result.post.extraLikes}
+            />
+          ) : null}
           <CommentSection postId={result.post.id} comments={result.comments} active={ctx.active} />
         </div>
       </div>
