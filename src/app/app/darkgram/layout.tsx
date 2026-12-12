@@ -47,7 +47,7 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
                 ) : null}
               </Link>
             ) : null}
-            {ctx.active ? <IdentitySwitcher actable={ctx.actable} active={ctx.active} /> : null}
+            {ctx.active ? <IdentitySwitcher actable={ctx.actable} active={ctx.active} isStaff={ctx.isStaff} /> : null}
           </div>
         </header>
         <div className="md:hidden">

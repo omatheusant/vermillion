@@ -313,8 +313,8 @@ export async function saveDarkgramChannelAction(kind: "posts" | "stories", chann
 
 /**
  * Story novo: a imagem (9:16) já subiu do navegador para a pasta do perfil.
- * Aproveita para limpar stories vencidos da crônica (registro + arquivo) —
- * sem tarefa agendada, a limpeza acompanha o uso.
+ * Também dispara a limpeza de stories vencidos (que roda de hora em hora
+ * pelo agendador de qualquer jeito — ver darkgram-maintenance.ts).
  */
 export async function createStoryAction(input: {
   profileId: string;
@@ -357,24 +357,8 @@ export async function createStoryAction(input: {
 
 async function purgeExpiredStories() {
   try {
-    const { createAdminClient } = await import("@/lib/supabase/admin");
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("social_stories")
-      .select("id, storage_path, discord_channel_id, discord_message_id, discord_webhook_id")
-      .lt("expires_at", new Date().toISOString())
-      .limit(100);
-    if (!data || data.length === 0) return;
-    for (const s of data) {
-      if (s.discord_channel_id && s.discord_message_id) {
-        await deleteDarkgramDiscordMessage(s.discord_channel_id, s.discord_message_id, s.discord_webhook_id);
-      }
-    }
-    await admin.storage.from(DARKGRAM_BUCKET).remove(data.map((s) => s.storage_path));
-    await admin.from("social_stories").delete().in(
-      "id",
-      data.map((s) => s.id),
-    );
+    const { purgeExpiredStories: purge } = await import("@/lib/darkgram-maintenance");
+    await purge();
   } catch (error) {
     console.error("[darkgram] limpeza de stories", error);
   }

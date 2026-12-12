@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, UserRoundPlus } from "lucide-react";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { setActiveProfileAction } from "@/lib/darkgram-actions";
 import type { DarkgramProfile } from "@/lib/darkgram-types";
@@ -11,22 +12,21 @@ import { cn } from "@/lib/utils";
 /**
  * "Postando como…": troca o perfil ativo, como alternar contas no
  * Instagram. Jogador vê o seu personagem; narrador vê também os NPCs.
+ * Sempre abre (mesmo com um perfil só): é o caminho para a página de
+ * perfis, onde o narrador cria os de NPC.
  */
-export function IdentitySwitcher({ actable, active }: { actable: DarkgramProfile[]; active: DarkgramProfile }) {
+export function IdentitySwitcher({
+  actable,
+  active,
+  isStaff,
+}: {
+  actable: DarkgramProfile[];
+  active: DarkgramProfile;
+  isStaff: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-
-  if (actable.length <= 1) {
-    return (
-      <span className="flex items-center gap-2.5 text-sm">
-        <DarkgramAvatar profile={active} size="xs" />
-        <span className="hidden text-ink-muted sm:inline">
-          Como <span className="text-foreground">@{active.handle}</span>
-        </span>
-      </span>
-    );
-  }
 
   return (
     <div className="relative">
@@ -85,6 +85,16 @@ export function IdentitySwitcher({ actable, active }: { actable: DarkgramProfile
                 </li>
               );
             })}
+            <li className="mt-1 border-t border-border/60 pt-1">
+              <Link
+                href="/app/darkgram/perfil"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-surface-wine hover:text-foreground"
+              >
+                <UserRoundPlus className="size-4" aria-hidden="true" />
+                {isStaff ? "Gerenciar perfis e NPCs" : "Gerenciar perfis"}
+              </Link>
+            </li>
           </ul>
         </>
       ) : null}
