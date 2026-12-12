@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { MAX_LOCATION_NAME, type TaggableLocation } from "@/lib/darkgram-types";
+import { isLocationCategory, LOCATION_CATEGORIES, LOCATION_CATEGORY_ORDER } from "@/lib/location-categories";
 import { cn } from "@/lib/utils";
 
 export type PickedLocation = { id: string; name: string } | { name: string } | null;
@@ -29,12 +30,14 @@ export function LocationPicker({
   const [open, setOpen] = useState(false);
 
   const term = query.trim();
+  // Todos os locais do Códice, agrupados pela sub-aba; a busca ignora acentos.
   const matches = useMemo(() => {
-    const t = term.toLowerCase();
-    if (!t) return locations.slice(0, 6);
-    return locations.filter((l) => l.name.toLowerCase().includes(t) || (l.hint ?? "").toLowerCase().includes(t)).slice(0, 6);
+    const t = normalize(term);
+    const found = t ? locations.filter((l) => normalize(l.name).includes(t) || normalize(l.hint ?? "").includes(t)) : locations;
+    const rank = (c: string) => (isLocationCategory(c) ? LOCATION_CATEGORY_ORDER.indexOf(c) : 99);
+    return [...found].sort((a, b) => rank(a.category) - rank(b.category) || a.name.localeCompare(b.name, "pt-BR"));
   }, [locations, term]);
-  const exact = matches.some((l) => l.name.toLowerCase() === term.toLowerCase());
+  const exact = matches.some((l) => normalize(l.name) === normalize(term));
 
   function pick(next: PickedLocation) {
     onChange(next);
@@ -84,7 +87,8 @@ export function LocationPicker({
               if (e.key === "Enter" && term) {
                 e.preventDefault();
                 const first = matches[0];
-                pick(first && first.name.toLowerCase() === term.toLowerCase() ? { id: first.id, name: first.name } : { name: term });
+                const hit = matches.find((l) => normalize(l.name) === normalize(term)) ?? (matches.length === 1 ? first : undefined);
+                pick(hit ? { id: hit.id, name: hit.name } : { name: term });
               }
             }}
             placeholder="Opcional. Um local do Códice ou qualquer lugar"
@@ -94,10 +98,15 @@ export function LocationPicker({
             <ul
               id={listId}
               role="listbox"
-              className="absolute inset-x-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-sm border border-border bg-surface-ebony/95 p-1 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md"
+              className="absolute inset-x-0 z-30 mt-1 max-h-80 overflow-y-auto rounded-sm border border-border bg-surface-ebony/95 p-1 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md"
             >
-              {matches.map((l) => (
+              {matches.map((l, i) => (
                 <li key={l.id}>
+                  {i === 0 || matches[i - 1].category !== l.category ? (
+                    <p role="presentation" className="px-3 pt-2.5 pb-1 font-badge text-[0.6rem] uppercase tracking-[0.12em] text-ink-muted">
+                      {isLocationCategory(l.category) ? LOCATION_CATEGORIES[l.category].label : "Outros"}
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     role="option"
@@ -135,4 +144,12 @@ export function LocationPicker({
       )}
     </div>
   );
+}
+
+function normalize(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
 }

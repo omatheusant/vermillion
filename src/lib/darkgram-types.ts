@@ -11,6 +11,8 @@ export interface TaggableLocation {
   name: string;
   /** Região ou tipo, para diferenciar na lista. */
   hint: string | null;
+  /** Sub-aba do Códice (agrupa a lista). */
+  category: string;
 }
 export const MAX_CAPTION = 2200;
 export const MAX_COMMENT = 1000;

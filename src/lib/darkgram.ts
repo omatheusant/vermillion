@@ -237,7 +237,7 @@ export async function getTaggableLocations(ctx: DarkgramContext) {
     .eq("status", "published")
     .neq("name", "Outros locais")
     .order("name");
-  return (data ?? []).map((l) => ({ id: l.id, name: l.name, hint: l.area && l.area !== l.name ? l.area : l.type_label }));
+  return (data ?? []).map((l) => ({ id: l.id, name: l.name, hint: l.area && l.area !== l.name ? l.area : l.type_label, category: l.category }));
 }
 
 export const FEED_PAGE = 12;
