@@ -16,6 +16,7 @@ export function FeatureImage({
   className,
   imageClassName,
   position = "center",
+  hoverSrc,
   children,
 }: {
   src: string;
@@ -28,6 +29,11 @@ export function FeatureImage({
   imageClassName?: string;
   /** CSS background-position da arte (retratos: "center 18%"). */
   position?: string;
+  /**
+   * Segunda arte que surge por cima no hover/foco de um ancestral com a
+   * classe `group` (ex.: a versão vampírica de um NPC).
+   */
+  hoverSrc?: string | null;
   children?: ReactNode;
 }) {
   return (
@@ -63,6 +69,13 @@ export function FeatureImage({
         )}
         style={{ backgroundImage: src ? `url("${src}")` : undefined, backgroundPosition: position }}
       />
+      {hoverSrc ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 scale-[1.06] bg-cover bg-no-repeat opacity-0 blur-[3px] transition-[opacity,transform,filter] duration-500 [transition-timing-function:var(--ease-out)] group-hover:scale-100 group-hover:opacity-100 group-hover:blur-none group-focus-visible:scale-100 group-focus-visible:opacity-100 group-focus-visible:blur-none group-focus-within:scale-100 group-focus-within:opacity-100 group-focus-within:blur-none motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-opacity motion-reduce:duration-200"
+          style={{ backgroundImage: `url("${hoverSrc}")`, backgroundPosition: position }}
+        />
+      ) : null}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/70 to-transparent" />
       {frame ? <OrnateFrame size="sm" className="m-2.5 opacity-80" /> : null}
       {children ? <div className="relative h-full">{children}</div> : null}

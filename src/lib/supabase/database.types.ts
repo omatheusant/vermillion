@@ -1625,6 +1625,7 @@ export type Database = {
           sort_order: number;
           status: string;
           updated_at: string;
+          vampire_portrait_path: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1645,6 +1646,7 @@ export type Database = {
           sort_order?: number;
           status?: string;
           updated_at?: string;
+          vampire_portrait_path?: string | null;
         };
         Update: {
           chronicle_id?: string;
@@ -1664,6 +1666,7 @@ export type Database = {
           sort_order?: number;
           status?: string;
           updated_at?: string;
+          vampire_portrait_path?: string | null;
         };
         Relationships: [
           {

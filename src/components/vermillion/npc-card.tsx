@@ -4,8 +4,10 @@ import { FeatureImage } from "@/components/vermillion/feature-image";
 import type { NpcCard as NpcCardData } from "@/lib/npcs";
 
 /**
- * Cartão de NPC: retrato 3:4, nome, cargo e clã. No Conselho mostra um
- * selo quando o NPC ainda é rascunho (invisível no Códice).
+ * Cartão de NPC: retrato 3:4 (a arte vampírica surge no hover), clã como
+ * selo sobre a arte, nome e cargo numa linha cada — todos os cartões da
+ * grade têm exatamente a mesma altura, sem vão entre os textos. O texto
+ * completo do cargo fica no `title` e na página do NPC.
  */
 export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; href: string; showStatus?: boolean }) {
   return (
@@ -16,11 +18,11 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
       <div className="relative">
         <FeatureImage
           src={npc.portraitUrl ?? ""}
+          hoverSrc={npc.vampirePortraitUrl}
           ratio="3 / 4"
           monogram={npc.name.replace(/^(Dr|Dra|Dame|Father|Lady|Lord)\.?\s+/i, "").charAt(0)}
           frame={false}
           className="rounded-none border-0 shadow-none"
-          imageClassName="group-hover:scale-[1.03]"
           position="center 18%"
         />
         {showStatus && npc.status === "draft" ? (
@@ -29,20 +31,19 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
             Rascunho
           </span>
         ) : null}
+        {npc.clanName ? (
+          <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-sm border border-ornament-gold/40 bg-background/80 px-2 py-1 font-badge text-[0.6rem] uppercase tracking-[0.12em] text-ornament-gold backdrop-blur-sm">
+            {npc.clanName}
+          </span>
+        ) : null}
       </div>
-      {/* Altura fixa do bloco de texto (nome e cargo limitados a duas linhas
-          cada, clã ancorado embaixo): todos os cards da grade ficam iguais,
-          com o espaço livre no rodapé e não entre o nome e o cargo. */}
-      <div className="flex h-[9.75rem] flex-col border-t border-border/60 p-4">
-        <p title={npc.name} className="line-clamp-2 font-display text-xl leading-tight text-foreground">
+      <div className="border-t border-border/60 px-4 py-3">
+        <p title={npc.name} className="truncate font-display text-lg leading-snug text-foreground">
           {npc.name}
         </p>
-        {npc.role ? (
-          <p title={npc.role} className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">
-            {npc.role}
-          </p>
-        ) : null}
-        {npc.clanName ? <p className="marginalia mt-auto truncate pt-3 text-ornament-gold/80">{npc.clanName}</p> : null}
+        <p title={npc.role ?? undefined} className="mt-0.5 min-h-[1lh] truncate text-xs leading-relaxed text-ink-muted">
+          {npc.role}
+        </p>
       </div>
     </Link>
   );

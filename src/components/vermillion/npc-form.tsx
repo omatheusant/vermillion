@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Eye, ImagePlus, Lock, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, ArrowUp, Eye, ImagePlus, Lock, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { saveNpcAction, type NpcActionState } from "@/lib/npc-actions";
@@ -22,7 +22,8 @@ export interface NpcFormValues {
   sortOrder: number;
   publicSections: NpcSection[];
   privateSections: NpcSection[];
-  portraitUrl: string | null;
+  portrait: { path: string; url: string } | null;
+  vampirePortrait: { path: string; url: string } | null;
   gallery: { path: string; url: string }[];
 }
 
@@ -67,23 +68,23 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
     ...initial.privateSections.map((s) => ({ ...s, key: newKey(), visibility: "private" as const })),
   ]);
   const [status, setStatus] = useState(initial.status);
-  const [portraitFile, setPortraitFile] = useState<File | null>(null);
-  const [removePortrait, setRemovePortrait] = useState(false);
+  const [portrait, setPortrait] = useState<PortraitSlot>(() =>
+    initial.portrait ? { kind: "existing", ...initial.portrait } : null,
+  );
+  const [vampire, setVampire] = useState<PortraitSlot>(() =>
+    initial.vampirePortrait ? { kind: "existing", ...initial.vampirePortrait } : null,
+  );
   const [keptGallery, setKeptGallery] = useState(initial.gallery);
   const [newGallery, setNewGallery] = useState<File[]>([]);
-  const portraitInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
 
-  const portraitPreview = useMemo(() => (portraitFile ? URL.createObjectURL(portraitFile) : null), [portraitFile]);
   const galleryPreviews = useMemo(() => newGallery.map((f) => URL.createObjectURL(f)), [newGallery]);
-  useEffect(() => () => void (portraitPreview && URL.revokeObjectURL(portraitPreview)), [portraitPreview]);
   useEffect(() => () => galleryPreviews.forEach((u) => URL.revokeObjectURL(u)), [galleryPreviews]);
 
   useEffect(() => {
     if (state.success && state.id) router.push(`/app/conselho/npcs/${state.id}`);
   }, [state, router]);
 
-  const shownPortrait = portraitPreview ?? (removePortrait ? null : initial.portraitUrl);
   const publicCount = sections.filter((s) => s.visibility === "public").length;
   const privateCount = sections.length - publicCount;
 
@@ -107,11 +108,14 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     data.delete("portrait");
+    data.delete("vampirePortrait");
     data.delete("gallery");
-    if (portraitFile) data.set("portrait", portraitFile);
+    if (portrait?.kind === "new") data.set("portrait", portrait.file);
+    if (vampire?.kind === "new") data.set("vampirePortrait", vampire.file);
+    data.set("portraitKeep", portrait?.kind === "existing" ? portrait.path : "");
+    data.set("vampireKeep", vampire?.kind === "existing" ? vampire.path : "");
     newGallery.forEach((file) => data.append("gallery", file));
     data.set("status", status);
-    data.set("removePortrait", removePortrait ? "1" : "0");
     data.set("keptGallery", JSON.stringify(keptGallery.map((g) => g.path)));
     // Seções sugeridas que ficaram sem texto não são salvas.
     const filled = sections.filter((s) => s.body.trim() !== "");
@@ -301,47 +305,36 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
               <VisibilityChip visibility="public" compact />
             </div>
 
-            <p className="mt-4 font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">Retrato</p>
-            <div className="mt-2 overflow-hidden rounded-sm border border-border/70 bg-surface-wine">
-              {shownPortrait ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={shownPortrait} alt="Retrato atual" className="aspect-[3/4] w-full object-cover object-[center_18%]" />
-              ) : (
-                <div className="flex aspect-[3/4] items-center justify-center text-xs text-ink-muted">Sem retrato</div>
-              )}
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <PortraitSlotEditor
+                label="Retrato"
+                hint="Aparece sempre."
+                slot={portrait}
+                onChange={setPortrait}
+              />
+              <PortraitSlotEditor
+                label="Face vampírica"
+                hint="Surge no hover."
+                slot={vampire}
+                onChange={setVampire}
+              />
             </div>
-            <input
-              ref={portraitInput}
-              type="file"
-              name="portrait"
-              accept="image/jpeg,image/png,image/webp"
-              className="sr-only"
-              aria-label="Escolher retrato"
-              onChange={(e) => {
-                setPortraitFile(e.target.files?.[0] ?? null);
-                setRemovePortrait(false);
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-2 w-full"
+              disabled={!portrait && !vampire}
+              onClick={() => {
+                setPortrait(vampire);
+                setVampire(portrait);
               }}
-            />
-            <div className="mt-2 flex gap-2">
-              <Button type="button" variant="outline" size="sm" className="flex-1" onClick={() => portraitInput.current?.click()}>
-                <ImagePlus className="size-3.5" /> {shownPortrait ? "Trocar" : "Enviar"}
-              </Button>
-              {shownPortrait ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label="Remover retrato"
-                  onClick={() => {
-                    setPortraitFile(null);
-                    setRemovePortrait(true);
-                    if (portraitInput.current) portraitInput.current.value = "";
-                  }}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              ) : null}
-            </div>
+            >
+              <ArrowLeftRight className="size-3.5" /> Inverter as duas artes
+            </Button>
+            <p className="mt-2 text-xs text-ink-muted">
+              O retrato é a versão humana. A face vampírica (sangue, presas) aparece ao passar o mouse.
+            </p>
 
             <p className="mt-5 font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">Galeria</p>
             <ul className="mt-2 grid grid-cols-3 gap-2">
@@ -548,5 +541,63 @@ function Thumb({ url, onRemove }: { url: string; onRemove: () => void }) {
         <X className="size-3" />
       </button>
     </li>
+  );
+}
+
+type PortraitSlot =
+  | { kind: "existing"; path: string; url: string }
+  | { kind: "new"; file: File; url: string }
+  | null;
+
+function PortraitSlotEditor({
+  label,
+  hint,
+  slot,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  slot: PortraitSlot;
+  onChange: (slot: PortraitSlot) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+
+  return (
+    <div>
+      <p className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">{label}</p>
+      <p className="text-[0.7rem] text-ink-muted/70">{hint}</p>
+      <div className="mt-1.5 overflow-hidden rounded-sm border border-border/70 bg-surface-wine">
+        {slot ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={slot.url} alt={label} className="aspect-[3/4] w-full object-cover object-[center_18%]" />
+        ) : (
+          <div className="flex aspect-[3/4] items-center justify-center px-2 text-center text-xs text-ink-muted">Vazio</div>
+        )}
+      </div>
+      <input
+        ref={input}
+        id={inputId}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="sr-only"
+        aria-label={`Enviar ${label.toLowerCase()}`}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onChange({ kind: "new", file, url: URL.createObjectURL(file) });
+          e.target.value = "";
+        }}
+      />
+      <div className="mt-1.5 flex gap-1.5">
+        <Button type="button" variant="outline" size="sm" className="flex-1 px-2" onClick={() => input.current?.click()}>
+          <ImagePlus className="size-3.5" /> {slot ? "Trocar" : "Enviar"}
+        </Button>
+        {slot ? (
+          <Button type="button" variant="outline" size="sm" aria-label={`Remover ${label.toLowerCase()}`} onClick={() => onChange(null)}>
+            <Trash2 className="size-3.5" />
+          </Button>
+        ) : null}
+      </div>
+    </div>
   );
 }

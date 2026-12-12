@@ -26,14 +26,16 @@ export default async function ConselhoNpcPage({ params }: { params: Promise<{ id
       </Link>
 
       <header className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
-        <FeatureImage
-          src={npc.portraitUrl ?? ""}
-          ratio="3 / 4"
-          monogram={npc.name.charAt(0)}
-          frame={false}
-          position="center 18%"
-          className="w-32 shrink-0 sm:w-40"
-        />
+        <div tabIndex={npc.vampirePortraitUrl ? 0 : undefined} className="group w-32 shrink-0 rounded-sm outline-none sm:w-40">
+          <FeatureImage
+            src={npc.portraitUrl ?? ""}
+            hoverSrc={npc.vampirePortraitUrl}
+            ratio="3 / 4"
+            monogram={npc.name.charAt(0)}
+            frame={false}
+            position="center 18%"
+          />
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-2">
             <span

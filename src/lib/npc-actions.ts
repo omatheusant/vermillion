@@ -31,7 +31,9 @@ const npcSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).max(9999),
   sections: z.array(sectionSchema).max(40),
   keptGallery: z.array(z.string()).max(12),
-  removePortrait: z.boolean(),
+  /** Caminho já existente a manter em cada vaga ("" = vazia). Permite inverter as duas artes. */
+  portraitKeep: z.string(),
+  vampireKeep: z.string(),
 });
 
 function slugify(name: string): string {
@@ -84,13 +86,16 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
     sortOrder: formData.get("sortOrder") || 0,
     sections: parseJson(formData.get("sections"), []),
     keptGallery: parseJson(formData.get("keptGallery"), []),
-    removePortrait: formData.get("removePortrait") === "1",
+    portraitKeep: String(formData.get("portraitKeep") ?? ""),
+    vampireKeep: String(formData.get("vampireKeep") ?? ""),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   const input = parsed.data;
 
   const portrait = await readImage(formData.get("portrait"));
   if (portrait && "error" in portrait) return { error: portrait.error };
+  const vampirePortrait = await readImage(formData.get("vampirePortrait"));
+  if (vampirePortrait && "error" in vampirePortrait) return { error: vampirePortrait.error };
   const galleryFiles = [];
   for (const file of formData.getAll("gallery")) {
     const image = await readImage(file);
@@ -102,19 +107,30 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
   const id = input.npcId ?? crypto.randomUUID();
 
   // Estado atual (edição): de onde saem slug e imagens existentes.
-  let current: { slug: string; name: string; portrait_path: string | null; gallery_paths: string[] } | null = null;
+  let current: {
+    slug: string;
+    name: string;
+    portrait_path: string | null;
+    vampire_portrait_path: string | null;
+    gallery_paths: string[];
+  } | null = null;
   if (input.npcId) {
     const { data } = await supabase
       .from("npcs")
-      .select("slug, name, portrait_path, gallery_paths")
+      .select("slug, name, portrait_path, vampire_portrait_path, gallery_paths")
       .eq("id", input.npcId)
       .maybeSingle();
     if (!data) return { error: "NPC não encontrado." };
     current = data;
   }
 
-  // Galeria mantida: só caminhos que já pertenciam a este NPC.
-  const keptGallery = input.keptGallery.filter((p) => current?.gallery_paths.includes(p));
+  // Só caminhos que já pertenciam a este NPC podem ser mantidos/remanejados.
+  const owned = new Set(
+    [current?.portrait_path, current?.vampire_portrait_path, ...(current?.gallery_paths ?? [])].filter(
+      (p): p is string => !!p,
+    ),
+  );
+  const keptGallery = input.keptGallery.filter((p) => owned.has(p));
 
   const uploaded: string[] = [];
   async function upload(image: { bytes: Uint8Array; type: { extension: string; mime: string } }, base: string) {
@@ -127,10 +143,12 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
     return path;
   }
 
-  let portraitPath = input.removePortrait ? null : (current?.portrait_path ?? null);
+  let portraitPath = owned.has(input.portraitKeep) ? input.portraitKeep : null;
+  let vampirePath = owned.has(input.vampireKeep) ? input.vampireKeep : null;
   const newGallery: string[] = [];
   try {
     if (portrait) portraitPath = await upload(portrait, "retrato");
+    if (vampirePortrait) vampirePath = await upload(vampirePortrait, "vampirico");
     for (const image of galleryFiles) newGallery.push(await upload(image, "imagem"));
   } catch {
     if (uploaded.length) await supabase.storage.from(NPC_BUCKET).remove(uploaded);
@@ -161,6 +179,7 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
         quote: input.quote,
         public_sections: publicSections,
         portrait_path: portraitPath ?? "",
+        vampire_portrait_path: vampirePath ?? "",
         gallery_paths: [...keptGallery, ...newGallery],
         status: input.status,
         sort_order: input.sortOrder,
@@ -185,8 +204,10 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
 
   // Arquivos substituídos ou removidos saem só agora, com o banco salvo.
   if (current) {
-    const keep = new Set([portraitPath, ...keptGallery, ...newGallery]);
-    const stale = [current.portrait_path, ...current.gallery_paths].filter((p): p is string => !!p && !keep.has(p));
+    const keep = new Set([portraitPath, vampirePath, ...keptGallery, ...newGallery]);
+    const stale = [current.portrait_path, current.vampire_portrait_path, ...current.gallery_paths].filter(
+      (p): p is string => !!p && !keep.has(p),
+    );
     if (stale.length) await supabase.storage.from(NPC_BUCKET).remove(stale);
   }
 

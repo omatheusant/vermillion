@@ -37,7 +37,8 @@ export default async function NovoNpcPage() {
               { title: "Influência e Reputação", body: "" },
             ],
             privateSections: [{ title: "História", body: "" }],
-            portraitUrl: null,
+            portrait: null,
+            vampirePortrait: null,
             gallery: [],
           }}
         />

@@ -34,7 +34,11 @@ export default async function EditarNpcPage({ params }: { params: Promise<{ id: 
             sortOrder: npc.sortOrder,
             publicSections: npc.sections,
             privateSections: npc.privateSections,
-            portraitUrl: npc.portraitUrl,
+            portrait: npc.portraitPath && npc.portraitUrl ? { path: npc.portraitPath, url: npc.portraitUrl } : null,
+            vampirePortrait:
+              npc.vampirePortraitPath && npc.vampirePortraitUrl
+                ? { path: npc.vampirePortraitPath, url: npc.vampirePortraitUrl }
+                : null,
             gallery: npc.galleryPaths.map((path, i) => ({ path, url: npc.galleryUrls[i] ?? "" })),
           }}
         />

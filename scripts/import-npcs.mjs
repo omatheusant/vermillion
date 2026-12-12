@@ -349,7 +349,11 @@ for (const npc of parsed) {
     quote: npc.quote,
     public_sections: npc.public_sections,
     portrait_path: paths[0] ?? null,
-    gallery_paths: paths.slice(1),
+    // Vampiros têm duas artes (humana e vampírica): a 2ª entra como face
+    // vampírica do hover — se vier trocada, "Inverter as duas artes" no
+    // Conselho resolve. Mortais guardam a 2ª na galeria.
+    vampire_portrait_path: npc.npc_group === "mortais" ? null : (paths[1] ?? null),
+    gallery_paths: npc.npc_group === "mortais" ? paths.slice(1) : paths.slice(2),
     status: "published",
     sort_order: npc.sort_order,
   });

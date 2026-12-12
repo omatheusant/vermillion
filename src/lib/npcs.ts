@@ -13,7 +13,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
  * que estas funções públicas nunca consultam.
  */
 const PUBLIC_COLUMNS =
-  "id, slug, name, role, npc_group, clan_id, domain, quote, public_sections, portrait_path, gallery_paths, status, sort_order, updated_at";
+  "id, slug, name, role, npc_group, clan_id, domain, quote, public_sections, portrait_path, vampire_portrait_path, gallery_paths, status, sort_order, updated_at";
 
 export interface NpcCard {
   id: string;
@@ -25,6 +25,8 @@ export interface NpcCard {
   clanName: string | null;
   domain: string | null;
   portraitUrl: string | null;
+  /** Arte vampírica (sangue, presas) que surge no hover. */
+  vampirePortraitUrl: string | null;
   status: "draft" | "published";
 }
 
@@ -33,6 +35,7 @@ export interface NpcPublicProfile extends NpcCard {
   sections: NpcSection[];
   galleryUrls: string[];
   portraitPath: string | null;
+  vampirePortraitPath: string | null;
   galleryPaths: string[];
 }
 
@@ -47,6 +50,7 @@ type NpcRow = {
   quote: string | null;
   public_sections: unknown;
   portrait_path: string | null;
+  vampire_portrait_path: string | null;
   gallery_paths: string[];
   status: string;
 };
@@ -69,6 +73,8 @@ function toProfile(row: NpcRow, clans: Map<string, string>): NpcPublicProfile {
     quote: row.quote,
     sections: parseSections(row.public_sections),
     portraitPath: row.portrait_path,
+    vampirePortraitPath: row.vampire_portrait_path,
+    vampirePortraitUrl: npcImageUrl(row.vampire_portrait_path),
     galleryPaths: row.gallery_paths ?? [],
     portraitUrl: npcImageUrl(row.portrait_path),
     galleryUrls: (row.gallery_paths ?? []).map((p) => npcImageUrl(p)).filter((u): u is string => !!u),

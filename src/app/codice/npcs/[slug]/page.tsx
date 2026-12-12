@@ -40,14 +40,21 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
 
         <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,320px)_1fr] md:gap-14">
           <div className="space-y-4 md:sticky md:top-24 md:self-start">
-            <FeatureImage
-              src={npc.portraitUrl ?? ""}
-              ratio="3 / 4"
-              monogram={npc.name.charAt(0)}
-              position="center 18%"
-              frame={false}
-              className="mx-auto w-full max-w-[320px]"
-            />
+            {/* tabIndex: em telas de toque, tocar no retrato revela a arte vampírica. */}
+            <div
+              tabIndex={npc.vampirePortraitUrl ? 0 : undefined}
+              aria-label={npc.vampirePortraitUrl ? `Retrato de ${npc.name}; passe o mouse ou toque para ver a face vampírica` : undefined}
+              className="group mx-auto w-full max-w-[320px] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ornament-gold/60"
+            >
+              <FeatureImage
+                src={npc.portraitUrl ?? ""}
+                hoverSrc={npc.vampirePortraitUrl}
+                ratio="3 / 4"
+                monogram={npc.name.charAt(0)}
+                position="center 18%"
+                frame={false}
+              />
+            </div>
             {npc.galleryUrls.length > 0 ? (
               <ul className="grid grid-cols-3 gap-2">
                 {npc.galleryUrls.map((url, i) => (
