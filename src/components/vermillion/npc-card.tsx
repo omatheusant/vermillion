@@ -11,7 +11,7 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
   return (
     <Link
       href={href}
-      className="group block overflow-hidden rounded-sm border border-border/70 bg-background/70 backdrop-blur-md transition-[border-color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-0.5 hover:border-ornament-gold/50"
+      className="group flex h-full flex-col overflow-hidden rounded-sm border border-border/70 bg-background/70 backdrop-blur-md transition-[border-color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-0.5 hover:border-ornament-gold/50"
     >
       <div className="relative">
         <FeatureImage
@@ -30,10 +30,19 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
           </span>
         ) : null}
       </div>
-      <div className="border-t border-border/60 p-4">
-        <p className="font-display text-xl leading-tight text-foreground">{npc.name}</p>
-        {npc.role ? <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">{npc.role}</p> : null}
-        {npc.clanName ? <p className="marginalia mt-3 text-ornament-gold/80">{npc.clanName}</p> : null}
+      {/* Altura fixa do bloco de texto (nome e cargo limitados a duas linhas
+          cada, clã ancorado embaixo): todos os cards da grade ficam iguais,
+          com o espaço livre no rodapé e não entre o nome e o cargo. */}
+      <div className="flex h-[9.75rem] flex-col border-t border-border/60 p-4">
+        <p title={npc.name} className="line-clamp-2 font-display text-xl leading-tight text-foreground">
+          {npc.name}
+        </p>
+        {npc.role ? (
+          <p title={npc.role} className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">
+            {npc.role}
+          </p>
+        ) : null}
+        {npc.clanName ? <p className="marginalia mt-auto truncate pt-3 text-ornament-gold/80">{npc.clanName}</p> : null}
       </div>
     </Link>
   );

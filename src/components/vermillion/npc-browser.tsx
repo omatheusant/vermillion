@@ -100,7 +100,7 @@ export function NpcBrowser({
                 {filtered
                   .filter((n) => n.group === g)
                   .map((n) => (
-                    <li key={n.id}>
+                    <li key={n.id} className="h-full">
                       <NpcCard npc={n} href={`${hrefBase}/${council ? n.id : n.slug}`} showStatus={council} />
                     </li>
                   ))}
