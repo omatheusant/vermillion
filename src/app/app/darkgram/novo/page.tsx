@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostComposer } from "@/components/darkgram/post-composer";
-import { getDarkgramContext } from "@/lib/darkgram";
+import { getDarkgramContext, getFollowingProfiles } from "@/lib/darkgram";
 
 export const metadata = { title: "Novo post" };
 
@@ -20,10 +20,12 @@ export default async function NovoPostPage() {
     );
   }
 
+  const following = await getFollowingProfiles(ctx);
+
   return (
     <div>
       <h1 className="mb-6 font-display text-3xl text-foreground">Novo post</h1>
-      <PostComposer profile={ctx.active} />
+      <PostComposer profile={ctx.active} following={following} />
     </div>
   );
 }

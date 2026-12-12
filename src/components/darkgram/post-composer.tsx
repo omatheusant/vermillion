@@ -8,6 +8,7 @@ import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { MentionField } from "@/components/darkgram/mention-field";
 import { createClient } from "@/lib/supabase/client";
 import { createPostAction, setPostLikesAction } from "@/lib/darkgram-actions";
+import { PhotoTagPicker } from "@/components/darkgram/photo-tag-picker";
 import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_EXTRA_COUNT, MAX_POST_IMAGES, type DarkgramProfile } from "@/lib/darkgram-types";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { cn } from "@/lib/utils";
@@ -61,7 +62,7 @@ async function renderItem(item: Item, aspect: Aspect): Promise<{ blob: Blob; wid
   }
 }
 
-export function PostComposer({ profile }: { profile: DarkgramProfile }) {
+export function PostComposer({ profile, following }: { profile: DarkgramProfile; following: DarkgramProfile[] }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const captionId = useId();
@@ -69,6 +70,7 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
   const [selected, setSelected] = useState(0);
   const [aspect, setAspect] = useState<Aspect>("4:5");
   const [caption, setCaption] = useState("");
+  const [tagged, setTagged] = useState<string[]>([]);
   // Só perfis de NPC (operados pela staff) recebem curtidas de cenário.
   const [likes, setLikes] = useState("");
   const likesId = useId();
@@ -143,7 +145,7 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
         uploaded.push({ path, width, height });
       }
       setStatus("saving");
-      const result = await createPostAction({ profileId: profile.id, caption, media: uploaded });
+      const result = await createPostAction({ profileId: profile.id, caption, media: uploaded, tagged });
       if (result.error || !result.id) throw new Error(result.error ?? "Não foi possível publicar.");
       if (profile.kind === "npc" && Number(likes) > 0) await setPostLikesAction(result.id, Number(likes));
       router.push(`/app/darkgram/p/${result.id}`);
@@ -315,6 +317,8 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
             {caption.length}/{MAX_CAPTION}
           </p>
         </div>
+
+        <PhotoTagPicker following={following} selected={tagged} onChange={setTagged} disabled={busy} />
 
         {profile.kind === "npc" ? (
           <div>

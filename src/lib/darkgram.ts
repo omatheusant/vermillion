@@ -161,12 +161,17 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
   const ids = rows.map((r) => r.id);
   const profileIds = [...new Set(rows.map((r) => r.profile_id))];
 
-  const [media, likes, comments, profileRows] = await Promise.all([
+  const [media, likes, comments, photoTags] = await Promise.all([
     supabase.from("social_post_media").select("post_id, position, storage_path, width, height").in("post_id", ids).order("position"),
     supabase.from("social_likes").select("post_id, profile_id").in("post_id", ids),
     supabase.from("social_comments").select("post_id").in("post_id", ids),
-    supabase.from("social_profiles").select(PROFILE_COLUMNS).in("id", profileIds),
+    supabase.from("social_photo_tags").select("post_id, profile_id, created_at").in("post_id", ids).order("created_at"),
   ]);
+  // Autores e pessoas marcadas numa leva só.
+  const profileRows = await supabase
+    .from("social_profiles")
+    .select(PROFILE_COLUMNS)
+    .in("id", [...new Set([...profileIds, ...(photoTags.data ?? []).map((t) => t.profile_id)])]);
 
   const urls = await signPaths(
     supabase,
@@ -193,6 +198,9 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
         extraLikes: r.extra_likes,
         likedByActive: !!activeId && postLikes.some((l) => l.profile_id === activeId),
         commentCount: (comments.data ?? []).filter((c) => c.post_id === r.id).length,
+        tagged: (photoTags.data ?? [])
+          .filter((t) => t.post_id === r.id && authors.has(t.profile_id))
+          .map((t) => authors.get(t.profile_id)!),
         canDelete: actableIds.has(r.profile_id) || ctx.isStaff,
       } satisfies DarkgramPost;
     });
@@ -325,6 +333,16 @@ export async function getProfileCounts(ctx: DarkgramContext, profileId: string) 
     realFollowers,
     realFollowing,
   };
+}
+
+/** Perfis que o perfil ativo segue — os únicos que ele pode marcar numa foto. */
+export async function getFollowingProfiles(ctx: DarkgramContext): Promise<DarkgramProfile[]> {
+  if (!ctx.active) return [];
+  const { data: follows } = await ctx.supabase.from("social_follows").select("followed_id").eq("follower_id", ctx.active.id);
+  const ids = (follows ?? []).map((f) => f.followed_id);
+  if (ids.length === 0) return [];
+  const { data } = await ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).in("id", ids).order("display_name");
+  return hydrateProfiles(ctx.supabase, data ?? []);
 }
 
 export async function searchProfiles(ctx: DarkgramContext, q: string): Promise<DarkgramProfile[]> {

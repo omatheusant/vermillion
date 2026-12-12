@@ -14,6 +14,7 @@ const VERB = {
   comment: "comentou:",
   follow: "começou a seguir você",
   mention: "mencionou você",
+  tag: "marcou você numa foto",
 } as const;
 
 /** Notificações do perfil ativo. Abrir a página marca tudo como lido. */

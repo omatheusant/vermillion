@@ -13,6 +13,7 @@ import {
   MAX_CAPTION,
   MAX_COMMENT,
   MAX_EXTRA_COUNT,
+  MAX_PHOTO_TAGS,
   MAX_POST_IMAGES,
 } from "@/lib/darkgram-types";
 import { getSiteUrl } from "@/lib/site-url";
@@ -181,9 +182,13 @@ export async function createPostAction(input: {
   profileId: string;
   caption: string;
   media: { path: string; width: number; height: number }[];
+  /** Perfis marcados na foto; o banco confere que o autor segue cada um. */
+  tagged?: string[];
 }): Promise<DarkgramActionState> {
   const media = mediaSchema.safeParse(input.media);
   if (!media.success) return { error: media.error.issues[0]?.message };
+  const tagged = z.array(uuid).max(MAX_PHOTO_TAGS, `Dá para marcar até ${MAX_PHOTO_TAGS} pessoas.`).safeParse(input.tagged ?? []);
+  if (!tagged.success) return { error: tagged.error.issues[0]?.message };
   if (input.caption.length > MAX_CAPTION) return { error: "Legenda longa demais." };
   const ctx = await requireContext();
 
@@ -191,6 +196,7 @@ export async function createPostAction(input: {
     p_profile_id: input.profileId,
     p_caption: input.caption,
     p_media: media.data,
+    p_tagged: tagged.data,
   });
   if (error || !postId) {
     await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove(media.data.map((m) => m.path));

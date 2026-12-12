@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Flag, Heart, Link2, MessageCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, Heart, Link2, MessageCircle, MoreHorizontal, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -45,6 +45,7 @@ export function PostCard({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [tagsOpen, setTagsOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [deleting, startDelete] = useTransition();
 
@@ -147,7 +148,36 @@ export function PostCard({
         </div>
       </header>
 
-      <Carousel media={post.media} ratio={ratio} onDoubleTap={onDoubleTap} burst={burst} priority={priority} />
+      <div className="relative">
+        <Carousel media={post.media} ratio={ratio} onDoubleTap={onDoubleTap} burst={burst} priority={priority} />
+        {post.tagged.length > 0 ? (
+          <>
+            <button
+              type="button"
+              aria-label={tagsOpen ? "Esconder pessoas marcadas" : `Ver ${post.tagged.length === 1 ? "a pessoa marcada" : `as ${post.tagged.length} pessoas marcadas`}`}
+              aria-expanded={tagsOpen}
+              onClick={() => setTagsOpen((o) => !o)}
+              className="absolute bottom-3 left-3 z-20 inline-flex size-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+            >
+              <UserRound className="size-4" aria-hidden="true" />
+            </button>
+            {tagsOpen ? (
+              <ul aria-label="Pessoas marcadas" className="absolute inset-x-3 bottom-14 z-20 flex flex-wrap justify-center gap-1.5">
+                {post.tagged.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={`/app/darkgram/u/${p.handle}`}
+                      className="inline-flex items-center rounded-sm bg-black/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm hover:bg-black/90"
+                    >
+                      {p.handle}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
       <div className="px-4 pt-3 pb-4">
         <div className="flex items-center gap-1">

@@ -3,6 +3,7 @@
 export const DARKGRAM_BUCKET = "social";
 export const ACTIVE_PROFILE_COOKIE = "darkgram_perfil";
 export const MAX_POST_IMAGES = 3;
+export const MAX_PHOTO_TAGS = 20;
 export const MAX_CAPTION = 2200;
 export const MAX_COMMENT = 1000;
 export const MAX_BIO = 300;
@@ -43,6 +44,8 @@ export interface DarkgramPost {
   extraLikes: number;
   likedByActive: boolean;
   commentCount: number;
+  /** Pessoas marcadas na foto (só perfis que o autor seguia ao postar). */
+  tagged: DarkgramProfile[];
   canDelete: boolean;
 }
 
@@ -103,7 +106,7 @@ export interface DarkgramStoryGroup {
 
 export interface DarkgramNotification {
   id: string;
-  kind: "like" | "comment" | "follow" | "mention";
+  kind: "like" | "comment" | "follow" | "mention" | "tag";
   actor: DarkgramProfile;
   postId: string | null;
   postThumb: string | null;

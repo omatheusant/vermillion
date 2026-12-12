@@ -2363,6 +2363,50 @@ export type Database = {
           },
         ];
       };
+      social_photo_tags: {
+        Row: {
+          chronicle_id: string;
+          created_at: string;
+          post_id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          created_at?: string;
+          post_id: string;
+          profile_id: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          created_at?: string;
+          post_id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_photo_tags_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_photo_tags_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "social_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_photo_tags_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       social_post_media: {
         Row: {
           chronicle_id: string;
@@ -3098,7 +3142,7 @@ export type Database = {
         };
       };
       create_social_post: {
-        Args: { p_caption: string; p_media: Json; p_profile_id: string };
+        Args: { p_caption: string; p_media: Json; p_profile_id: string; p_tagged?: string[] };
         Returns: string;
       };
       darkgram_profile_meta: {
@@ -3634,7 +3678,7 @@ export type Database = {
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
       review_event_action: "submitted" | "approved" | "changes_requested" | "published";
-      social_notification_kind: "like" | "comment" | "follow" | "mention";
+      social_notification_kind: "like" | "comment" | "follow" | "mention" | "tag";
       social_report_reason: "ooc" | "inappropriate" | "harassment" | "spam" | "other";
       social_report_status: "open" | "resolved" | "dismissed";
       social_report_target: "post" | "comment" | "story" | "profile";
@@ -3776,7 +3820,7 @@ export const Constants = {
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],
       review_event_action: ["submitted", "approved", "changes_requested", "published"],
-      social_notification_kind: ["like", "comment", "follow", "mention"],
+      social_notification_kind: ["like", "comment", "follow", "mention", "tag"],
       social_report_reason: ["ooc", "inappropriate", "harassment", "spam", "other"],
       social_report_status: ["open", "resolved", "dismissed"],
       social_report_target: ["post", "comment", "story", "profile"],
