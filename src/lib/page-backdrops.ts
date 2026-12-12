@@ -42,6 +42,7 @@ const ROUTES: [RegExp, string[], PageBackdrop["tone"]][] = [
   [/^\/app\/personagens\/[^/]+/, ["ficha"], "work"],
   [/^\/app\/personagens\/?$/, ["grimorio"], "work"],
   [/^\/app\/acervo/, ["acervo"], "work"],
+  [/^\/app\/darkgram/, ["darkgram"], "work"],
 ];
 
 export function resolveBackdrop(pathname: string): PageBackdrop | null {

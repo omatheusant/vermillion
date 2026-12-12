@@ -1105,6 +1105,7 @@ export type Database = {
           connected_by: string | null;
           connected_by_discord_id: string | null;
           connected_by_discord_username: string | null;
+          darkgram_channel_id: string | null;
           guild_id: string | null;
           guild_name: string | null;
           id: boolean;
@@ -1125,6 +1126,7 @@ export type Database = {
           connected_by?: string | null;
           connected_by_discord_id?: string | null;
           connected_by_discord_username?: string | null;
+          darkgram_channel_id?: string | null;
           guild_id?: string | null;
           guild_name?: string | null;
           id?: boolean;
@@ -1144,6 +1146,7 @@ export type Database = {
           connected_by?: string | null;
           connected_by_discord_id?: string | null;
           connected_by_discord_username?: string | null;
+          darkgram_channel_id?: string | null;
           guild_id?: string | null;
           guild_name?: string | null;
           id?: boolean;
@@ -2124,6 +2127,328 @@ export type Database = {
           },
         ];
       };
+      social_comments: {
+        Row: {
+          body: string;
+          chronicle_id: string;
+          created_at: string;
+          id: string;
+          post_id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          chronicle_id: string;
+          created_at?: string;
+          id?: string;
+          post_id: string;
+          profile_id: string;
+        };
+        Update: {
+          body?: string;
+          chronicle_id?: string;
+          created_at?: string;
+          id?: string;
+          post_id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_comments_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_comments_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "social_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_comments_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_follows: {
+        Row: {
+          chronicle_id: string;
+          created_at: string;
+          followed_id: string;
+          follower_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          created_at?: string;
+          followed_id: string;
+          follower_id: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          created_at?: string;
+          followed_id?: string;
+          follower_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_follows_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_follows_followed_id_fkey";
+            columns: ["followed_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_likes: {
+        Row: {
+          chronicle_id: string;
+          created_at: string;
+          post_id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          created_at?: string;
+          post_id: string;
+          profile_id: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          created_at?: string;
+          post_id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_likes_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_likes_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "social_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_likes_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_post_media: {
+        Row: {
+          chronicle_id: string;
+          height: number | null;
+          id: string;
+          position: number;
+          post_id: string;
+          storage_path: string;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          height?: number | null;
+          id?: string;
+          position: number;
+          post_id: string;
+          storage_path: string;
+          width?: number | null;
+        };
+        Update: {
+          chronicle_id?: string;
+          height?: number | null;
+          id?: string;
+          position?: number;
+          post_id?: string;
+          storage_path?: string;
+          width?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_post_media_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_post_media_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "social_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_posts: {
+        Row: {
+          caption: string | null;
+          chronicle_id: string;
+          created_at: string;
+          discord_channel_id: string | null;
+          discord_message_id: string | null;
+          discord_status: string;
+          id: string;
+          profile_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          caption?: string | null;
+          chronicle_id: string;
+          created_at?: string;
+          discord_channel_id?: string | null;
+          discord_message_id?: string | null;
+          discord_status?: string;
+          id?: string;
+          profile_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          caption?: string | null;
+          chronicle_id?: string;
+          created_at?: string;
+          discord_channel_id?: string | null;
+          discord_message_id?: string | null;
+          discord_status?: string;
+          id?: string;
+          profile_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_posts_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "social_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      social_profiles: {
+        Row: {
+          avatar_path: string | null;
+          bio: string | null;
+          character_id: string | null;
+          chronicle_id: string;
+          created_at: string;
+          created_by: string | null;
+          display_name: string;
+          handle: string;
+          id: string;
+          npc_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          bio?: string | null;
+          character_id?: string | null;
+          chronicle_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          display_name: string;
+          handle: string;
+          id?: string;
+          npc_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          bio?: string | null;
+          character_id?: string | null;
+          chronicle_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          display_name?: string;
+          handle?: string;
+          id?: string;
+          npc_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_profiles_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_profiles_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "public_characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_profiles_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_profiles_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_profiles_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_profiles_npc_id_fkey";
+            columns: ["npc_id"];
+            isOneToOne: true;
+            referencedRelation: "npcs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       waitlist_entries: {
         Row: {
           created_at: string;
@@ -2372,6 +2697,11 @@ export type Database = {
         };
       };
       build_character_snapshot: { Args: { p_character_id: string }; Returns: Json };
+      can_act_as_profile: { Args: { p_profile_id: string }; Returns: boolean };
+      can_create_social_profile: {
+        Args: { p_character_id: string; p_chronicle_id: string; p_npc_id: string };
+        Returns: boolean;
+      };
       check_character_version: {
         Args: { p_character_id: string; p_expected_version: number };
         Returns: {
@@ -2430,6 +2760,18 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_social_post: {
+        Args: { p_caption: string; p_media: Json; p_profile_id: string };
+        Returns: string;
+      };
+      darkgram_profile_meta: {
+        Args: { p_profile_ids: string[] };
+        Returns: {
+          clan_id: string;
+          memorial: boolean;
+          profile_id: string;
+        }[];
+      };
       export_character_json: { Args: { p_character_id: string }; Returns: Json };
       grant_narrator_power: {
         Args: {
@@ -2461,6 +2803,7 @@ export type Database = {
       };
       is_character_owner: { Args: { p_character_id: string }; Returns: boolean };
       is_character_owner_or_staff: { Args: { p_character_id: string }; Returns: boolean };
+      is_chronicle_member: { Args: { p_chronicle_id: string }; Returns: boolean };
       is_chronicle_staff: { Args: { p_chronicle_id: string }; Returns: boolean };
       open_narration_ticket: {
         Args: {

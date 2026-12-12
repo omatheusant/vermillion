@@ -1,0 +1,306 @@
+"use server";
+
+import { after } from "next/server";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getDarkgramContext } from "@/lib/darkgram";
+import {
+  ACTIVE_PROFILE_COOKIE,
+  DARKGRAM_BUCKET,
+  HANDLE_PATTERN,
+  MAX_BIO,
+  MAX_CAPTION,
+  MAX_COMMENT,
+  MAX_POST_IMAGES,
+} from "@/lib/darkgram-types";
+import { getSiteUrl } from "@/lib/site-url";
+import { publishDarkgramPost, deleteDarkgramDiscordMessage } from "@/lib/discord/darkgram";
+import { requireCouncilStaff } from "@/lib/council";
+import { getDiscordCredentials } from "@/lib/discord/config";
+import { loadBotSettings, loadGuildStructure } from "@/lib/discord/settings";
+import { detectImageType } from "@/lib/media";
+
+export interface DarkgramActionState {
+  error?: string;
+  success?: boolean;
+  id?: string;
+  handle?: string;
+}
+
+const uuid = z.uuid();
+
+async function requireContext() {
+  const ctx = await getDarkgramContext();
+  if (!ctx) throw new Error("Entre na sua conta da crônica para usar o Darkgram.");
+  return ctx;
+}
+
+function friendly(error: { message?: string; code?: string } | null, fallback: string) {
+  if (!error) return fallback;
+  if (error.code === "23505") return "Esse @ já está em uso. Escolha outro.";
+  if (error.code === "42501") return "Você não pode fazer isso com este perfil.";
+  return error.message || fallback;
+}
+
+/** Troca o perfil ativo ("Postando como…"). Só aceita perfis que o usuário opera. */
+export async function setActiveProfileAction(profileId: string): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  if (!ctx.actable.some((p) => p.id === profileId)) return { error: "Perfil indisponível." };
+  (await cookies()).set(ACTIVE_PROFILE_COOKIE, profileId, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: true,
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+// ---------------------------------------------------------------
+// Perfil
+// ---------------------------------------------------------------
+
+const profileSchema = z.object({
+  handle: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(HANDLE_PATTERN, "O @ precisa ter de 3 a 30 caracteres: letras minúsculas, números, ponto ou _."),
+  displayName: z.string().trim().min(1, "O nome é obrigatório.").max(60),
+  bio: z.string().trim().max(MAX_BIO),
+});
+
+/**
+ * Cria o perfil de um personagem aprovado (dono) ou de um NPC (staff).
+ * O retrato do personagem vira o avatar inicial (cópia no bucket social,
+ * para que os outros membros consigam vê-lo).
+ */
+export async function createProfileAction(input: {
+  characterId?: string;
+  npcId?: string;
+  handle: string;
+  displayName: string;
+  bio: string;
+}): Promise<DarkgramActionState> {
+  const parsed = profileSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const ctx = await requireContext();
+  const characterId = input.characterId && uuid.safeParse(input.characterId).success ? input.characterId : null;
+  const npcId = input.npcId && uuid.safeParse(input.npcId).success ? input.npcId : null;
+  if (!characterId === !npcId) return { error: "Escolha um personagem ou um NPC." };
+
+  const { data, error } = await ctx.supabase
+    .from("social_profiles")
+    .insert({
+      chronicle_id: ctx.chronicleId,
+      character_id: characterId,
+      npc_id: npcId,
+      handle: parsed.data.handle,
+      display_name: parsed.data.displayName,
+      bio: parsed.data.bio || null,
+      created_by: ctx.userId,
+    })
+    .select("id, handle")
+    .single();
+  if (error || !data) return { error: friendly(error, "Não foi possível criar o perfil.") };
+
+  if (characterId) await copyCharacterPortrait(ctx, characterId, data.id);
+
+  (await cookies()).set(ACTIVE_PROFILE_COOKIE, data.id, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true, id: data.id, handle: data.handle };
+}
+
+async function copyCharacterPortrait(ctx: NonNullable<Awaited<ReturnType<typeof getDarkgramContext>>>, characterId: string, profileId: string) {
+  try {
+    const { data: details } = await ctx.supabase.from("character_details").select("portrait_media_id").eq("character_id", characterId).maybeSingle();
+    if (!details?.portrait_media_id) return;
+    const { data: asset } = await ctx.supabase.from("media_assets").select("storage_path").eq("id", details.portrait_media_id).maybeSingle();
+    if (!asset?.storage_path) return;
+    const { data: blob } = await ctx.supabase.storage.from("media").download(asset.storage_path);
+    if (!blob) return;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const type = detectImageType(bytes);
+    if (!type) return;
+    const path = `${profileId}/avatar-${Date.now().toString(36)}.${type.extension}`;
+    const { error } = await ctx.supabase.storage.from(DARKGRAM_BUCKET).upload(path, bytes, { contentType: type.mime });
+    if (!error) await ctx.supabase.from("social_profiles").update({ avatar_path: path }).eq("id", profileId);
+  } catch {
+    // Sem retrato copiado o perfil segue com o monograma — nada a desfazer.
+  }
+}
+
+export async function updateProfileAction(
+  profileId: string,
+  input: { handle: string; displayName: string; bio: string; avatarPath?: string | null },
+): Promise<DarkgramActionState> {
+  const parsed = profileSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const ctx = await requireContext();
+  const { data: current } = await ctx.supabase.from("social_profiles").select("avatar_path").eq("id", profileId).maybeSingle();
+  if (!current) return { error: "Perfil não encontrado." };
+
+  const patch: { handle: string; display_name: string; bio: string | null; avatar_path?: string | null } = {
+    handle: parsed.data.handle,
+    display_name: parsed.data.displayName,
+    bio: parsed.data.bio || null,
+  };
+  if (input.avatarPath !== undefined) {
+    if (input.avatarPath && !input.avatarPath.startsWith(`${profileId}/`)) return { error: "Avatar inválido." };
+    patch.avatar_path = input.avatarPath;
+  }
+  const { error, data } = await ctx.supabase.from("social_profiles").update(patch).eq("id", profileId).select("handle").maybeSingle();
+  if (error || !data) return { error: friendly(error, "Não foi possível salvar o perfil.") };
+
+  if (input.avatarPath !== undefined && current.avatar_path && current.avatar_path !== input.avatarPath) {
+    await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove([current.avatar_path]);
+  }
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true, handle: data.handle };
+}
+
+// ---------------------------------------------------------------
+// Posts
+// ---------------------------------------------------------------
+
+const mediaSchema = z
+  .array(z.object({ path: z.string().min(1), width: z.number().int().positive(), height: z.number().int().positive() }))
+  .min(1, "Escolha pelo menos uma imagem.")
+  .max(MAX_POST_IMAGES, `No máximo ${MAX_POST_IMAGES} imagens.`);
+
+/**
+ * As imagens já subiram do navegador direto para o Storage (a RLS só
+ * aceita a pasta de um perfil que o usuário opera). Aqui o post e as
+ * mídias são gravados juntos (create_social_post) e o espelho no Discord
+ * roda depois da resposta.
+ */
+export async function createPostAction(input: {
+  profileId: string;
+  caption: string;
+  media: { path: string; width: number; height: number }[];
+}): Promise<DarkgramActionState> {
+  const media = mediaSchema.safeParse(input.media);
+  if (!media.success) return { error: media.error.issues[0]?.message };
+  if (input.caption.length > MAX_CAPTION) return { error: "Legenda longa demais." };
+  const ctx = await requireContext();
+
+  const { data: postId, error } = await ctx.supabase.rpc("create_social_post", {
+    p_profile_id: input.profileId,
+    p_caption: input.caption,
+    p_media: media.data,
+  });
+  if (error || !postId) {
+    await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove(media.data.map((m) => m.path));
+    return { error: friendly(error, "Não foi possível publicar.") };
+  }
+
+  const siteUrl = await getSiteUrl();
+  after(() => publishDarkgramPost(postId, siteUrl));
+
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true, id: postId };
+}
+
+/** Apaga o post (autor ou staff), as imagens e a mensagem espelhada no Discord. */
+export async function deletePostAction(postId: string): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  const { data: post } = await ctx.supabase
+    .from("social_posts")
+    .select("id, discord_channel_id, discord_message_id")
+    .eq("id", postId)
+    .maybeSingle();
+  if (!post) return { error: "Post não encontrado." };
+  const { data: media } = await ctx.supabase.from("social_post_media").select("storage_path").eq("post_id", postId);
+
+  const { error, count } = await ctx.supabase.from("social_posts").delete({ count: "exact" }).eq("id", postId);
+  if (error || !count) return { error: friendly(error, "Você não pode apagar este post.") };
+
+  const paths = (media ?? []).map((m) => m.storage_path);
+  if (paths.length) await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove(paths);
+  if (post.discord_channel_id && post.discord_message_id) {
+    const { discord_channel_id, discord_message_id } = post;
+    after(() => deleteDarkgramDiscordMessage(discord_channel_id, discord_message_id));
+  }
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+// ---------------------------------------------------------------
+// Curtir, comentar, seguir
+// ---------------------------------------------------------------
+
+export async function toggleLikeAction(postId: string, like: boolean): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  if (!ctx.active || ctx.active.memorial) return { error: "Escolha um perfil para curtir." };
+  const { error } = like
+    ? await ctx.supabase.from("social_likes").upsert(
+        { post_id: postId, profile_id: ctx.active.id, chronicle_id: ctx.chronicleId },
+        { onConflict: "post_id,profile_id", ignoreDuplicates: true },
+      )
+    : await ctx.supabase.from("social_likes").delete().eq("post_id", postId).eq("profile_id", ctx.active.id);
+  if (error) return { error: friendly(error, "Não foi possível curtir.") };
+  return { success: true };
+}
+
+export async function addCommentAction(postId: string, body: string): Promise<DarkgramActionState> {
+  const text = body.trim();
+  if (!text) return { error: "Escreva alguma coisa." };
+  if (text.length > MAX_COMMENT) return { error: "Comentário longo demais." };
+  const ctx = await requireContext();
+  if (!ctx.active) return { error: "Escolha um perfil para comentar." };
+  const { error } = await ctx.supabase
+    .from("social_comments")
+    .insert({ post_id: postId, profile_id: ctx.active.id, chronicle_id: ctx.chronicleId, body: text });
+  if (error) return { error: friendly(error, "Não foi possível comentar.") };
+  revalidatePath(`/app/darkgram/p/${postId}`);
+  return { success: true };
+}
+
+export async function deleteCommentAction(commentId: string, postId: string): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  const { error, count } = await ctx.supabase.from("social_comments").delete({ count: "exact" }).eq("id", commentId);
+  if (error || !count) return { error: friendly(error, "Você não pode apagar este comentário.") };
+  revalidatePath(`/app/darkgram/p/${postId}`);
+  return { success: true };
+}
+
+export async function toggleFollowAction(profileId: string, follow: boolean): Promise<DarkgramActionState> {
+  const ctx = await requireContext();
+  if (!ctx.active) return { error: "Escolha um perfil para seguir." };
+  if (ctx.active.id === profileId) return { error: "Um perfil não segue a si mesmo." };
+  const { error } = follow
+    ? await ctx.supabase.from("social_follows").upsert(
+        { follower_id: ctx.active.id, followed_id: profileId, chronicle_id: ctx.chronicleId },
+        { onConflict: "follower_id,followed_id", ignoreDuplicates: true },
+      )
+    : await ctx.supabase.from("social_follows").delete().eq("follower_id", ctx.active.id).eq("followed_id", profileId);
+  if (error) return { error: friendly(error, "Não foi possível seguir.") };
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
+}
+
+// ---------------------------------------------------------------
+// Conselho: canal do Discord
+// ---------------------------------------------------------------
+
+export async function saveDarkgramChannelAction(channelId: string): Promise<DarkgramActionState> {
+  if (channelId && !/^\d+$/.test(channelId)) return { error: "Canal inválido." };
+  const { supabase } = await requireCouncilStaff();
+  if (channelId) {
+    const credentials = getDiscordCredentials();
+    const settings = await loadBotSettings(supabase);
+    if (!credentials || !settings?.guild_id) return { error: "Conecte o servidor do Discord primeiro." };
+    try {
+      const structure = await loadGuildStructure(credentials, settings.guild_id);
+      if (!structure.textChannels.some((c) => c.id === channelId)) return { error: "Canal não encontrado no servidor." };
+    } catch {
+      return { error: "Não consegui ler o servidor. Tente reconectar." };
+    }
+  }
+  const { error } = await supabase.from("discord_bot_settings").update({ darkgram_channel_id: channelId || null }).eq("id", true);
+  if (error) return { error: "Não foi possível salvar." };
+  revalidatePath("/app/conselho/narracoes");
+  return { success: true };
+}

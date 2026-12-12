@@ -367,7 +367,7 @@ export function AmbientAudio() {
   const percent = Math.round(volume * 100);
 
   return (
-    <div ref={rootRef} className="fixed right-4 bottom-4 z-40 flex items-center gap-2 sm:right-6 sm:bottom-6">
+    <div ref={rootRef} data-ambient-audio className="fixed right-4 bottom-4 z-40 flex items-center gap-2 sm:right-6 sm:bottom-6">
       <div
         id="ambient-volume-panel"
         inert={!open}

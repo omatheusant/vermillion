@@ -12,6 +12,7 @@ export const PUBLIC_NAV: SiteNavItem[] = [
 export const APP_NAV: SiteNavItem[] = [
   { label: "Início", href: "/app" },
   { label: "Meu Grimório", href: "/app/personagens" },
+  { label: "Darkgram", href: "/app/darkgram" },
   { label: "O Acervo", href: "/app/acervo" },
   { label: "O Códice", href: "/codice" },
 ];

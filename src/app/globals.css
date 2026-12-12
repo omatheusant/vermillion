@@ -511,3 +511,10 @@ h3 {
 .vermillion-cursor[data-pressed="true"] img {
   transform: scale(0.88);
 }
+
+/* Darkgram no celular: a barra de abas fica embaixo — o controle de som sobe. */
+@media (max-width: 767px) {
+  body:has([data-darkgram-nav]) [data-ambient-audio] {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}

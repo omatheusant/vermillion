@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
+import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
+import { FollowButton } from "@/components/darkgram/follow-button";
+import { PostGrid } from "@/components/darkgram/post-grid";
+import { getDarkgramContext, getProfileByHandle } from "@/lib/darkgram";
+
+export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
+  const { handle } = await params;
+  return { title: `@${decodeURIComponent(handle)}` };
+}
+
+export default async function DarkgramProfilePage({ params }: { params: Promise<{ handle: string }> }) {
+  const { handle } = await params;
+  const ctx = await getDarkgramContext();
+  if (!ctx) notFound();
+  const data = await getProfileByHandle(ctx, decodeURIComponent(handle));
+  if (!data) notFound();
+  const { profile, posts, followerCount, followingCount, isFollowing, isOwn, codexHref } = data;
+  const canFollow = !!ctx.active && !ctx.active.memorial && !isOwn && !profile.memorial;
+
+  return (
+    <div className="mx-auto max-w-[935px]">
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12 sm:px-8">
+        <DarkgramAvatar profile={profile} size="xl" className="mx-auto sm:mx-0" />
+        <div className="min-w-0 flex-1 text-center sm:text-left">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap">
+            <h1 className="truncate text-xl text-foreground">@{profile.handle}</h1>
+            {profile.memorial ? (
+              <span className="rounded-full border border-border px-2.5 py-1 font-badge text-[0.6rem] uppercase tracking-[0.12em] text-ink-muted">
+                Em memória
+              </span>
+            ) : null}
+            {profile.kind === "npc" ? (
+              <span className="rounded-full border border-ornament-gold/40 px-2.5 py-1 font-badge text-[0.6rem] uppercase tracking-[0.12em] text-ornament-gold">
+                NPC
+              </span>
+            ) : null}
+            {isOwn && !profile.memorial ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/app/darkgram/perfil?editar=${profile.id}`}>Editar perfil</Link>
+              </Button>
+            ) : null}
+            {canFollow ? <FollowButton profileId={profile.id} following={isFollowing} /> : null}
+          </div>
+
+          <dl className="mt-5 flex justify-center gap-8 text-sm sm:justify-start">
+            {[
+              ["posts", posts.length],
+              ["seguidores", followerCount],
+              ["seguindo", followingCount],
+            ].map(([label, value]) => (
+              <div key={label} className="flex gap-1.5">
+                <dt className="sr-only">{label}</dt>
+                <dd className="font-medium text-foreground tabular">{value}</dd>
+                <span aria-hidden="true" className="text-ink-muted">
+                  {label}
+                </span>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-4 text-sm">
+            <p className="font-medium text-foreground">{profile.displayName}</p>
+            {profile.subtitle ? <p className="text-ink-muted">{profile.subtitle}</p> : null}
+            {profile.bio ? <p className="mt-1.5 whitespace-pre-line text-ink-ivory/85">{profile.bio}</p> : null}
+            {codexHref ? (
+              <Link href={codexHref} className="link-gilded mt-2 inline-block text-ornament-gold">
+                Ver no Códice
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </header>
+
+      <div className="mt-10 border-t border-border/60 pt-6">
+        {posts.length === 0 ? (
+          <p className="py-16 text-center text-sm text-ink-muted">
+            {isOwn ? "Seu primeiro post vai aparecer aqui." : "Nenhum post ainda."}
+          </p>
+        ) : (
+          <PostGrid posts={posts} />
+        )}
+      </div>
+    </div>
+  );
+}

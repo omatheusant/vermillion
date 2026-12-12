@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { NarrationBotSettingsForm } from "@/components/vermillion/narration-bot-settings-form";
+import { DarkgramChannelForm } from "@/components/darkgram/darkgram-channel-form";
 import { NarrationCatalogAdmin } from "@/components/vermillion/narration-catalog-admin";
 import { NarrationEmbedEditor } from "@/components/vermillion/narration-embed-editor";
 import {
@@ -486,6 +487,16 @@ async function ConfigSection({
             <p className="text-sm text-accent-crimson-bright">
               Não consegui ler o servidor. O bot pode ter sido removido — use Reconectar com Discord.
             </p>
+          ) : (
+            <p className="text-sm text-ink-muted">Disponível depois de conectar o servidor.</p>
+          )}
+        </VelvetCard>
+
+        <VelvetCard>
+          <h2 className="font-display text-xl text-foreground">Darkgram</h2>
+          <p className="mt-1 mb-5 text-sm text-ink-muted">Para onde vão os posts da rede social dos personagens.</p>
+          {bot.structure ? (
+            <DarkgramChannelForm textChannels={bot.structure.textChannels} current={settings?.darkgram_channel_id ?? null} />
           ) : (
             <p className="text-sm text-ink-muted">Disponível depois de conectar o servidor.</p>
           )}
