@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Volume1, Volume2, VolumeX } from "lucide-react";
+import { MousePointerClick, Volume1, Volume2, VolumeX } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +19,13 @@ const FADE_OUT_S = 0.6;
 
 interface Prefs {
   volume: number;
+  /** Silencia só a música. */
   muted: boolean;
+  /** Som de clique da interface, independente da música. */
+  clicks: boolean;
 }
+
+const DEFAULT_PREFS: Prefs = { volume: DEFAULT_VOLUME, muted: false, clicks: true };
 
 function readPrefs(): Prefs {
   try {
@@ -30,12 +35,13 @@ function readPrefs(): Prefs {
       return {
         volume: typeof p.volume === "number" ? Math.min(1, Math.max(0, p.volume)) : DEFAULT_VOLUME,
         muted: Boolean(p.muted),
+        clicks: p.clicks !== false,
       };
     }
   } catch {
     // Armazenamento indisponível (aba anônima, bloqueio): usa o padrão.
   }
-  return { volume: DEFAULT_VOLUME, muted: false };
+  return DEFAULT_PREFS;
 }
 
 function writePrefs(prefs: Prefs) {
@@ -50,7 +56,7 @@ const subscribeNoop = () => () => {};
 
 /** Curva perceptual: o ouvido percebe volume de forma logarítmica. */
 const toGain = (v: number) => v * v;
-/** O clique acompanha o volume, mas nunca some enquanto não estiver mudo. */
+/** O clique acompanha o volume, mas nunca fica inaudível. */
 const clickGain = (v: number) => 0.2 + 0.6 * v;
 
 /**
@@ -67,7 +73,8 @@ const clickGain = (v: number) => 0.2 + 0.6 * v;
  * - Se o arquivo não existir ou falhar, o controle simplesmente não
  *   aparece.
  * - Clique de interface em links, botões e abas, no mesmo contexto de
- *   áudio. O botão de mudo silencia música e cliques juntos.
+ *   áudio, com liga/desliga próprio no painel (o mudo vale só para a
+ *   música, para quem quer silêncio sem perder o retorno do clique).
  */
 export function AmbientAudio() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -81,7 +88,7 @@ export function AmbientAudio() {
   // salvas só são lidas no cliente.
   const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const [initial] = useState<Prefs>(() =>
-    typeof window === "undefined" ? { volume: DEFAULT_VOLUME, muted: false } : readPrefs()
+    typeof window === "undefined" ? DEFAULT_PREFS : readPrefs()
   );
   const prefsRef = useRef<Prefs>(initial);
 
@@ -89,6 +96,7 @@ export function AmbientAudio() {
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(initial.volume);
   const [muted, setMuted] = useState(initial.muted);
+  const [clicks, setClicks] = useState(initial.clicks);
   const [open, setOpen] = useState(false);
 
   const rampTo = useCallback((target: number, seconds: number) => {
@@ -104,6 +112,15 @@ export function AmbientAudio() {
   /** Contexto de áudio, criado só dentro de um gesto (exigência dos navegadores). */
   const getContext = useCallback(() => {
     if (!ctxRef.current) {
+      // iPhone: sem isto o Web Audio obedece à chave de silencioso.
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) {
+        try {
+          session.type = "playback";
+        } catch {
+          // Navegador sem suporte: segue com o padrão.
+        }
+      }
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctxRef.current = new Ctx();
     }
@@ -184,54 +201,88 @@ export function AmbientAudio() {
     return () => events.forEach((e) => window.removeEventListener(e, onGesture));
   }, [hydrated, available, playing, start]);
 
-  // Clique de interface: toca ao pressionar (não ao soltar), para soar
-  // junto com o gesto. O arquivo (30 KB) é baixado logo de início; o
-  // primeiro toque só decodifica e já toca.
+  // Clique de interface. Toca ao pressionar, junto com o gesto, quando o
+  // áudio já está liberado. Antes disso (primeira interação, ou toque no
+  // celular, onde pressionar não conta como gesto), libera o áudio e toca
+  // no soltar. O arquivo (30 KB) é baixado logo de início.
   useEffect(() => {
     if (!hydrated) return;
     let cancelled = false;
     let pending: Promise<AudioBuffer | null> | null = null;
+    let deferred = false;
     const raw = fetch(CLICK_SRC)
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .catch(() => null);
 
     function decode(ctx: AudioContext) {
-      pending ??= raw.then((data) => (data ? ctx.decodeAudioData(data) : null)).catch(() => null);
+      pending ??= raw.then((data) => (data ? ctx.decodeAudioData(data.slice(0)) : null)).catch(() => null);
       return pending;
     }
 
-    function play(ctx: AudioContext, buffer: AudioBuffer) {
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      gain.gain.value = clickGain(prefsRef.current.volume);
-      source.buffer = buffer;
-      source.connect(gain).connect(ctx.destination);
-      source.start();
-    }
-
-    function onPress(event: PointerEvent) {
-      if (event.button !== 0 || prefsRef.current.muted) return;
-      const target = (event.target as Element | null)?.closest?.(CLICKABLE);
-      if (!target || target.matches(":disabled, [aria-disabled='true']")) return;
-
-      const ctx = getContext();
-      if (ctx.state === "suspended") void ctx.resume();
-      const buffer = clickBufferRef.current;
-      if (buffer) {
-        play(ctx, buffer);
+    function play(ctx: AudioContext) {
+      const fire = (buffer: AudioBuffer) => {
+        const source = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        gain.gain.value = clickGain(prefsRef.current.volume);
+        source.buffer = buffer;
+        source.connect(gain).connect(ctx.destination);
+        source.start();
+      };
+      if (clickBufferRef.current) {
+        fire(clickBufferRef.current);
         return;
       }
       void decode(ctx).then((decoded) => {
         if (cancelled || !decoded) return;
         clickBufferRef.current = decoded;
-        play(ctx, decoded);
+        fire(decoded);
       });
     }
 
-    window.addEventListener("pointerdown", onPress, { capture: true, passive: true });
+    function isClickable(target: EventTarget | null) {
+      const el = (target as Element | null)?.closest?.(CLICKABLE);
+      return Boolean(el && !el.matches(":disabled, [aria-disabled='true']"));
+    }
+
+    function onPress(event: PointerEvent) {
+      deferred = false;
+      if (event.button !== 0 || !prefsRef.current.clicks || !isClickable(event.target)) return;
+      const ctx = getContext();
+      if (ctx.state === "running") {
+        play(ctx);
+      } else {
+        deferred = true; // toca no soltar, quando o navegador libera o áudio
+      }
+    }
+
+    function onRelease(event: Event) {
+      const ctx = ctxRef.current;
+      if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+      if (!deferred) return;
+      deferred = false;
+      if (!ctx || !prefsRef.current.clicks || !isClickable(event.target)) return;
+      void ctx.resume().then(() => {
+        if (!cancelled) play(ctx);
+      }, () => {});
+    }
+
+    // Teclado (Enter/Espaço) também libera o áudio para os próximos cliques.
+    function onKey() {
+      const ctx = ctxRef.current ?? getContext();
+      if (ctx.state !== "running") void ctx.resume().catch(() => {});
+    }
+
+    const opts = { capture: true, passive: true } as const;
+    window.addEventListener("pointerdown", onPress, opts);
+    window.addEventListener("pointerup", onRelease, opts);
+    window.addEventListener("touchend", onRelease, opts);
+    window.addEventListener("keydown", onKey, opts);
     return () => {
       cancelled = true;
-      window.removeEventListener("pointerdown", onPress, { capture: true });
+      window.removeEventListener("pointerdown", onPress, opts);
+      window.removeEventListener("pointerup", onRelease, opts);
+      window.removeEventListener("touchend", onRelease, opts);
+      window.removeEventListener("keydown", onKey, opts);
     };
   }, [hydrated, getContext]);
 
@@ -281,12 +332,17 @@ export function AmbientAudio() {
     prefsRef.current = next;
     setVolume(next.volume);
     setMuted(next.muted);
+    setClicks(next.clicks);
     writePrefs(next);
+  }
+
+  function toggleClicks() {
+    commit({ ...prefsRef.current, clicks: !clicks });
   }
 
   function toggleMute() {
     const nextMuted = !muted;
-    commit({ volume, muted: nextMuted });
+    commit({ ...prefsRef.current, volume, muted: nextMuted });
     if (!playing) {
       if (!nextMuted) void start();
       return;
@@ -296,7 +352,7 @@ export function AmbientAudio() {
 
   function changeVolume(value: number) {
     const nextMuted = value === 0;
-    commit({ volume: value, muted: nextMuted });
+    commit({ ...prefsRef.current, volume: value, muted: nextMuted });
     if (!playing && !nextMuted) {
       void start();
       return;
@@ -317,7 +373,7 @@ export function AmbientAudio() {
         inert={!open}
         className={cn(
           "flex h-11 items-center gap-3 overflow-hidden rounded-sm border border-border bg-surface-ebony/90 backdrop-blur-md transition-[width,opacity,padding] duration-300 [transition-timing-function:var(--ease-out)]",
-          open ? "w-48 px-4 opacity-100" : "pointer-events-none w-0 border-transparent px-0 opacity-0"
+          open ? "w-60 px-4 opacity-100" : "pointer-events-none w-0 border-transparent px-0 opacity-0"
         )}
       >
         <Slider
@@ -329,6 +385,21 @@ export function AmbientAudio() {
           aria-label="Volume da música ambiente"
         />
         <span className="w-8 text-right text-xs text-ink-muted tabular">{muted ? 0 : percent}</span>
+        <button
+          type="button"
+          onClick={toggleClicks}
+          aria-pressed={clicks}
+          aria-label={clicks ? "Desligar som dos cliques" : "Ligar som dos cliques"}
+          title={clicks ? "Som dos cliques ligado" : "Som dos cliques desligado"}
+          className={cn(
+            "inline-flex size-7 shrink-0 items-center justify-center rounded-sm border transition-colors",
+            clicks
+              ? "border-ornament-gold/50 text-foreground"
+              : "border-border text-ink-muted/60 hover:text-foreground"
+          )}
+        >
+          <MousePointerClick className="size-3.5" aria-hidden="true" />
+        </button>
       </div>
 
       <button
@@ -358,7 +429,7 @@ export function AmbientAudio() {
         type="button"
         onClick={toggleMute}
         aria-pressed={muted}
-        aria-label={muted ? "Ativar som" : "Silenciar"}
+        aria-label={muted ? "Ativar música" : "Silenciar música"}
         className="inline-flex size-11 items-center justify-center rounded-sm border border-border bg-surface-ebony/90 text-ink-muted shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] backdrop-blur-md transition-colors hover:border-ornament-gold/60 hover:text-foreground"
       >
         <Icon className="size-4" aria-hidden="true" />
