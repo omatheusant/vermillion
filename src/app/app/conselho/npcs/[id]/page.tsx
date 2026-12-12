@@ -71,7 +71,7 @@ export default async function ConselhoNpcPage({ params }: { params: Promise<{ id
 
       <section
         aria-labelledby="zona-publica"
-        className="mt-10 max-w-4xl rounded-sm border border-border/70 border-t-2 border-t-ornament-gold/70 bg-card/85 p-5 backdrop-blur-sm md:p-7"
+        className="mt-10 max-w-4xl rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="zona-publica" className="flex items-center gap-2 font-display text-2xl text-foreground">

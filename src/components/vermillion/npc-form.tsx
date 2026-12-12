@@ -78,7 +78,7 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-8">
           {/* Tudo aqui é público (Códice). Segredos ficam no site dos narradores. */}
-          <fieldset className="rounded-sm border border-border/70 border-l-2 border-l-ornament-gold/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
+          <fieldset className="rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
             <legend className="sr-only">Identidade</legend>
             <div className="mb-5">
               <h2 className="font-display text-2xl text-foreground">Identidade</h2>
