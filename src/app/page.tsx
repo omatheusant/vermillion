@@ -9,6 +9,7 @@ import { HeroParallax } from "@/components/vermillion/parallax/hero-parallax";
 import { ParallaxSection } from "@/components/vermillion/parallax/parallax-section";
 import { TornEdge } from "@/components/vermillion/blood/torn-edge";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
+import { FogDrift } from "@/components/vermillion/atmosphere/fog-drift";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import { DossierCard } from "@/components/vermillion/dossier-card";
 import { DISCORD_INVITE_URL } from "@/lib/site-nav";
@@ -313,6 +314,7 @@ export default async function LandingPage() {
 
       {/* Convite para o Discord */}
       <ParallaxSection image={SECTION_IMAGES.discord} overlay="crimson">
+        <FogDrift className="opacity-60" />
         <EmberField density={0.7} />
         <div className="relative mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-center gap-7 px-6 py-28 text-center">
           <h2 className="title-display text-5xl md:text-6xl">

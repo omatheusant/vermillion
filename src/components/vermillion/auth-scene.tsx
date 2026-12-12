@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
+import { FogDrift } from "@/components/vermillion/atmosphere/fog-drift";
 
 /**
  * Cena das telas de entrada (login, cadastro, senha, lista de espera):
@@ -39,6 +40,7 @@ export function AuthScene({
           }}
         />
         <div className="absolute inset-0 bg-accent-crimson-deep/40 mix-blend-multiply" />
+        <FogDrift />
         <EmberField density={0.6} />
         <FilmGrainOverlay opacity={0.05} />
         <p className="absolute right-12 bottom-12 left-12 max-w-sm font-display text-3xl leading-snug text-ink-ivory italic">
@@ -55,6 +57,7 @@ export function AuthScene({
               "radial-gradient(ellipse 80% 100% at 50% 0%, color-mix(in oklab, var(--accent-crimson-deep) 22%, transparent), transparent 70%)",
           }}
         />
+        <FogDrift className="opacity-60 lg:hidden" />
         <div className="relative w-full max-w-sm">
           <h1 className="title-display text-4xl md:text-5xl">{title}</h1>
           {intro ? <div className="mt-4 text-pretty text-sm leading-relaxed text-ink-muted">{intro}</div> : null}
