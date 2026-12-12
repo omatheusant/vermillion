@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -8,15 +9,11 @@ import {
   Hash,
   Hourglass,
   Inbox,
-  RefreshCw,
   Server,
   Swords,
   Users,
 } from "lucide-react";
-import { NarrationBotSettingsForm } from "@/components/vermillion/narration-bot-settings-form";
-import { DarkgramChannelForm } from "@/components/darkgram/darkgram-channel-form";
 import { NarrationCatalogAdmin } from "@/components/vermillion/narration-catalog-admin";
-import { NarrationEmbedEditor } from "@/components/vermillion/narration-embed-editor";
 import {
   StaffTable,
   StaffTableHead,
@@ -26,22 +23,16 @@ import {
 } from "@/components/vermillion/staff-table";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { requireCouncilStaff } from "@/lib/council";
-import {
-  buildDiscordConfig,
-  getDiscordCredentials,
-  missingDiscordCredentialKeys,
-  type DiscordBotSettings,
-} from "@/lib/discord/config";
-import { formatDateTime, panelEmbedFromSettings } from "@/lib/discord/narration-ui";
-import { OAUTH_CALLBACK_PATH, OAUTH_CONNECT_PATH } from "@/lib/discord/oauth";
-import { loadBotSettings, loadGuildStructure, type GuildStructure } from "@/lib/discord/settings";
+import type { DiscordBotSettings } from "@/lib/discord/config";
+import { formatDateTime } from "@/lib/discord/narration-ui";
+import { loadBotSettings } from "@/lib/discord/settings";
 import {
   getNarrationTicketStats,
   listNarrationCatalog,
   listNarrationTickets,
   type NarrationTicket,
 } from "@/lib/narration";
-import { getSiteUrl } from "@/lib/site-url";
+import { loadBotState, BOTS_PATH, type BotState } from "@/lib/discord/bot-state";
 import { cn } from "@/lib/utils";
 
 const BASE_PATH = "/app/conselho/narracoes";
@@ -51,47 +42,11 @@ const TABS = [
   { slug: "pedidos", label: "Pedidos" },
   { slug: "npcs", label: "NPCs" },
   { slug: "cenarios", label: "Cenários" },
-  { slug: "configuracao", label: "Configuração" },
-  { slug: "embed", label: "Embed" },
 ] as const;
 
 type TabSlug = (typeof TABS)[number]["slug"];
 
 const tabHref = (slug: TabSlug) => `${BASE_PATH}?aba=${slug}`;
-
-/** Estado do bot montado uma vez por request e compartilhado pelas abas. */
-async function loadBotState(settings: DiscordBotSettings | null) {
-  const credentials = getDiscordCredentials();
-  let structure: GuildStructure | null = null;
-  let structureError = false;
-
-  if (credentials && settings?.guild_id) {
-    try {
-      structure = await loadGuildStructure(credentials, settings.guild_id);
-    } catch (error) {
-      console.error("[discord-narration] guild structure", error);
-      structureError = true;
-    }
-  }
-
-  const find = (list: GuildStructure["categories"] | undefined, id: string | null | undefined) =>
-    id ? (list?.find((item) => item.id === id) ?? null) : null;
-
-  return {
-    credentials,
-    missingCredentialKeys: missingDiscordCredentialKeys(),
-    structure,
-    structureError,
-    ready: buildDiscordConfig(credentials, settings) !== null,
-    category: find(structure?.categories, settings?.narration_category_id),
-    panelChannel: find(structure?.textChannels, settings?.panel_channel_id),
-    roles: (settings?.narrator_role_ids ?? []).map(
-      (id) => structure?.roles.find((r) => r.id === id) ?? { id, label: "Cargo removido", color: null },
-    ),
-  };
-}
-
-type BotState = Awaited<ReturnType<typeof loadBotState>>;
 
 export default async function ConselhoNarracoesPage({
   searchParams,
@@ -100,11 +55,13 @@ export default async function ConselhoNarracoesPage({
 }) {
   const { supabase } = await requireCouncilStaff();
   const { aba, discord } = await searchParams;
+  // Configuração e embed do bot moraram aqui até 2026-12-12; links antigos seguem funcionando.
+  if (aba === "configuracao") redirect(`${BOTS_PATH}?aba=conexao${discord ? `&discord=${discord}` : ""}`);
+  if (aba === "embed") redirect(`${BOTS_PATH}?aba=narracao`);
   const tab: TabSlug = TABS.some((t) => t.slug === aba) ? (aba as TabSlug) : "visao-geral";
 
   const settings = await loadBotSettings(supabase);
-  const needsBot = tab === "visao-geral" || tab === "configuracao" || tab === "embed";
-  const bot = needsBot ? await loadBotState(settings) : null;
+  const bot = tab === "visao-geral" ? await loadBotState(settings) : null;
 
   return (
     <div>
@@ -155,15 +112,6 @@ export default async function ConselhoNarracoesPage({
         {tab === "cenarios" ? (
           <NarrationCatalogAdmin kind="scene" items={await listNarrationCatalog(supabase, "scene")} />
         ) : null}
-        {tab === "configuracao" && bot ? <ConfigSection settings={settings} bot={bot} discordStatus={discord} /> : null}
-        {tab === "embed" && bot ? (
-          <NarrationEmbedEditor
-            initial={panelEmbedFromSettings(settings)}
-            canPublish={bot.ready}
-            published={Boolean(settings?.panel_message_id)}
-            channelLabel={bot.panelChannel?.label ?? null}
-          />
-        ) : null}
       </div>
     </div>
   );
@@ -184,17 +132,17 @@ function OverviewSection({
   stats: Awaited<ReturnType<typeof getNarrationTicketStats>>;
   recent: NarrationTicket[];
 }) {
-  const steps: { label: string; done: boolean; tab: TabSlug }[] = [
-    { label: "Credenciais do bot", done: bot.missingCredentialKeys.length === 0, tab: "configuracao" },
-    { label: "Servidor conectado", done: Boolean(settings?.guild_id), tab: "configuracao" },
+  const steps: { label: string; done: boolean; href: string }[] = [
+    { label: "Credenciais do bot", done: bot.missingCredentialKeys.length === 0, href: `${BOTS_PATH}?aba=conexao` },
+    { label: "Servidor conectado", done: Boolean(settings?.guild_id), href: `${BOTS_PATH}?aba=conexao` },
     {
       label: "Categoria, canal e cargos",
       done: Boolean(
         settings?.narration_category_id && settings?.panel_channel_id && settings?.narrator_role_ids.length,
       ),
-      tab: "configuracao",
+      href: `${BOTS_PATH}?aba=narracao`,
     },
-    { label: "Painel enviado ao Discord", done: Boolean(settings?.panel_message_id), tab: "embed" },
+    { label: "Painel enviado ao Discord", done: Boolean(settings?.panel_message_id), href: `${BOTS_PATH}?aba=narracao` },
   ];
   const doneCount = steps.filter((s) => s.done).length;
 
@@ -217,14 +165,14 @@ function OverviewSection({
               {bot.ready
                 ? settings?.panel_message_id
                   ? `Painel ativo em ${bot.panelChannel?.label ?? "canal configurado"}.`
-                  : "Falta enviar o painel ao canal na aba Embed."
+                  : "Falta enviar o painel ao canal em Bots → Narração."
                 : `${doneCount} de ${steps.length} passos concluídos.`}
             </p>
           </div>
         </div>
         {bot.structureError ? (
           <p className="text-xs text-accent-crimson-bright">
-            Não consegui ler o servidor — o bot pode ter sido removido. Reconecte na aba Configuração.
+            Não consegui ler o servidor — o bot pode ter sido removido. Reconecte em Bots → Conexão.
           </p>
         ) : null}
       </VelvetCard>
@@ -266,10 +214,10 @@ function OverviewSection({
             </div>
           </dl>
           <Link
-            href={tabHref("configuracao")}
+            href={`${BOTS_PATH}?aba=narracao`}
             className="mt-5 inline-flex items-center gap-1 text-xs text-ornament-gold hover:underline"
           >
-            Editar configuração <ArrowRight className="size-3" aria-hidden="true" />
+            Editar em Bots <ArrowRight className="size-3" aria-hidden="true" />
           </Link>
         </VelvetCard>
 
@@ -290,7 +238,7 @@ function OverviewSection({
                     {index + 1}. {step.label}
                   </span>
                   {!step.done ? (
-                    <Link href={tabHref(step.tab)} className="ml-auto text-xs text-ornament-gold hover:underline">
+                    <Link href={step.href} className="ml-auto text-xs text-ornament-gold hover:underline">
                       Resolver
                     </Link>
                   ) : null}
@@ -369,158 +317,6 @@ function SummaryRow({ icon: Icon, label, value }: { icon: typeof Inbox; label: s
         <Icon className="size-3.5" aria-hidden="true" /> {label}
       </dt>
       <dd className={value ? "text-foreground" : "text-ink-muted"}>{value ?? "—"}</dd>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------
-// Configuração
-// ---------------------------------------------------------------
-
-const OAUTH_FEEDBACK: Record<string, { tone: "ok" | "error"; text: string }> = {
-  conectado: { tone: "ok", text: "Servidor conectado. Agora escolha a categoria, o canal e os cargos." },
-  cancelado: { tone: "error", text: "A conexão foi cancelada na tela do Discord." },
-  "erro-sessao": { tone: "error", text: "A tentativa de conexão expirou. Clique em Conectar de novo." },
-  "sem-servidor": { tone: "error", text: "Nenhum servidor foi escolhido na tela do Discord." },
-  "sem-permissao": {
-    tone: "error",
-    text: "Sua conta do Discord precisa da permissão Gerenciar Servidor (ou ser dona) no servidor escolhido.",
-  },
-  "sem-credenciais": { tone: "error", text: "Faltam as credenciais do bot nas variáveis de ambiente." },
-  erro: { tone: "error", text: "Não foi possível concluir a conexão com o Discord. Tente de novo." },
-};
-
-async function ConfigSection({
-  settings,
-  bot,
-  discordStatus,
-}: {
-  settings: DiscordBotSettings | null;
-  bot: BotState;
-  discordStatus?: string;
-}) {
-  const feedback = discordStatus ? OAUTH_FEEDBACK[discordStatus] : undefined;
-  const redirectUri = `${await getSiteUrl()}${OAUTH_CALLBACK_PATH}`;
-
-  return (
-    <div className="space-y-6">
-      {feedback ? (
-        <p
-          role="status"
-          className={cn(
-            "rounded-sm border px-4 py-3 text-sm",
-            feedback.tone === "ok"
-              ? "border-ornament-gold/40 text-foreground"
-              : "border-accent-crimson-bright/40 text-accent-crimson-bright",
-          )}
-        >
-          {feedback.text}
-        </p>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <VelvetCard className="h-fit">
-          <div className="space-y-5">
-            <h2 className="font-display text-xl text-foreground">Conexão</h2>
-
-            <StatusLine
-              done={bot.missingCredentialKeys.length === 0}
-              title="Credenciais"
-              text={
-                bot.missingCredentialKeys.length === 0
-                  ? "Configuradas no servidor (nunca aparecem aqui)."
-                  : `Faltam na Vercel: ${bot.missingCredentialKeys.join(", ")}.`
-              }
-            />
-
-            <StatusLine
-              done={Boolean(settings?.guild_id)}
-              title="Servidor"
-              text={
-                settings?.guild_id
-                  ? [
-                      settings.guild_name ?? settings.guild_id,
-                      settings.connected_by_discord_username ? `por @${settings.connected_by_discord_username}` : null,
-                      settings.connected_at ? `em ${formatDateTime(settings.connected_at)}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" ")
-                  : "Entre com sua conta do Discord e escolha o servidor. O bot é adicionado na mesma tela."
-              }
-            />
-
-            {bot.credentials ? (
-              <a
-                href={OAUTH_CONNECT_PATH}
-                className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-3 text-[0.8rem] font-medium text-foreground transition-colors hover:border-ornament-gold/60"
-              >
-                <RefreshCw className="size-3.5" aria-hidden="true" />
-                {settings?.guild_id ? "Reconectar com Discord" : "Conectar com Discord"}
-              </a>
-            ) : null}
-
-            <details className="text-xs text-ink-muted">
-              <summary className="cursor-pointer hover:text-foreground">Endereço de retorno do OAuth</summary>
-              <p className="mt-2">Cadastre em Developer Portal → OAuth2 → Redirects:</p>
-              <p className="mt-1 break-all font-mono text-foreground">{redirectUri}</p>
-            </details>
-          </div>
-        </VelvetCard>
-
-        <VelvetCard>
-          <h2 className="font-display text-xl text-foreground">Canais e cargos</h2>
-          <p className="mt-1 mb-5 text-sm text-ink-muted">
-            O que fica salvo aqui vale até alguém mudar — reconectar o mesmo servidor não apaga nada.
-          </p>
-          {bot.structure ? (
-            <NarrationBotSettingsForm
-              categories={bot.structure.categories}
-              textChannels={bot.structure.textChannels}
-              roles={bot.structure.roles}
-              current={{
-                categoryId: settings?.narration_category_id ?? null,
-                panelChannelId: settings?.panel_channel_id ?? null,
-                narratorRoleIds: settings?.narrator_role_ids ?? [],
-              }}
-            />
-          ) : bot.structureError ? (
-            <p className="text-sm text-accent-crimson-bright">
-              Não consegui ler o servidor. O bot pode ter sido removido — use Reconectar com Discord.
-            </p>
-          ) : (
-            <p className="text-sm text-ink-muted">Disponível depois de conectar o servidor.</p>
-          )}
-        </VelvetCard>
-
-        <VelvetCard>
-          <h2 className="font-display text-xl text-foreground">Darkgram</h2>
-          <p className="mt-1 mb-5 text-sm text-ink-muted">Para onde vão os posts da rede social dos personagens.</p>
-          {bot.structure ? (
-            <DarkgramChannelForm textChannels={bot.structure.textChannels} current={settings?.darkgram_channel_id ?? null} />
-          ) : (
-            <p className="text-sm text-ink-muted">Disponível depois de conectar o servidor.</p>
-          )}
-        </VelvetCard>
-      </div>
-    </div>
-  );
-}
-
-function StatusLine({ done, title, text }: { done: boolean; title: string; text: string }) {
-  const Icon = done ? CheckCircle2 : CircleDashed;
-  return (
-    <div className="flex gap-3">
-      <Icon
-        className={cn("mt-0.5 size-4 shrink-0", done ? "text-ornament-gold" : "text-ink-muted")}
-        aria-hidden="true"
-      />
-      <div>
-        <p className="text-sm text-foreground">
-          {title}
-          <span className="sr-only">{done ? " — concluído" : " — pendente"}</span>
-        </p>
-        <p className="text-xs text-ink-muted">{text}</p>
-      </div>
     </div>
   );
 }

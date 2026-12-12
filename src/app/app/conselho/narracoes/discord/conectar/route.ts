@@ -16,7 +16,7 @@ export async function GET() {
   const credentials = getDiscordCredentials();
   const siteUrl = await getSiteUrl();
   if (!credentials) {
-    return NextResponse.redirect(`${siteUrl}/app/conselho/narracoes?aba=configuracao&discord=sem-credenciais`);
+    return NextResponse.redirect(`${siteUrl}/app/conselho/bots?aba=conexao&discord=sem-credenciais`);
   }
 
   const state = crypto.randomUUID();

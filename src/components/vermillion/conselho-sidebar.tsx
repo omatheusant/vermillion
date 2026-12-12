@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
   LibraryBig,
   Drama,
+  Bot,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: "/app/conselho/lista-de-espera", label: "Lista de Espera", icon: UserPlus },
   { href: "/app/conselho/acervo", label: "O Acervo", icon: LibraryBig },
   { href: "/app/conselho/narracoes", label: "Narrações", icon: Drama },
+  { href: "/app/conselho/bots", label: "Bots", icon: Bot },
   { href: "/app/conselho/npcs", label: "NPCs", icon: Ghost },
   { href: "/app/conselho/atividade", label: "Atividade", icon: History },
   { href: "/app/conselho/configuracao", label: "Configuração", icon: SlidersHorizontal },

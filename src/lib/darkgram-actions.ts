@@ -208,7 +208,7 @@ export async function deletePostAction(postId: string): Promise<DarkgramActionSt
   const ctx = await requireContext();
   const { data: post } = await ctx.supabase
     .from("social_posts")
-    .select("id, discord_channel_id, discord_message_id")
+    .select("id, discord_channel_id, discord_message_id, discord_webhook_id")
     .eq("id", postId)
     .maybeSingle();
   if (!post) return { error: "Post não encontrado." };
@@ -220,8 +220,8 @@ export async function deletePostAction(postId: string): Promise<DarkgramActionSt
   const paths = (media ?? []).map((m) => m.storage_path);
   if (paths.length) await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove(paths);
   if (post.discord_channel_id && post.discord_message_id) {
-    const { discord_channel_id, discord_message_id } = post;
-    after(() => deleteDarkgramDiscordMessage(discord_channel_id, discord_message_id));
+    const { discord_channel_id, discord_message_id, discord_webhook_id } = post;
+    after(() => deleteDarkgramDiscordMessage(discord_channel_id, discord_message_id, discord_webhook_id));
   }
   revalidatePath("/app/darkgram", "layout");
   return { success: true };
@@ -301,6 +301,6 @@ export async function saveDarkgramChannelAction(channelId: string): Promise<Dark
   }
   const { error } = await supabase.from("discord_bot_settings").update({ darkgram_channel_id: channelId || null }).eq("id", true);
   if (error) return { error: "Não foi possível salvar." };
-  revalidatePath("/app/conselho/narracoes");
+  revalidatePath("/app/conselho/bots");
   return { success: true };
 }

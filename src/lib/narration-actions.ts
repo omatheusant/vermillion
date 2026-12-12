@@ -21,6 +21,7 @@ export interface NarrationActionState {
 }
 
 const PANEL_PATH = "/app/conselho/narracoes";
+const BOTS_PANEL_PATH = "/app/conselho/bots";
 
 const kindSchema = z.enum(["npc", "scene"]);
 const itemSchema = z.object({
@@ -63,6 +64,7 @@ export async function createNarrationCatalogItemAction(
   if (error) return { error: error.code === "23505" ? duplicateMessage(kind.data) : "Não foi possível salvar." };
 
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }
 
@@ -85,6 +87,7 @@ export async function updateNarrationCatalogItemAction(
   if (error) return { error: error.code === "23505" ? duplicateMessage(parsedKind.data) : "Não foi possível salvar." };
 
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }
 
@@ -104,6 +107,7 @@ export async function setNarrationCatalogItemAvailabilityAction(
 
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }
 
@@ -120,6 +124,7 @@ export async function deleteNarrationCatalogItemAction(
 
   if (error) return { error: "Não foi possível remover." };
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }
 
@@ -146,6 +151,7 @@ async function publishPanel(
 
   await supabase.from("discord_bot_settings").update({ panel_message_id: messageId }).eq("id", true);
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }
 
@@ -221,6 +227,7 @@ export async function saveDiscordBotSettingsAction(input: BotSettingsInput): Pro
 
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }
 
@@ -266,5 +273,6 @@ export async function savePanelEmbedAction(
   if (options.publish) return publishPanel(supabase);
 
   revalidatePath(PANEL_PATH);
+  revalidatePath(BOTS_PANEL_PATH);
   return { success: true };
 }

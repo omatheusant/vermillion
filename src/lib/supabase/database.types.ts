@@ -1099,6 +1099,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      darkgram_discord_webhook: {
+        Row: {
+          channel_id: string;
+          id: boolean;
+          updated_at: string;
+          webhook_id: string;
+          webhook_token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel_id: string;
+          id?: boolean;
+          updated_at?: string;
+          webhook_id: string;
+          webhook_token: string;
+        };
+        Update: {
+          channel_id?: string;
+          id?: boolean;
+          updated_at?: string;
+          webhook_id?: string;
+          webhook_token?: string;
+        };
+        Relationships: [];
+      };
       discord_bot_settings: {
         Row: {
           connected_at: string | null;
@@ -2319,6 +2344,7 @@ export type Database = {
           discord_channel_id: string | null;
           discord_message_id: string | null;
           discord_status: string;
+          discord_webhook_id: string | null;
           id: string;
           profile_id: string;
           updated_at: string;
@@ -2331,6 +2357,7 @@ export type Database = {
           discord_channel_id?: string | null;
           discord_message_id?: string | null;
           discord_status?: string;
+          discord_webhook_id?: string | null;
           id?: string;
           profile_id: string;
           updated_at?: string;
@@ -2342,6 +2369,7 @@ export type Database = {
           discord_channel_id?: string | null;
           discord_message_id?: string | null;
           discord_status?: string;
+          discord_webhook_id?: string | null;
           id?: string;
           profile_id?: string;
           updated_at?: string;

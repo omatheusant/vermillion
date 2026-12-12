@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const expectedState = request.cookies.get(OAUTH_STATE_COOKIE)?.value;
 
   const finish = (status: string) => {
-    const response = NextResponse.redirect(`${siteUrl}/app/conselho/narracoes?aba=configuracao&discord=${status}`);
+    const response = NextResponse.redirect(`${siteUrl}/app/conselho/bots?aba=conexao&discord=${status}`);
     response.cookies.set(OAUTH_STATE_COOKIE, "", { path: OAUTH_COOKIE_PATH, maxAge: 0 });
     return response;
   };

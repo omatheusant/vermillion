@@ -5,7 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
  * Configuração do bot de narração em duas partes:
  * - credenciais (segredos) → só variável de ambiente, nunca banco/client;
  * - servidor, categoria, canal e cargo → tabela discord_bot_settings,
- *   escolhidos pelo Conselho no painel (/app/conselho/narracoes?aba=configuracao).
+ *   escolhidos pelo Conselho no painel (/app/conselho/bots).
  */
 const CREDENTIAL_KEYS = [
   "DISCORD_APPLICATION_ID",

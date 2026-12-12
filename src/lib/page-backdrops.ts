@@ -22,6 +22,7 @@ const CONSELHO_SUBPAGES = [
   "lista-de-espera",
   "acervo",
   "narracoes",
+  "bots",
   "npcs",
   "atividade",
   "configuracao",

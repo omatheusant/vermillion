@@ -184,8 +184,13 @@ export function listGuildRoles(credentials: { botToken: string }, guildId: strin
 
 const MANAGE_CHANNELS = 1 << 4;
 const MANAGE_ROLES = 1 << 28;
-/** Permissões pedidas ao adicionar o bot: criar/apagar canais e ajustar quem vê cada um. */
-export const BOT_INVITE_PERMISSIONS = (BigInt(MANAGE_CHANNELS | MANAGE_ROLES) | BigInt(PARTICIPANT)).toString();
+const MANAGE_WEBHOOKS = 1 << 29;
+/**
+ * Permissões pedidas ao adicionar o bot: criar/apagar canais e ajustar quem
+ * vê cada um; webhooks para o Darkgram postar com o nome e a foto do
+ * personagem (src/lib/discord/darkgram.ts).
+ */
+export const BOT_INVITE_PERMISSIONS = (BigInt(MANAGE_CHANNELS | MANAGE_ROLES | MANAGE_WEBHOOKS) | BigInt(PARTICIPANT)).toString();
 export const MANAGE_GUILD = BigInt(1 << 5);
 
 export function buildAuthorizeUrl(credentials: DiscordCredentials, redirectUri: string, state: string): string {
