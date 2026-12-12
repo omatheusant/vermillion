@@ -6,7 +6,6 @@ export interface SiteNavItem {
 /** Navegação de visitante — mesma em todas as páginas públicas. */
 export const PUBLIC_NAV: SiteNavItem[] = [
   { label: "O Códice", href: "/codice" },
-  { label: "Lista de espera", href: "/lista-de-espera" },
 ];
 
 /** Navegação de quem tem sessão — mesma em todas as páginas logadas. */
