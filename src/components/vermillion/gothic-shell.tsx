@@ -4,7 +4,9 @@ import { VermillionWordmark } from "@/components/vermillion/vermillion-wordmark"
 import { SiteHeader } from "@/components/vermillion/shell/site-header";
 import { PageBackdrop } from "@/components/vermillion/page-backdrop";
 import { PublicActions } from "@/components/vermillion/shell/public-actions";
-import { DISCORD_INVITE_URL, PUBLIC_NAV, type SiteNavItem } from "@/lib/site-nav";
+import { AccountActions } from "@/components/vermillion/auth/account-actions";
+import { APP_NAV, DISCORD_INVITE_URL, PUBLIC_NAV, type SiteNavItem } from "@/lib/site-nav";
+import { createClient } from "@/lib/supabase/server";
 
 export type GothicShellNavItem = SiteNavItem;
 
@@ -14,13 +16,15 @@ export type GothicShellNavItem = SiteNavItem;
  * este shell, nunca um layout corporativo genérico
  * (docs/DESIGN_SYSTEM.md).
  *
- * Sem `navItems`, usa a navegação pública; sem `actions`, mostra
- * "Entrar"/"Meu Grimório" conforme a sessão. `bare` esconde as ações
- * (telas de autenticação, onde "Entrar" seria redundante).
+ * Sem `navItems`, a navegação segue a sessão: quem está logado vê o
+ * mesmo topo da área logada (Início, Grimório, Acervo, Códice e conta)
+ * também nas páginas públicas, e o visitante vê o menu público com
+ * "Entrar". `bare` esconde as ações (telas de autenticação, onde
+ * "Entrar" seria redundante).
  */
-export function GothicShell({
+export async function GothicShell({
   children,
-  navItems = PUBLIC_NAV,
+  navItems,
   actions,
   bare = false,
   homeHref,
@@ -31,7 +35,21 @@ export function GothicShell({
   bare?: boolean;
   homeHref?: string;
 }) {
-  const resolvedActions = bare ? null : (actions ?? <PublicActions />);
+  let resolvedNav = navItems ?? PUBLIC_NAV;
+  let resolvedActions: ReactNode = bare ? null : (actions ?? <PublicActions />);
+  let resolvedHome = homeHref;
+
+  if (!navItems && !bare) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      resolvedNav = APP_NAV;
+      resolvedActions = actions ?? <AccountActions />;
+      resolvedHome = homeHref ?? "/app";
+    }
+  }
 
   return (
     <div className="page-vignette relative isolate flex min-h-screen flex-col">
@@ -42,7 +60,7 @@ export function GothicShell({
       >
         Pular para o conteúdo
       </a>
-      <SiteHeader navItems={navItems} actions={resolvedActions} homeHref={homeHref} />
+      <SiteHeader navItems={resolvedNav} actions={resolvedActions} homeHref={resolvedHome} />
 
       <main id="conteudo" className="relative flex-1 pt-16">
         {children}
