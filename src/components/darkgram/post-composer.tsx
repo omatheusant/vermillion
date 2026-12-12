@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
+import { MentionField } from "@/components/darkgram/mention-field";
 import { createClient } from "@/lib/supabase/client";
 import { createPostAction } from "@/lib/darkgram-actions";
 import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_POST_IMAGES, type DarkgramProfile } from "@/lib/darkgram-types";
@@ -297,12 +298,13 @@ export function PostComposer({ profile }: { profile: DarkgramProfile }) {
           <label htmlFor={captionId} className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
             Legenda
           </label>
-          <textarea
+          <MentionField
+            multiline
             id={captionId}
             value={caption}
-            onChange={(e) => setCaption(e.target.value.slice(0, MAX_CAPTION))}
+            onChange={(v) => setCaption(v.slice(0, MAX_CAPTION))}
             rows={5}
-            placeholder="O que a noite de hoje mostrou?"
+            placeholder="O que a noite de hoje mostrou? Use @ para marcar e # para tags."
             className={cn(fieldInputClassName, "mt-1.5 resize-y leading-relaxed")}
           />
           <p className="mt-1 text-right text-xs text-ink-muted tabular">

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { ReportDialog } from "@/components/darkgram/report-dialog";
+import { RichCaption } from "@/components/darkgram/rich-caption";
 import { deletePostAction, toggleLikeAction } from "@/lib/darkgram-actions";
 import { relativeTime, type DarkgramPost } from "@/lib/darkgram-types";
 import { cn } from "@/lib/utils";
@@ -184,7 +185,7 @@ export function PostCard({
             <Link href={`/app/darkgram/u/${post.author.handle}`} className="mr-1.5 font-medium text-foreground">
               {post.author.handle}
             </Link>
-            {longCaption && !expanded ? `${caption.slice(0, 140).trimEnd()}… ` : caption}
+            <RichCaption text={longCaption && !expanded ? `${caption.slice(0, 140).trimEnd()}… ` : caption} />
             {longCaption && !expanded ? (
               <button type="button" onClick={() => setExpanded(true)} className="text-ink-muted hover:text-foreground">
                 mais

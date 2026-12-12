@@ -9,7 +9,12 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Notificações" };
 
-const VERB = { like: "curtiu seu post", comment: "comentou:", follow: "começou a seguir você" } as const;
+const VERB = {
+  like: "curtiu seu post",
+  comment: "comentou:",
+  follow: "começou a seguir você",
+  mention: "mencionou você",
+} as const;
 
 /** Notificações do perfil ativo. Abrir a página marca tudo como lido. */
 export default async function NotificacoesPage() {
@@ -45,7 +50,7 @@ export default async function NotificacoesPage() {
                 <Link href={href} className="min-w-0 flex-1 text-sm leading-snug">
                   <span className="font-medium text-foreground">{n.actor.handle}</span>{" "}
                   <span className="text-ink-ivory/80">{VERB[n.kind]}</span>
-                  {n.kind === "comment" && n.commentPreview ? <span className="text-ink-ivory/80"> {n.commentPreview.slice(0, 90)}</span> : null}
+                  {(n.kind === "comment" || n.kind === "mention") && n.commentPreview ? <span className="text-ink-ivory/80"> {n.commentPreview.slice(0, 90)}</span> : null}
                   <span className="ml-1.5 text-xs text-ink-muted">{relativeTime(n.createdAt)}</span>
                 </Link>
                 {n.postThumb ? (

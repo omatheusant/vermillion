@@ -491,3 +491,14 @@ export async function resolveReportAction(reportId: string, action: "remove" | "
   revalidatePath("/app/conselho/darkgram");
   return { success: true };
 }
+
+// ---------------------------------------------------------------
+// Autocompletar @ (fase 3)
+// ---------------------------------------------------------------
+
+export async function suggestMentionsAction(q: string) {
+  const ctx = await requireContext();
+  const { suggestMentions } = await import("@/lib/darkgram");
+  const profiles = await suggestMentions(ctx, q.slice(0, 30));
+  return profiles.map((p) => ({ id: p.id, handle: p.handle, displayName: p.displayName, avatarUrl: p.avatarUrl, memorial: p.memorial }));
+}

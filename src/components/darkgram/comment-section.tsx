@@ -6,6 +6,8 @@ import { useState, useTransition } from "react";
 import { Flag, Trash2 } from "lucide-react";
 import { ReportDialog } from "@/components/darkgram/report-dialog";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
+import { RichCaption } from "@/components/darkgram/rich-caption";
+import { MentionField } from "@/components/darkgram/mention-field";
 import { addCommentAction, deleteCommentAction } from "@/lib/darkgram-actions";
 import { MAX_COMMENT, relativeTime, type DarkgramComment, type DarkgramProfile } from "@/lib/darkgram-types";
 
@@ -55,7 +57,7 @@ export function CommentSection({
                   <Link href={`/app/darkgram/u/${c.author.handle}`} className="mr-1.5 font-medium text-foreground">
                     {c.author.handle}
                   </Link>
-                  {c.body}
+                  <RichCaption text={c.body} />
                 </p>
                 <time dateTime={c.createdAt} className="text-xs text-ink-muted">
                   {relativeTime(c.createdAt)}
@@ -98,9 +100,9 @@ export function CommentSection({
           <DarkgramAvatar profile={active} size="xs" />
           <label className="min-w-0 flex-1">
             <span className="sr-only">Comentar como @{active.handle}</span>
-            <input
+            <MentionField
               value={body}
-              onChange={(e) => setBody(e.target.value.slice(0, MAX_COMMENT))}
+              onChange={(v) => setBody(v.slice(0, MAX_COMMENT))}
               placeholder={`Comentar como @${active.handle}…`}
               className="w-full bg-transparent py-1.5 text-sm text-foreground outline-none placeholder:text-ink-muted/70"
             />

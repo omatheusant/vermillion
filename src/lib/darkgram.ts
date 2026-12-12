@@ -11,6 +11,7 @@ import {
   type DarkgramNotification,
   type DarkgramPost,
   type DarkgramProfile,
+  type DarkgramStats,
   type DarkgramStoryGroup,
 } from "@/lib/darkgram-types";
 
@@ -304,7 +305,7 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
 }
 
 export async function searchProfiles(ctx: DarkgramContext, q: string): Promise<DarkgramProfile[]> {
-  const term = q.trim().replace(/[%_,()]/g, "");
+  const term = q.trim().replace(/^@/, "").replace(/[%_,()]/g, "");
   let query = ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).eq("chronicle_id", ctx.chronicleId).order("display_name").limit(40);
   if (term) query = query.or(`handle.ilike.%${term}%,display_name.ilike.%${term}%`);
   const { data } = await query;
@@ -544,4 +545,47 @@ export async function getReports(ctx: DarkgramContext, status: "open" | "closed"
       target,
     };
   });
+}
+
+// ---------------------------------------------------------------
+// #tags e estatísticas (fase 3)
+// ---------------------------------------------------------------
+
+export async function getPostsByTag(ctx: DarkgramContext, tag: string) {
+  const { data: tagged } = await ctx.supabase
+    .from("social_post_tags")
+    .select("post_id")
+    .eq("chronicle_id", ctx.chronicleId)
+    .eq("tag", tag.toLowerCase())
+    .order("created_at", { ascending: false })
+    .limit(90);
+  const ids = (tagged ?? []).map((t) => t.post_id);
+  if (ids.length === 0) return [];
+  const { data } = await ctx.supabase
+    .from("social_posts")
+    .select("id, profile_id, caption, created_at")
+    .in("id", ids)
+    .order("created_at", { ascending: false });
+  return hydratePosts(ctx, data ?? []);
+}
+
+export async function getTrendingTags(ctx: DarkgramContext, limit = 12) {
+  const { data } = await ctx.supabase.rpc("darkgram_trending_tags", { p_chronicle_id: ctx.chronicleId, p_limit: limit });
+  return (data ?? []).map((t) => ({ tag: t.tag, posts: Number(t.posts) }));
+}
+
+/** Perfis para sugerir no @ (autocompletar). */
+export async function suggestMentions(ctx: DarkgramContext, q: string) {
+  const term = q.trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
+  let query = ctx.supabase.from("social_profiles").select(PROFILE_COLUMNS).eq("chronicle_id", ctx.chronicleId).order("handle").limit(6);
+  if (term) query = query.or(`handle.ilike.${term}%,display_name.ilike.%${term}%`);
+  const { data } = await query;
+  return hydrateProfiles(ctx.supabase, data ?? []);
+}
+
+export async function getDarkgramStats(ctx: DarkgramContext): Promise<DarkgramStats | null> {
+  if (!ctx.isStaff) return null;
+  const { data, error } = await ctx.supabase.rpc("darkgram_stats", { p_chronicle_id: ctx.chronicleId });
+  if (error || !data) return null;
+  return data as unknown as DarkgramStats;
 }

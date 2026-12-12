@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Search } from "lucide-react";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { PostGrid } from "@/components/darkgram/post-grid";
-import { getDarkgramContext, getExplore, searchProfiles } from "@/lib/darkgram";
+import { getDarkgramContext, getExplore, getTrendingTags, searchProfiles } from "@/lib/darkgram";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +14,15 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   if (!ctx) notFound();
   const { q = "" } = await searchParams;
   const query = q.trim().slice(0, 60);
+  // "#tag" na busca abre a página da tag.
+  const tagQuery = query.match(/^#([\p{L}\p{N}_]{1,50})$/u);
+  if (tagQuery) redirect(`/app/darkgram/tag/${encodeURIComponent(tagQuery[1].toLowerCase())}`);
 
-  const [profiles, posts] = await Promise.all([query ? searchProfiles(ctx, query) : Promise.resolve([]), query ? Promise.resolve([]) : getExplore(ctx)]);
+  const [profiles, posts, trending] = await Promise.all([
+    query ? searchProfiles(ctx, query) : Promise.resolve([]),
+    query ? Promise.resolve([]) : getExplore(ctx),
+    query ? Promise.resolve([]) : getTrendingTags(ctx),
+  ]);
 
   return (
     <div className="mx-auto max-w-[935px]">
@@ -24,7 +31,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
           Buscar perfis por nome ou @
         </label>
         <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" />
-        <input id="busca" name="q" type="search" defaultValue={query} placeholder="Buscar perfis por nome ou @" className={cn(fieldInputClassName, "pl-9")} />
+        <input id="busca" name="q" type="search" defaultValue={query} placeholder="Buscar perfis por nome, @ ou #tag" className={cn(fieldInputClassName, "pl-9")} />
       </form>
 
       {query ? (
@@ -53,6 +60,25 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
         </section>
       ) : (
         <div className="mt-8">
+          {trending.length > 0 ? (
+            <nav aria-label="Tags em alta" className="mb-6">
+              <p className="font-badge text-[0.65rem] uppercase tracking-[0.12em] text-ink-muted">Em alta</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {trending.map((t) => (
+                  <li key={t.tag}>
+                    <Link
+                      href={`/app/darkgram/tag/${encodeURIComponent(t.tag)}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm text-foreground transition-colors hover:border-ornament-gold/50"
+                    >
+                      <span className="text-ornament-gold">#</span>
+                      {t.tag}
+                      <span className="text-xs text-ink-muted tabular">{t.posts}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
           {posts.length === 0 ? (
             <p className="py-16 text-center text-sm text-ink-muted">Nenhum post na crônica ainda.</p>
           ) : (

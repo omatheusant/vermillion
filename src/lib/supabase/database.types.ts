@@ -2409,6 +2409,43 @@ export type Database = {
           },
         ];
       };
+      social_post_tags: {
+        Row: {
+          chronicle_id: string;
+          created_at: string;
+          post_id: string;
+          tag: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chronicle_id: string;
+          created_at?: string;
+          post_id: string;
+          tag: string;
+        };
+        Update: {
+          chronicle_id?: string;
+          created_at?: string;
+          post_id?: string;
+          tag?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "social_post_tags_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_post_tags_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "social_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       social_posts: {
         Row: {
           caption: string | null;
@@ -3051,6 +3088,14 @@ export type Database = {
           profile_id: string;
         }[];
       };
+      darkgram_stats: { Args: { p_chronicle_id: string }; Returns: Json };
+      darkgram_trending_tags: {
+        Args: { p_chronicle_id: string; p_limit?: number };
+        Returns: {
+          posts: number;
+          tag: string;
+        }[];
+      };
       export_character_json: { Args: { p_character_id: string }; Returns: Json };
       grant_narrator_power: {
         Args: {
@@ -3490,6 +3535,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      social_extract: { Args: { p_prefix: string; p_text: string }; Returns: string[] };
       staff_archive_character: {
         Args: { p_character_id: string; p_justification: string };
         Returns: {
@@ -3572,7 +3618,7 @@ export type Database = {
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
       review_event_action: "submitted" | "approved" | "changes_requested" | "published";
-      social_notification_kind: "like" | "comment" | "follow";
+      social_notification_kind: "like" | "comment" | "follow" | "mention";
       social_report_reason: "ooc" | "inappropriate" | "harassment" | "spam" | "other";
       social_report_status: "open" | "resolved" | "dismissed";
       social_report_target: "post" | "comment" | "story" | "profile";
@@ -3714,7 +3760,7 @@ export const Constants = {
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],
       review_event_action: ["submitted", "approved", "changes_requested", "published"],
-      social_notification_kind: ["like", "comment", "follow"],
+      social_notification_kind: ["like", "comment", "follow", "mention"],
       social_report_reason: ["ooc", "inappropriate", "harassment", "spam", "other"],
       social_report_status: ["open", "resolved", "dismissed"],
       social_report_target: ["post", "comment", "story", "profile"],

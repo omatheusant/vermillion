@@ -97,7 +97,7 @@ export interface DarkgramStoryGroup {
 
 export interface DarkgramNotification {
   id: string;
-  kind: "like" | "comment" | "follow";
+  kind: "like" | "comment" | "follow" | "mention";
   actor: DarkgramProfile;
   postId: string | null;
   postThumb: string | null;
@@ -116,3 +116,19 @@ export const REPORT_REASONS = {
 
 export type ReportReason = keyof typeof REPORT_REASONS;
 export type ReportTarget = "post" | "comment" | "story" | "profile";
+
+export interface DarkgramStats {
+  profiles: number;
+  npc_profiles: number;
+  posts: number;
+  posts_7d: number;
+  comments: number;
+  likes: number;
+  follows: number;
+  stories_active: number;
+  reports_open: number;
+  discord_failed: number;
+  daily: { day: string; posts: number; comments: number }[];
+  top_profiles: { handle: string; display_name: string; posts: number; likes_received: number; followers: number }[];
+  top_tags: { tag: string; posts: number }[];
+}

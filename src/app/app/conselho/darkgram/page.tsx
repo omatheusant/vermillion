@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportQueue } from "@/components/darkgram/report-queue";
 import { requireCouncilStaff } from "@/lib/council";
-import { getDarkgramContext, getReports } from "@/lib/darkgram";
+import { getDarkgramContext, getDarkgramStats, getReports } from "@/lib/darkgram";
+import { DarkgramStatsPanel } from "@/components/darkgram/darkgram-stats";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Darkgram — moderação" };
@@ -13,19 +14,23 @@ export default async function ConselhoDarkgramPage({ searchParams }: { searchPar
   const ctx = await getDarkgramContext();
   if (!ctx) notFound();
   const { aba } = await searchParams;
-  const tab = aba === "fechadas" ? "closed" : "open";
-  const reports = await getReports(ctx, tab);
+  const tab = aba === "fechadas" ? "closed" : aba === "estatisticas" ? "stats" : "open";
+  const [reports, stats] = await Promise.all([
+    tab === "stats" ? Promise.resolve([]) : getReports(ctx, tab),
+    tab === "stats" ? getDarkgramStats(ctx) : Promise.resolve(null),
+  ]);
 
   return (
     <div>
       <h1 className="font-display text-3xl text-foreground md:text-4xl">Darkgram</h1>
       <p className="mt-1 text-sm text-ink-muted">
-        Denúncias de posts, comentários, stories e perfis. Quem foi denunciado não sabe quem denunciou.
+        Moderação e números da rede social dos personagens. Quem foi denunciado não sabe quem denunciou.
       </p>
       <nav aria-label="Denúncias" className="mt-6 flex gap-1 border-b border-border">
         {[
-          ["open", "Abertas", "/app/conselho/darkgram"],
+          ["open", "Denúncias abertas", "/app/conselho/darkgram"],
           ["closed", "Fechadas", "/app/conselho/darkgram?aba=fechadas"],
+          ["stats", "Estatísticas", "/app/conselho/darkgram?aba=estatisticas"],
         ].map(([key, label, href]) => (
           <Link
             key={key}
@@ -41,7 +46,11 @@ export default async function ConselhoDarkgramPage({ searchParams }: { searchPar
         ))}
       </nav>
       <div className="mt-6">
-        <ReportQueue reports={reports} closed={tab === "closed"} />
+        {tab === "stats" ? (
+          stats ? <DarkgramStatsPanel stats={stats} /> : <p className="text-sm text-ink-muted">Não foi possível carregar as estatísticas.</p>
+        ) : (
+          <ReportQueue reports={reports} closed={tab === "closed"} />
+        )}
       </div>
     </div>
   );
