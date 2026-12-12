@@ -16,8 +16,8 @@ export default async function NovoNpcPage() {
       </Link>
       <h1 className="mt-4 font-display text-4xl font-medium text-foreground md:text-5xl">Novo NPC</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-        A identidade, as imagens e as seções marcadas como públicas aparecem no Códice. Seções dos narradores e notas
-        ficam só aqui.
+        O cadastro aparece no Códice para os jogadores: dados básicos, imagens e uma descrição curta sem spoilers. Segredos,
+        ganchos e ficha ficam no site dos narradores.
       </p>
       <div className="mt-8">
         <NpcForm
@@ -30,13 +30,9 @@ export default async function NovoNpcPage() {
             clanId: "",
             domain: "",
             quote: "",
+            summary: "",
             status: "draft",
             sortOrder: 0,
-            publicSections: [
-              { title: "Personalidade", body: "" },
-              { title: "Influência e Reputação", body: "" },
-            ],
-            privateSections: [{ title: "História", body: "" }],
             portrait: null,
             vampirePortrait: null,
             gallery: [],

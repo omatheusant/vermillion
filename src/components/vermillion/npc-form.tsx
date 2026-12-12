@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowLeftRight, ArrowUp, Eye, ImagePlus, Lock, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { saveNpcAction, type NpcActionState } from "@/lib/npc-actions";
-import { NPC_GROUPS, NPC_GROUP_ORDER, type NpcGroup, type NpcSection } from "@/lib/npc-groups";
+import { MAX_NPC_SUMMARY, NPC_GROUPS, NPC_GROUP_ORDER, type NpcGroup } from "@/lib/npc-groups";
 import { cn } from "@/lib/utils";
 
 export interface NpcFormValues {
@@ -18,42 +18,13 @@ export interface NpcFormValues {
   clanId: string;
   domain: string;
   quote: string;
+  summary: string;
   status: "draft" | "published";
   sortOrder: number;
-  publicSections: NpcSection[];
-  privateSections: NpcSection[];
   portrait: { path: string; url: string } | null;
   vampirePortrait: { path: string; url: string } | null;
   gallery: { path: string; url: string }[];
 }
-
-type Visibility = "public" | "private";
-interface DraftSection {
-  key: string;
-  title: string;
-  body: string;
-  visibility: Visibility;
-}
-
-const VISIBILITY = {
-  public: {
-    label: "Público",
-    hint: "Aparece no Códice para todos.",
-    icon: Eye,
-    accent: "border-l-ornament-gold/70",
-    chip: "border-ornament-gold/50 text-ornament-gold",
-  },
-  private: {
-    label: "Só narradores",
-    hint: "Nunca sai do Conselho.",
-    icon: Lock,
-    accent: "border-l-accent-crimson-bright/70",
-    chip: "border-accent-crimson-bright/50 text-accent-crimson-bright",
-  },
-} as const;
-
-let keySeed = 0;
-const newKey = () => `s${++keySeed}`;
 
 const initialState: NpcActionState = {};
 
@@ -63,10 +34,7 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
   const [state, formAction] = useActionState(saveNpcAction, initialState);
   const [isPending, startTransition] = useTransition();
 
-  const [sections, setSections] = useState<DraftSection[]>(() => [
-    ...initial.publicSections.map((s) => ({ ...s, key: newKey(), visibility: "public" as const })),
-    ...initial.privateSections.map((s) => ({ ...s, key: newKey(), visibility: "private" as const })),
-  ]);
+  const [summary, setSummary] = useState(initial.summary);
   const [status, setStatus] = useState(initial.status);
   const [portrait, setPortrait] = useState<PortraitSlot>(() =>
     initial.portrait ? { kind: "existing", ...initial.portrait } : null,
@@ -85,25 +53,6 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
     if (state.success && state.id) router.push(`/app/conselho/npcs/${state.id}`);
   }, [state, router]);
 
-  const publicCount = sections.filter((s) => s.visibility === "public").length;
-  const privateCount = sections.length - publicCount;
-
-  function update(key: string, patch: Partial<DraftSection>) {
-    setSections((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
-  }
-  function move(index: number, delta: number) {
-    setSections((list) => {
-      const next = [...list];
-      const target = index + delta;
-      if (target < 0 || target >= next.length) return list;
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
-  }
-  function addSection(visibility: Visibility) {
-    setSections((list) => [...list, { key: newKey(), title: "", body: "", visibility }]);
-  }
-
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -117,9 +66,6 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
     newGallery.forEach((file) => data.append("gallery", file));
     data.set("status", status);
     data.set("keptGallery", JSON.stringify(keptGallery.map((g) => g.path)));
-    // Seções sugeridas que ficaram sem texto não são salvas.
-    const filled = sections.filter((s) => s.body.trim() !== "");
-    data.set("sections", JSON.stringify(filled.map(({ title, body, visibility }) => ({ title, body, visibility }))));
     startTransition(() => formAction(data));
   }
 
@@ -131,12 +77,14 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-8">
-          {/* Identidade — sempre pública */}
+          {/* Tudo aqui é público (Códice). Segredos ficam no site dos narradores. */}
           <fieldset className="rounded-sm border border-border/70 border-l-2 border-l-ornament-gold/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
             <legend className="sr-only">Identidade</legend>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-5">
               <h2 className="font-display text-2xl text-foreground">Identidade</h2>
-              <VisibilityChip visibility="public" />
+              <p className="mt-1 text-sm text-ink-muted">
+                Tudo aqui aparece no Códice para os jogadores. Segredos e ganchos ficam no site dos narradores.
+              </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
@@ -200,50 +148,27 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
             </div>
           </fieldset>
 
-          {/* Seções da ficha */}
-          <section aria-labelledby={`${formId}-sections`}>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id={`${formId}-sections`} className="font-display text-2xl text-foreground">
-                  Ficha
-                </h2>
-                <p className="mt-1 text-sm text-ink-muted">
-                  {publicCount} {publicCount === 1 ? "seção pública" : "seções públicas"} e {privateCount}{" "}
-                  só dos narradores
-                </p>
-              </div>
-            </div>
-
-            <ol className="mt-5 space-y-4">
-              {sections.map((section, index) => (
-                <SectionEditor
-                  key={section.key}
-                  section={section}
-                  index={index}
-                  total={sections.length}
-                  idPrefix={`${formId}-${section.key}`}
-                  onChange={(patch) => update(section.key, patch)}
-                  onMove={(delta) => move(index, delta)}
-                  onRemove={() => setSections((list) => list.filter((s) => s.key !== section.key))}
-                />
-              ))}
-            </ol>
-
-            {sections.length === 0 ? (
-              <p className="mt-5 rounded-sm border border-dashed border-border/70 px-6 py-10 text-center text-sm text-ink-muted">
-                Nenhuma seção ainda. Comece pela Personalidade, que costuma ser pública.
-              </p>
-            ) : null}
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => addSection("public")}>
-                <Plus className="size-3.5" /> Seção pública
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => addSection("private")}>
-                <Lock className="size-3.5" /> Seção dos narradores
-              </Button>
-            </div>
-          </section>
+          <fieldset className="rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
+            <legend className="sr-only">Descrição</legend>
+            <FormField label="Descrição" htmlFor={`${formId}-summary`}>
+              <textarea
+                id={`${formId}-summary`}
+                name="summary"
+                rows={5}
+                maxLength={MAX_NPC_SUMMARY}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Quem é, como se comporta e como é visto na cidade. Nada que os personagens não saberiam."
+                className={cn(fieldInputClassName, "resize-y leading-relaxed")}
+              />
+            </FormField>
+            <p className="mt-2 flex justify-between gap-3 text-xs text-ink-muted">
+              <span>Curta e sem spoilers: é o que qualquer jogador lê no Códice.</span>
+              <span className="tabular-nums">
+                {summary.length}/{MAX_NPC_SUMMARY}
+              </span>
+            </p>
+          </fieldset>
         </div>
 
         {/* Lateral: publicação e imagens */}
@@ -254,8 +179,8 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
             <div role="radiogroup" aria-label="Situação no Códice" className="mt-4 space-y-2">
               {(
                 [
-                  ["published", "Publicado", "Aparece no Códice com as seções públicas."],
-                  ["draft", "Rascunho", "Só o Conselho vê, inclusive as seções públicas."],
+                  ["published", "Publicado", "Aparece no Códice."],
+                  ["draft", "Rascunho", "Só o Conselho vê."],
                 ] as const
               ).map(([value, label, hint]) => (
                 <button
@@ -300,10 +225,7 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
 
           <fieldset className="rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm">
             <legend className="sr-only">Imagens</legend>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-xl text-foreground">Imagens</h2>
-              <VisibilityChip visibility="public" compact />
-            </div>
+            <h2 className="font-display text-xl text-foreground">Imagens</h2>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <PortraitSlotEditor
@@ -395,135 +317,6 @@ export function NpcForm({ initial, clans }: { initial: NpcFormValues; clans: { i
         </div>
       </div>
     </form>
-  );
-}
-
-function VisibilityChip({ visibility, compact = false }: { visibility: Visibility; compact?: boolean }) {
-  const def = VISIBILITY[visibility];
-  const Icon = def.icon;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-badge text-[0.6rem] uppercase tracking-[0.1em]",
-        def.chip,
-      )}
-    >
-      <Icon className="size-3" aria-hidden="true" />
-      {compact ? def.label : `${def.label} · ${def.hint}`}
-    </span>
-  );
-}
-
-function SectionEditor({
-  section,
-  index,
-  total,
-  idPrefix,
-  onChange,
-  onMove,
-  onRemove,
-}: {
-  section: DraftSection;
-  index: number;
-  total: number;
-  idPrefix: string;
-  onChange: (patch: Partial<DraftSection>) => void;
-  onMove: (delta: number) => void;
-  onRemove: () => void;
-}) {
-  const def = VISIBILITY[section.visibility];
-  return (
-    <li
-      className={cn(
-        "rounded-sm border border-border/70 border-l-2 bg-card/85 p-4 backdrop-blur-sm transition-colors md:p-5",
-        def.accent,
-        section.visibility === "private" && "bg-[color-mix(in_oklab,var(--accent-crimson-deep)_7%,var(--card))]",
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="radiogroup" aria-label={`Visibilidade da seção ${index + 1}`} className="inline-flex rounded-sm border border-border p-0.5">
-          {(Object.keys(VISIBILITY) as Visibility[]).map((v) => {
-            const option = VISIBILITY[v];
-            const Icon = option.icon;
-            const active = section.visibility === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => onChange({ visibility: v })}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-xs transition-colors",
-                  active ? (v === "public" ? "bg-ornament-gold/15 text-ornament-gold" : "bg-accent-crimson-deep/30 text-accent-crimson-bright") : "text-ink-muted hover:text-foreground",
-                )}
-              >
-                <Icon className="size-3" aria-hidden="true" />
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-        <span className="hidden text-xs text-ink-muted sm:inline">{def.hint}</span>
-        <div className="ml-auto flex items-center gap-1">
-          <IconButton label="Mover para cima" disabled={index === 0} onClick={() => onMove(-1)}>
-            <ArrowUp className="size-3.5" />
-          </IconButton>
-          <IconButton label="Mover para baixo" disabled={index === total - 1} onClick={() => onMove(1)}>
-            <ArrowDown className="size-3.5" />
-          </IconButton>
-          <IconButton label="Remover seção" onClick={onRemove}>
-            <X className="size-3.5" />
-          </IconButton>
-        </div>
-      </div>
-      <div className="mt-4 space-y-3">
-        <FormField label="Título da seção" htmlFor={`${idPrefix}-title`}>
-          <input
-            id={`${idPrefix}-title`}
-            value={section.title}
-            onChange={(e) => onChange({ title: e.target.value })}
-            placeholder="Ex.: Personalidade"
-            className={fieldInputClassName}
-          />
-        </FormField>
-        <FormField label="Texto" htmlFor={`${idPrefix}-body`}>
-          <textarea
-            id={`${idPrefix}-body`}
-            value={section.body}
-            onChange={(e) => onChange({ body: e.target.value })}
-            rows={Math.min(16, Math.max(5, Math.ceil(section.body.length / 90)))}
-            className={cn(fieldInputClassName, "resize-y leading-relaxed")}
-          />
-        </FormField>
-        <p className="text-xs text-ink-muted/80">Aceita **negrito**, *itálico*, listas começando com - e citações começando com &gt;.</p>
-      </div>
-    </li>
-  );
-}
-
-function IconButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex size-8 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-surface-wine hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
-    >
-      {children}
-    </button>
   );
 }
 

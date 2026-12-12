@@ -30,10 +30,9 @@ export default async function EditarNpcPage({ params }: { params: Promise<{ id: 
             clanId: npc.clanId ?? "",
             domain: npc.domain ?? "",
             quote: npc.quote ?? "",
+            summary: npc.summary ?? "",
             status: npc.status,
             sortOrder: npc.sortOrder,
-            publicSections: npc.sections,
-            privateSections: npc.privateSections,
             portrait: npc.portraitPath && npc.portraitUrl ? { path: npc.portraitPath, url: npc.portraitUrl } : null,
             vampirePortrait:
               npc.vampirePortraitPath && npc.vampirePortraitUrl

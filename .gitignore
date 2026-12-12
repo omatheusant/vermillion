@@ -55,3 +55,6 @@ docs/referencias/**/*.pdf
 next-env.d.ts
 # Contas de teste (scripts/test-accounts.mjs) — credenciais, nunca versionar
 scripts/.test-credentials.json
+
+# Backups locais de dados (podem conter segredos de NPC) — nunca versionar
+backups/

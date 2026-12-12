@@ -1652,6 +1652,7 @@ export type Database = {
           slug: string;
           sort_order: number;
           status: string;
+          summary: string | null;
           updated_at: string;
           vampire_portrait_path: string | null;
         };
@@ -1673,6 +1674,7 @@ export type Database = {
           slug: string;
           sort_order?: number;
           status?: string;
+          summary?: string | null;
           updated_at?: string;
           vampire_portrait_path?: string | null;
         };
@@ -1693,6 +1695,7 @@ export type Database = {
           slug?: string;
           sort_order?: number;
           status?: string;
+          summary?: string | null;
           updated_at?: string;
           vampire_portrait_path?: string | null;
         };
@@ -3517,15 +3520,17 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      save_npc: {
-        Args: {
-          p_chronicle_id: string;
-          p_npc_id: string;
-          p_private_sections: Json;
-          p_public: Json;
-        };
-        Returns: string;
-      };
+      save_npc:
+        | { Args: { p_chronicle_id: string; p_npc: Json; p_npc_id: string }; Returns: string }
+        | {
+            Args: {
+              p_chronicle_id: string;
+              p_npc_id: string;
+              p_private_sections: Json;
+              p_public: Json;
+            };
+            Returns: string;
+          };
       set_member_role: {
         Args: {
           p_chronicle_id: string;

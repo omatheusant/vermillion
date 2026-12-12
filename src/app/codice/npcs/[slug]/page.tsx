@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import { LoreDivider } from "@/components/vermillion/lore-divider";
-import { NpcRichText } from "@/components/vermillion/npc-rich-text";
 import { getPublishedNpcBySlug } from "@/lib/npcs";
 import { NPC_GROUPS } from "@/lib/npc-groups";
 
@@ -16,9 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * Verbete público do NPC. Lê só `npcs` publicados (getPublishedNpcBySlug);
- * seções dos narradores e notas moram em outras tabelas, fora do alcance
- * desta página.
+ * Verbete público do NPC: dados básicos, imagens e uma descrição curta
+ * sem spoilers. Segredos dos NPCs não moram neste site.
  */
 export default async function NpcPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -89,19 +87,10 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
               </blockquote>
             ) : null}
 
-            {npc.sections.length > 0 ? (
+            {npc.summary ? (
               <>
                 <LoreDivider className="my-12 max-w-xs" />
-                <div className="max-w-[68ch] space-y-12">
-                  {npc.sections.map((s, i) => (
-                    <section key={i} aria-labelledby={`secao-${i}`}>
-                      <h2 id={`secao-${i}`} className="font-display text-3xl text-foreground">
-                        {s.title}
-                      </h2>
-                      <NpcRichText body={s.body} className="mt-4" />
-                    </section>
-                  ))}
-                </div>
+                <p className="max-w-[68ch] whitespace-pre-line text-pretty text-lg leading-relaxed text-foreground">{npc.summary}</p>
               </>
             ) : null}
           </article>

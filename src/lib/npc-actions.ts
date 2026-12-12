@@ -4,20 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireCouncilStaff } from "@/lib/council";
 import { detectImageType, MAX_PORTRAIT_BYTES } from "@/lib/media";
-import { isNpcGroup, NPC_BUCKET } from "@/lib/npc-groups";
-import type { NpcNoteCategory } from "@/lib/note-categories";
+import { isNpcGroup, MAX_NPC_SUMMARY, NPC_BUCKET } from "@/lib/npc-groups";
 
 export interface NpcActionState {
   error?: string;
   success?: boolean;
   id?: string;
 }
-
-const sectionSchema = z.object({
-  title: z.string().trim().min(1, "Toda seção precisa de um título.").max(120),
-  body: z.string().trim().min(1, "Toda seção precisa de texto.").max(20000),
-  visibility: z.enum(["public", "private"]),
-});
 
 const npcSchema = z.object({
   npcId: z.uuid().nullable(),
@@ -27,9 +20,9 @@ const npcSchema = z.object({
   clanId: z.string().trim(),
   domain: z.string().trim().max(200),
   quote: z.string().trim().max(600),
+  summary: z.string().trim().max(MAX_NPC_SUMMARY, `A descrição pode ter até ${MAX_NPC_SUMMARY} caracteres.`),
   status: z.enum(["draft", "published"]),
   sortOrder: z.coerce.number().int().min(0).max(9999),
-  sections: z.array(sectionSchema).max(40),
   keptGallery: z.array(z.string()).max(12),
   /** Caminho já existente a manter em cada vaga ("" = vazia). Permite inverter as duas artes. */
   portraitKeep: z.string(),
@@ -68,9 +61,9 @@ async function readImage(file: FormDataEntryValue | null) {
 }
 
 /**
- * Cria ou edita um NPC. As imagens sobem antes; o verbete público e a
- * parte só dos narradores são gravados juntos pela função save_npc
- * (ADR 0007). Qualquer falha depois do upload remove os arquivos novos;
+ * Cria ou edita o cadastro de um NPC (só dados públicos — segredos ficam
+ * no site dos narradores). As imagens sobem antes; o cadastro é gravado
+ * pela função save_npc. Qualquer falha depois do upload remove os arquivos novos;
  * arquivos substituídos só saem depois que o banco confirmou.
  */
 export async function saveNpcAction(_prev: NpcActionState, formData: FormData): Promise<NpcActionState> {
@@ -82,9 +75,9 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
     clanId: formData.get("clanId") ?? "",
     domain: formData.get("domain") ?? "",
     quote: formData.get("quote") ?? "",
+    summary: formData.get("summary") ?? "",
     status: formData.get("status") ?? "draft",
     sortOrder: formData.get("sortOrder") || 0,
-    sections: parseJson(formData.get("sections"), []),
     keptGallery: parseJson(formData.get("keptGallery"), []),
     portraitKeep: String(formData.get("portraitKeep") ?? ""),
     vampireKeep: String(formData.get("vampireKeep") ?? ""),
@@ -155,13 +148,6 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
     return { error: "Falha ao enviar as imagens. Tente novamente." };
   }
 
-  const publicSections = input.sections
-    .filter((s) => s.visibility === "public")
-    .map(({ title, body }) => ({ title, body }));
-  const privateSections = input.sections
-    .filter((s) => s.visibility === "private")
-    .map(({ title, body }) => ({ title, body }));
-
   const baseSlug = current && current.name === input.name ? current.slug : slugify(input.name);
   let slug = baseSlug;
   let savedId: string | null = null;
@@ -169,7 +155,7 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
     const { data, error } = await supabase.rpc("save_npc", {
       p_npc_id: id,
       p_chronicle_id: chronicle.id,
-      p_public: {
+      p_npc: {
         slug,
         name: input.name,
         role: input.role,
@@ -177,14 +163,13 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
         clan_id: input.clanId,
         domain: input.domain,
         quote: input.quote,
-        public_sections: publicSections,
+        summary: input.summary,
         portrait_path: portraitPath ?? "",
         vampire_portrait_path: vampirePath ?? "",
         gallery_paths: [...keptGallery, ...newGallery],
         status: input.status,
         sort_order: input.sortOrder,
       },
-      p_private_sections: privateSections,
     });
     if (!error) {
       savedId = data;
@@ -219,7 +204,7 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
   return { success: true, id: savedId };
 }
 
-/** Apaga o NPC (notas e parte privada vão junto, em cascata) e as imagens. */
+/** Apaga o NPC e as imagens. */
 export async function deleteNpcAction(npcId: string): Promise<NpcActionState> {
   const { supabase } = await requireCouncilStaff();
   const { data: npc } = await supabase.from("npcs").select("slug").eq("id", npcId).maybeSingle();
@@ -234,47 +219,5 @@ export async function deleteNpcAction(npcId: string): Promise<NpcActionState> {
   revalidatePath("/app/conselho/npcs");
   revalidatePath("/codice/npcs");
   revalidatePath(`/codice/npcs/${npc.slug}`);
-  return { success: true };
-}
-
-// ---------------------------------------------------------------
-// Notas dos narradores (npc_notes / npc_note_entries — staff-only)
-// ---------------------------------------------------------------
-
-export async function addNpcNoteAction(
-  npcId: string,
-  input: { category: NpcNoteCategory; title: string; body: string },
-): Promise<NpcActionState> {
-  if (input.body.trim().length === 0) return { error: "A nota não pode ficar vazia." };
-  const { supabase, user, chronicle } = await requireCouncilStaff();
-  const { error } = await supabase.from("npc_notes").insert({
-    chronicle_id: chronicle.id,
-    npc_id: npcId,
-    author_id: user.id,
-    category: input.category,
-    title: input.title.trim() || null,
-    body: input.body,
-  });
-  if (error) return { error: error.message };
-  revalidatePath(`/app/conselho/npcs/${npcId}`);
-  return { success: true };
-}
-
-export async function addNpcNoteEntryAction(npcId: string, noteId: string, body: string): Promise<NpcActionState> {
-  if (body.trim().length === 0) return { error: "A atualização não pode ficar vazia." };
-  const { supabase, user, chronicle } = await requireCouncilStaff();
-  const { error } = await supabase
-    .from("npc_note_entries")
-    .insert({ chronicle_id: chronicle.id, note_id: noteId, author_id: user.id, body });
-  if (error) return { error: error.message };
-  revalidatePath(`/app/conselho/npcs/${npcId}`);
-  return { success: true };
-}
-
-export async function deleteNpcNoteAction(npcId: string, noteId: string): Promise<NpcActionState> {
-  const { supabase } = await requireCouncilStaff();
-  const { error } = await supabase.from("npc_notes").delete().eq("id", noteId);
-  if (error) return { error: error.message };
-  revalidatePath(`/app/conselho/npcs/${npcId}`);
   return { success: true };
 }

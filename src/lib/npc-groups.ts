@@ -21,18 +21,8 @@ export function isNpcGroup(value: string): value is NpcGroup {
   return value in NPC_GROUPS;
 }
 
-export interface NpcSection {
-  title: string;
-  body: string;
-}
-
-/** Seção vinda do banco (jsonb) — descarta qualquer coisa fora do formato. */
-export function parseSections(value: unknown): NpcSection[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter((s): s is NpcSection => !!s && typeof s === "object" && typeof s.title === "string" && typeof s.body === "string")
-    .map((s) => ({ title: s.title, body: s.body }));
-}
+/** Limite da descrição curta do NPC (igual ao check de npcs.summary). */
+export const MAX_NPC_SUMMARY = 700;
 
 export const NPC_BUCKET = "npcs";
 
