@@ -8,13 +8,14 @@ export const NPC_GROUPS = {
   camarilla: { label: "Camarilla", description: "Membros da Camarilla longe dos cargos da Corte." },
   dominios: { label: "Senhores dos Domínios", description: "Quem governa cada região da cidade." },
   representantes: { label: "Representantes dos Clãs", description: "A voz de cada clã perante a Corte." },
+  independentes: { label: "Independentes", description: "Quem vive à margem das seitas e da Corte." },
   mortais: { label: "Mortais", description: "Humanos que cruzam o caminho dos Membros." },
   outros: { label: "Outros", description: "Figuras que não se encaixam nos demais grupos." },
 } as const;
 
 export type NpcGroup = keyof typeof NPC_GROUPS;
 
-export const NPC_GROUP_ORDER: NpcGroup[] = ["corte", "camarilla", "dominios", "representantes", "mortais", "outros"];
+export const NPC_GROUP_ORDER: NpcGroup[] = ["corte", "camarilla", "dominios", "representantes", "independentes", "mortais", "outros"];
 
 export function isNpcGroup(value: string): value is NpcGroup {
   return value in NPC_GROUPS;

@@ -51,6 +51,7 @@ const supabase = createClient(url, serviceKey, { auth: { persistSession: false }
 // ---------------------------------------------------------------
 
 const GROUP_BY_FORUM = [
+  [/independentes/i, "independentes"],
   [/corte/i, "corte"],
   [/mortais/i, "mortais"],
   [/dominios|domínios/i, "dominios"],
@@ -292,8 +293,14 @@ for (const forum of data.forums) {
 }
 
 if (DRY_RUN) {
-  if (OUT) writeFileSync(OUT, JSON.stringify(parsed, null, 2));
-  for (const n of parsed) {
+  const { data: ex } = await supabase.from("npcs").select("slug");
+  const { data: src } = await supabase.from("npc_private_details").select("source_url");
+  const exSlugs = new Set((ex ?? []).map((r) => r.slug));
+  const exSrc = new Set((src ?? []).map((r) => r.source_url));
+  const fresh = parsed.filter((n) => !exSlugs.has(n.slug) && !exSrc.has(n.source_url));
+  if (OUT) writeFileSync(OUT, JSON.stringify(fresh, null, 2));
+  console.log(`Novos: ${fresh.length} de ${parsed.length}`);
+  for (const n of fresh) {
     console.log(
       `${n.npc_group.padEnd(15)} ${n.name} | ${n.role ?? "—"} | clã ${n.clan_id ?? "—"} | domínio ${n.domain ?? "—"} | pub ${n.public_sections.length} priv ${n.private_sections.length} | img ${n.images.length}`,
     );
@@ -303,11 +310,15 @@ if (DRY_RUN) {
 
 const { data: existing } = await supabase.from("npcs").select("slug");
 const taken = new Set((existing ?? []).map((r) => r.slug));
+// Também pelo tópico de origem: NPC renomeado no Conselho muda de slug,
+// mas continua sendo o mesmo tópico do Discord — nunca recadastrar.
+const { data: sources } = await supabase.from("npc_private_details").select("source_url");
+const takenSources = new Set((sources ?? []).map((r) => r.source_url).filter(Boolean));
 
 let created = 0;
 let skipped = 0;
 for (const npc of parsed) {
-  if (taken.has(npc.slug)) {
+  if (taken.has(npc.slug) || takenSources.has(npc.source_url)) {
     skipped++;
     console.log(`= ${npc.name} (já cadastrado)`);
     continue;
