@@ -15,6 +15,7 @@ import {
   Drama,
   Bot,
   Flag,
+  MapPin,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { href: "/app/conselho/darkgram", label: "Darkgram", icon: Flag },
   { href: "/app/conselho/bots", label: "Bots", icon: Bot },
   { href: "/app/conselho/npcs", label: "NPCs", icon: Ghost },
+  { href: "/app/conselho/locais", label: "Locais", icon: MapPin },
   { href: "/app/conselho/atividade", label: "Atividade", icon: History },
   { href: "/app/conselho/configuracao", label: "Configuração", icon: SlidersHorizontal },
 ] as const;

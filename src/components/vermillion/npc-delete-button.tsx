@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteNpcAction } from "@/lib/npc-actions";
 
-/** Apagar é definitivo: leva verbete, seções privadas, notas e imagens. */
+/** Apagar é definitivo: leva o cadastro e as imagens. */
 export function NpcDeleteButton({ npcId, name }: { npcId: string; name: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -47,8 +47,7 @@ export function NpcDeleteButton({ npcId, name }: { npcId: string; name: string }
         <DialogHeader>
           <DialogTitle>Apagar {name}?</DialogTitle>
           <DialogDescription>
-            Some do Códice na hora e leva junto as seções dos narradores, todas as notas e as imagens. Não dá para
-            desfazer.
+            Some do Códice na hora e leva junto as imagens. Não dá para desfazer.
           </DialogDescription>
         </DialogHeader>
         {error ? (

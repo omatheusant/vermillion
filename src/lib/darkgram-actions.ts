@@ -13,6 +13,7 @@ import {
   MAX_CAPTION,
   MAX_COMMENT,
   MAX_EXTRA_COUNT,
+  MAX_LOCATION_NAME,
   MAX_PHOTO_TAGS,
   MAX_POST_IMAGES,
 } from "@/lib/darkgram-types";
@@ -184,11 +185,15 @@ export async function createPostAction(input: {
   media: { path: string; width: number; height: number }[];
   /** Perfis marcados na foto; o banco confere que o autor segue cada um. */
   tagged?: string[];
+  /** Local opcional: um local do Códice (id) ou um nome livre. */
+  location?: { id?: string; name?: string } | null;
 }): Promise<DarkgramActionState> {
   const media = mediaSchema.safeParse(input.media);
   if (!media.success) return { error: media.error.issues[0]?.message };
   const tagged = z.array(uuid).max(MAX_PHOTO_TAGS, `Dá para marcar até ${MAX_PHOTO_TAGS} pessoas.`).safeParse(input.tagged ?? []);
   if (!tagged.success) return { error: tagged.error.issues[0]?.message };
+  const locationId = input.location?.id && uuid.safeParse(input.location.id).success ? input.location.id : null;
+  const locationName = locationId ? null : (input.location?.name ?? "").trim().slice(0, MAX_LOCATION_NAME) || null;
   if (input.caption.length > MAX_CAPTION) return { error: "Legenda longa demais." };
   const ctx = await requireContext();
 
@@ -197,6 +202,8 @@ export async function createPostAction(input: {
     p_caption: input.caption,
     p_media: media.data,
     p_tagged: tagged.data,
+    p_location_id: locationId ?? undefined,
+    p_location_name: locationName ?? undefined,
   });
   if (error || !postId) {
     await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove(media.data.map((m) => m.path));

@@ -9,7 +9,8 @@ import { MentionField } from "@/components/darkgram/mention-field";
 import { createClient } from "@/lib/supabase/client";
 import { createPostAction, setPostLikesAction } from "@/lib/darkgram-actions";
 import { PhotoTagPicker } from "@/components/darkgram/photo-tag-picker";
-import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_EXTRA_COUNT, MAX_POST_IMAGES, type DarkgramProfile } from "@/lib/darkgram-types";
+import { LocationPicker, type PickedLocation } from "@/components/darkgram/location-picker";
+import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_EXTRA_COUNT, MAX_POST_IMAGES, type DarkgramProfile, type TaggableLocation } from "@/lib/darkgram-types";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,15 @@ async function renderItem(item: Item, aspect: Aspect): Promise<{ blob: Blob; wid
   }
 }
 
-export function PostComposer({ profile, following }: { profile: DarkgramProfile; following: DarkgramProfile[] }) {
+export function PostComposer({
+  profile,
+  following,
+  locations,
+}: {
+  profile: DarkgramProfile;
+  following: DarkgramProfile[];
+  locations: TaggableLocation[];
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const captionId = useId();
@@ -71,6 +80,7 @@ export function PostComposer({ profile, following }: { profile: DarkgramProfile;
   const [aspect, setAspect] = useState<Aspect>("4:5");
   const [caption, setCaption] = useState("");
   const [tagged, setTagged] = useState<string[]>([]);
+  const [location, setLocation] = useState<PickedLocation>(null);
   // Só perfis de NPC (operados pela staff) recebem curtidas de cenário.
   const [likes, setLikes] = useState("");
   const likesId = useId();
@@ -145,7 +155,7 @@ export function PostComposer({ profile, following }: { profile: DarkgramProfile;
         uploaded.push({ path, width, height });
       }
       setStatus("saving");
-      const result = await createPostAction({ profileId: profile.id, caption, media: uploaded, tagged });
+      const result = await createPostAction({ profileId: profile.id, caption, media: uploaded, tagged, location });
       if (result.error || !result.id) throw new Error(result.error ?? "Não foi possível publicar.");
       if (profile.kind === "npc" && Number(likes) > 0) await setPostLikesAction(result.id, Number(likes));
       router.push(`/app/darkgram/p/${result.id}`);
@@ -317,6 +327,8 @@ export function PostComposer({ profile, following }: { profile: DarkgramProfile;
             {caption.length}/{MAX_CAPTION}
           </p>
         </div>
+
+        <LocationPicker locations={locations} value={location} onChange={setLocation} disabled={busy} />
 
         <PhotoTagPicker following={following} selected={tagged} onChange={setTagged} disabled={busy} />
 

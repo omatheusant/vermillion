@@ -3,13 +3,14 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Castle, Ghost, Landmark, Users } from "lucide-react";
+import { Castle, Ghost, Landmark, MapPin, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const CODEX_TABS = [
   { href: "/codice", label: "Clãs", icon: Castle },
   { href: "/codice/condenados", label: "Os Condenados", icon: Users },
   { href: "/codice/npcs", label: "NPCs", icon: Ghost },
+  { href: "/codice/locais", label: "Locais", icon: MapPin },
   { href: "/codice/londres", label: "Londres 2027", icon: Landmark },
 ] as const;
 

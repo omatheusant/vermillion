@@ -4,6 +4,14 @@ export const DARKGRAM_BUCKET = "social";
 export const ACTIVE_PROFILE_COOKIE = "darkgram_perfil";
 export const MAX_POST_IMAGES = 3;
 export const MAX_PHOTO_TAGS = 20;
+export const MAX_LOCATION_NAME = 100;
+
+export interface TaggableLocation {
+  id: string;
+  name: string;
+  /** Região ou tipo, para diferenciar na lista. */
+  hint: string | null;
+}
 export const MAX_CAPTION = 2200;
 export const MAX_COMMENT = 1000;
 export const MAX_BIO = 300;
@@ -44,6 +52,8 @@ export interface DarkgramPost {
   extraLikes: number;
   likedByActive: boolean;
   commentCount: number;
+  /** Local da foto (como no Instagram): do Códice, com link, ou um nome livre. */
+  location: { name: string; href: string | null } | null;
   /** Pessoas marcadas na foto (só perfis que o autor seguia ao postar). */
   tagged: DarkgramProfile[];
   canDelete: boolean;

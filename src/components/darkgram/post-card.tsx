@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Flag, Heart, Link2, MessageCircle, MoreHorizontal, Trash2, UserRound } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, Heart, Link2, MapPin, MessageCircle, MoreHorizontal, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -86,16 +86,36 @@ export function PostCard({
   return (
     <article className="overflow-hidden rounded-sm border border-border/70 bg-background/75 backdrop-blur-md">
       <header className="flex items-center gap-3 px-4 py-3">
-        <Link href={`/app/darkgram/u/${post.author.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
-          <DarkgramAvatar profile={post.author} size="sm" />
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Link href={`/app/darkgram/u/${post.author.handle}`} className="shrink-0">
+            <DarkgramAvatar profile={post.author} size="sm" />
+          </Link>
           <span className="min-w-0">
-            <span className="block truncate text-sm font-medium text-foreground">{post.author.displayName}</span>
-            <span className="block truncate text-xs text-ink-muted">
+            <Link href={`/app/darkgram/u/${post.author.handle}`} className="block truncate text-sm font-medium text-foreground">
+              {post.author.displayName}
+            </Link>
+            <Link href={`/app/darkgram/u/${post.author.handle}`} className="block truncate text-xs text-ink-muted">
               @{post.author.handle}
               {post.author.memorial ? " · em memória" : ""}
-            </span>
+            </Link>
+            {post.location ? (
+              post.location.href ? (
+                <Link
+                  href={post.location.href}
+                  className="flex items-center gap-1 truncate text-xs text-ink-ivory/80 transition-colors hover:text-ornament-gold"
+                >
+                  <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{post.location.name}</span>
+                </Link>
+              ) : (
+                <span className="flex items-center gap-1 truncate text-xs text-ink-ivory/80">
+                  <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{post.location.name}</span>
+                </span>
+              )
+            ) : null}
           </span>
-        </Link>
+        </div>
         <time dateTime={post.createdAt} className="shrink-0 text-xs text-ink-muted">
           {relativeTime(post.createdAt)}
         </time>

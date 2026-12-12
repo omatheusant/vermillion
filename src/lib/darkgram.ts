@@ -153,7 +153,15 @@ export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null
 // Posts
 // ---------------------------------------------------------------
 
-type PostRow = { id: string; profile_id: string; caption: string | null; created_at: string; extra_likes: number };
+type PostRow = {
+  id: string;
+  profile_id: string;
+  caption: string | null;
+  created_at: string;
+  extra_likes: number;
+  location_id: string | null;
+  location_name: string | null;
+};
 
 async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<DarkgramPost[]> {
   if (rows.length === 0) return [];
@@ -161,12 +169,17 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
   const ids = rows.map((r) => r.id);
   const profileIds = [...new Set(rows.map((r) => r.profile_id))];
 
-  const [media, likes, comments, photoTags] = await Promise.all([
+  const locationIds = [...new Set(rows.map((r) => r.location_id).filter((id): id is string => !!id))];
+  const [media, likes, comments, photoTags, locationRows] = await Promise.all([
     supabase.from("social_post_media").select("post_id, position, storage_path, width, height").in("post_id", ids).order("position"),
     supabase.from("social_likes").select("post_id, profile_id").in("post_id", ids),
     supabase.from("social_comments").select("post_id").in("post_id", ids),
     supabase.from("social_photo_tags").select("post_id, profile_id, created_at").in("post_id", ids).order("created_at"),
+    locationIds.length
+      ? supabase.from("locations").select("id, name, slug").in("id", locationIds).then((r) => r.data ?? [])
+      : Promise.resolve([] as { id: string; name: string; slug: string }[]),
   ]);
+  const locationsById = new Map(locationRows.map((l) => [l.id, l]));
   // Autores e pessoas marcadas numa leva só.
   const profileRows = await supabase
     .from("social_profiles")
@@ -198,12 +211,33 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
         extraLikes: r.extra_likes,
         likedByActive: !!activeId && postLikes.some((l) => l.profile_id === activeId),
         commentCount: (comments.data ?? []).filter((c) => c.post_id === r.id).length,
+        location: postLocation(r, locationsById),
         tagged: (photoTags.data ?? [])
           .filter((t) => t.post_id === r.id && authors.has(t.profile_id))
           .map((t) => authors.get(t.profile_id)!),
         canDelete: actableIds.has(r.profile_id) || ctx.isStaff,
       } satisfies DarkgramPost;
     });
+}
+
+/** Local da foto: do Códice (com link) ou um nome livre. Local apagado/despublicado some. */
+function postLocation(r: PostRow, byId: Map<string, { name: string; slug: string }>): DarkgramPost["location"] {
+  if (r.location_id) {
+    const l = byId.get(r.location_id);
+    return l ? { name: l.name, href: `/codice/locais/${l.slug}` } : null;
+  }
+  return r.location_name ? { name: r.location_name, href: null } : null;
+}
+
+/** Locais publicados para o campo "Local" ao postar. */
+export async function getTaggableLocations(ctx: DarkgramContext) {
+  const { data } = await ctx.supabase
+    .from("locations")
+    .select("id, name, area, type_label, category")
+    .eq("status", "published")
+    .neq("name", "Outros locais")
+    .order("name");
+  return (data ?? []).map((l) => ({ id: l.id, name: l.name, hint: l.area && l.area !== l.name ? l.area : l.type_label }));
 }
 
 export const FEED_PAGE = 12;
@@ -220,7 +254,7 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
   }
   let query = ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes")
+    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
     .eq("chronicle_id", ctx.chronicleId)
     .order("created_at", { ascending: false })
     .limit(FEED_PAGE + 1);
@@ -239,7 +273,7 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
 export async function getExplore(ctx: DarkgramContext, limit = 60) {
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes")
+    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
     .eq("chronicle_id", ctx.chronicleId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -247,7 +281,7 @@ export async function getExplore(ctx: DarkgramContext, limit = 60) {
 }
 
 export async function getPost(ctx: DarkgramContext, id: string): Promise<{ post: DarkgramPost; comments: DarkgramComment[] } | null> {
-  const { data } = await ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at, extra_likes").eq("id", id).maybeSingle();
+  const { data } = await ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at, extra_likes, location_id, location_name").eq("id", id).maybeSingle();
   if (!data) return null;
   const [post] = await hydratePosts(ctx, [data]);
   if (!post) return null;
@@ -288,7 +322,7 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
   const [profile] = await hydrateProfiles(ctx.supabase, [data]);
 
   const [posts, followers, following, isFollowing, publicLink, extras] = await Promise.all([
-    ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at, extra_likes").eq("profile_id", data.id).order("created_at", { ascending: false }),
+    ctx.supabase.from("social_posts").select("id, profile_id, caption, created_at, extra_likes, location_id, location_name").eq("profile_id", data.id).order("created_at", { ascending: false }),
     ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", data.id),
     ctx.supabase.from("social_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", data.id),
     ctx.active
@@ -607,7 +641,7 @@ export async function getPostsByTag(ctx: DarkgramContext, tag: string) {
   if (ids.length === 0) return [];
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes")
+    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
     .in("id", ids)
     .order("created_at", { ascending: false });
   return hydratePosts(ctx, data ?? []);

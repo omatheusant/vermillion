@@ -200,8 +200,16 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
   }
 
   try {
-    const { data: post } = await admin.from("social_posts").select("id, caption, created_at, profile_id").eq("id", postId).single();
+    const { data: post } = await admin
+      .from("social_posts")
+      .select("id, caption, created_at, profile_id, location_id, location_name")
+      .eq("id", postId)
+      .single();
     if (!post) return;
+    const { data: location } = post.location_id
+      ? await admin.from("locations").select("name").eq("id", post.location_id).maybeSingle()
+      : { data: null };
+    const locationName = location?.name ?? post.location_name;
     const [{ data: profile }, { data: media }] = await Promise.all([
       admin.from("social_profiles").select("handle, display_name, avatar_path, npc_id").eq("id", post.profile_id).single(),
       admin.from("social_post_media").select("storage_path, position").eq("post_id", postId).order("position"),
@@ -219,7 +227,7 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
             color: EMBED_COLOR,
             author: { name: `@${profile.handle}`, url: profileUrl },
             ...(caption ? { description: truncate(caption, 1500) } : {}),
-            footer: { text: "Darkgram" },
+            footer: { text: locationName ? `Darkgram · 📍 ${locationName}` : "Darkgram" },
             timestamp: post.created_at,
           }
         : {}),

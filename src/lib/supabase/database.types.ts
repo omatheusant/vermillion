@@ -1264,6 +1264,89 @@ export type Database = {
           },
         ];
       };
+      locations: {
+        Row: {
+          area: string | null;
+          category: string;
+          chronicle_id: string;
+          cover_path: string | null;
+          created_at: string;
+          created_by: string | null;
+          facts: NonNullable<Json>;
+          gallery_paths: string[];
+          id: string;
+          name: string;
+          quote: string | null;
+          slug: string;
+          sort_order: number;
+          status: string;
+          summary: string | null;
+          type_label: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area?: string | null;
+          category: string;
+          chronicle_id: string;
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          facts?: NonNullable<Json>;
+          gallery_paths?: string[];
+          id?: string;
+          name: string;
+          quote?: string | null;
+          slug: string;
+          sort_order?: number;
+          status?: string;
+          summary?: string | null;
+          type_label?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          area?: string | null;
+          category?: string;
+          chronicle_id?: string;
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          facts?: NonNullable<Json>;
+          gallery_paths?: string[];
+          id?: string;
+          name?: string;
+          quote?: string | null;
+          slug?: string;
+          sort_order?: number;
+          status?: string;
+          summary?: string | null;
+          type_label?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "locations_chronicle_id_fkey";
+            columns: ["chronicle_id"];
+            isOneToOne: false;
+            referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "locations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "locations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       media_assets: {
         Row: {
           character_id: string | null;
@@ -2501,6 +2584,8 @@ export type Database = {
           discord_webhook_id: string | null;
           extra_likes: number;
           id: string;
+          location_id: string | null;
+          location_name: string | null;
           profile_id: string;
           updated_at: string;
         };
@@ -2515,6 +2600,8 @@ export type Database = {
           discord_webhook_id?: string | null;
           extra_likes?: number;
           id?: string;
+          location_id?: string | null;
+          location_name?: string | null;
           profile_id: string;
           updated_at?: string;
         };
@@ -2528,6 +2615,8 @@ export type Database = {
           discord_webhook_id?: string | null;
           extra_likes?: number;
           id?: string;
+          location_id?: string | null;
+          location_name?: string | null;
           profile_id?: string;
           updated_at?: string;
         };
@@ -2537,6 +2626,13 @@ export type Database = {
             columns: ["chronicle_id"];
             isOneToOne: false;
             referencedRelation: "chronicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "social_posts_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
             referencedColumns: ["id"];
           },
           {
@@ -3142,7 +3238,14 @@ export type Database = {
         };
       };
       create_social_post: {
-        Args: { p_caption: string; p_media: Json; p_profile_id: string; p_tagged?: string[] };
+        Args: {
+          p_caption: string;
+          p_location_id?: string;
+          p_location_name?: string;
+          p_media: Json;
+          p_profile_id: string;
+          p_tagged?: string[];
+        };
         Returns: string;
       };
       darkgram_profile_meta: {
