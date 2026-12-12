@@ -44,7 +44,7 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
     // memorial + clã via função (a RLS de characters não mostra a ficha de outro jogador)
     supabase.rpc("darkgram_profile_meta", { p_profile_ids: rows.map((r) => r.id) }).then((r) => r.data ?? []),
     npcIds.length
-      ? supabase.from("npcs").select("id, role, portrait_path").in("id", npcIds).then((r) => r.data ?? [])
+      ? supabase.from("npcs").select("id, portrait_path").in("id", npcIds).then((r) => r.data ?? [])
       : Promise.resolve([]),
     signPaths(
       supabase,
@@ -70,7 +70,8 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
       avatarUrl: (r.avatar_path && avatarUrls.get(r.avatar_path)) || fallback,
       avatarPath: r.avatar_path,
       kind: r.npc_id ? "npc" : "character",
-      subtitle: r.npc_id ? (npc?.role ?? "NPC") : m?.clan_id ? (clanName.get(m.clan_id) ?? null) : null,
+      // NPC no Darkgram é um perfil comum: nada do verbete do Códice (cargo etc.).
+      subtitle: r.npc_id ? null : m?.clan_id ? (clanName.get(m.clan_id) ?? null) : null,
       memorial: m?.memorial ?? false,
       characterId: r.character_id,
       npcId: r.npc_id,
@@ -274,19 +275,14 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
     ctx.active
       ? ctx.supabase.from("social_follows").select("follower_id").eq("follower_id", ctx.active.id).eq("followed_id", data.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // NPC não leva ao Códice: o perfil dele no Darkgram é só o perfil social.
     data.npc_id
-      ? ctx.supabase.from("npcs").select("slug, status").eq("id", data.npc_id).maybeSingle()
+      ? Promise.resolve({ data: null })
       : ctx.supabase.from("public_characters").select("slug").eq("id", data.character_id!).maybeSingle(),
   ]);
 
-  const link = publicLink.data as { slug: string | null; status?: string } | null;
-  const codexHref = data.npc_id
-    ? link?.status === "published" && link.slug
-      ? `/codice/npcs/${link.slug}`
-      : null
-    : link?.slug
-      ? `/codice/condenados/${link.slug}`
-      : null;
+  const link = publicLink.data as { slug: string | null } | null;
+  const codexHref = link?.slug ? `/codice/condenados/${link.slug}` : null;
 
   return {
     profile,

@@ -33,11 +33,6 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
                 Em memória
               </span>
             ) : null}
-            {profile.kind === "npc" ? (
-              <span className="rounded-full border border-ornament-gold/40 px-2.5 py-1 font-badge text-[0.6rem] uppercase tracking-[0.12em] text-ornament-gold">
-                NPC
-              </span>
-            ) : null}
             {isOwn && !profile.memorial ? (
               <Button asChild variant="outline" size="sm">
                 <Link href={`/app/darkgram/perfil?editar=${profile.id}`}>Editar perfil</Link>
