@@ -1,15 +1,34 @@
+import Image from "next/image";
 import Link from "next/link";
 import { EyeOff } from "lucide-react";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import type { NpcCard as NpcCardData } from "@/lib/npcs";
 
 /**
- * Cartão de NPC: retrato 3:4 (a arte vampírica surge no hover), clã como
+ * No Conselho: retrato 3:4 (a arte vampírica surge no hover), clã como
  * selo sobre a arte, nome e cargo numa linha cada — todos os cartões da
  * grade têm exatamente a mesma altura, sem vão entre os textos. O texto
  * completo do cargo fica no `title` e na página do NPC.
  */
 export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; href: string; showStatus?: boolean }) {
+  if (!showStatus) {
+    const portrait = npc.portraitUrl ?? npc.vampirePortraitUrl;
+    return (
+      <Link href={href} className="npc-art">
+        {portrait ? (
+          <Image src={portrait} alt="" fill unoptimized />
+        ) : (
+          <span className="npc-initial" aria-hidden="true">{npc.name.charAt(0)}</span>
+        )}
+        <span className="npc-caption">
+          <span>{npc.name}</span>
+          {npc.role && <span className="npc-role">{npc.role}</span>}
+          {npc.clanName && <span className="sr-only">{npc.clanName}</span>}
+        </span>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href={href}
