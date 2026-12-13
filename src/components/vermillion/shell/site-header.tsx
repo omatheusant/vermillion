@@ -55,8 +55,8 @@ export function SiteHeader({
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <Link href={homeHref} className="shrink-0 transition-opacity hover:opacity-80" aria-label="Vermillion — início">
           {dashboard ? (
-            <span className="flex items-center gap-2 tracking-[0.14em] xl:text-xl">
-              <Image src="/dashboard/vermillion-logo.png" width={84} height={84} alt="" className="size-16 xl:size-20" />
+            <span className="flex items-center gap-2 text-sm tracking-[0.14em] xl:text-base">
+              <Image src="/dashboard/vermillion-logo.png" width={84} height={84} alt="" className="size-14 xl:size-[68px]" />
               <span className="border-l border-white pl-4">VERMILLION</span>
             </span>
           ) : <VermillionWordmark size="sm" />}

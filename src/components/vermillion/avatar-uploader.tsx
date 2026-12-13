@@ -24,17 +24,17 @@ export function AvatarUploader({ currentUrl, name }: { currentUrl: string | null
         type="button"
         disabled={pending}
         onClick={() => picker.current?.click()}
-        className="flex w-full items-center gap-5 text-left disabled:opacity-60 xl:gap-8"
+        className="flex w-full items-center gap-4 text-left disabled:opacity-60 xl:gap-6"
       >
-        <span className="relative grid size-20 shrink-0 place-items-center rounded-full border border-[#de2037] bg-black xl:size-[clamp(5rem,6.5vw,7rem)]">
+        <span className="relative grid size-16 shrink-0 place-items-center rounded-full border border-[#de2037] bg-black xl:size-[clamp(4rem,5.2vw,5.5rem)]">
           {currentUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- URL assinada de curta duração
             <img src={currentUrl} alt="" className="size-full rounded-full object-cover" />
           ) : (
             <UserRound aria-hidden className="size-3/5 text-neutral-600" strokeWidth={1} />
           )}
-          <span className="absolute right-[-8%] bottom-0 grid size-9 place-items-center rounded-full border border-[#de2037] bg-black">
-            <Camera aria-hidden size={21} strokeWidth={1.5} />
+          <span className="absolute right-[-8%] bottom-0 grid size-8 place-items-center rounded-full border border-[#de2037] bg-black">
+            <Camera aria-hidden size={18} strokeWidth={1.5} />
           </span>
         </span>
         <span className="min-w-0">

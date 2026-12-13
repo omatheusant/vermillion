@@ -105,7 +105,7 @@ export default async function DashboardPage() {
               <Link href="/app/personagens">Abrir Meu Grimório <ExternalLink aria-hidden /></Link>
             </div>
             <div className="dashboard-grid">
-              <div className="grid min-w-0 gap-8">
+              <div className={characters.length ? "grid min-w-0 gap-8" : "empty-roster"}>
                 {characters.length ? characters.map(character => (
                   <SheetCard key={character.id} character={character} />
                 )) : <CharacterRoster characters={characters} />}
