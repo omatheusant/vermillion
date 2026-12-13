@@ -1,3 +1,4 @@
+import { Laws } from "./laws";
 import Link from "next/link";
 import { ChevronRight, ExternalLink, Mail, NotebookPen, UsersRound } from "lucide-react";
 import { APP_NAV, DISCORD_INVITE_URL } from "@/lib/site-nav";
@@ -112,6 +113,7 @@ export default async function DashboardPage() {
           </section>
         </div>
         <div data-divider aria-hidden />
+        <Laws />
       </GothicShell>
     </div>
   );
