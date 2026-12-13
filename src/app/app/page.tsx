@@ -11,6 +11,7 @@ import { listMyCharacters } from "@/lib/characters";
 import { characterHref } from "@/lib/wizard-steps";
 import { getDashboardProfile } from "@/lib/profile";
 import type { CharacterSummary } from "@/types/character";
+import { NightAir } from "./night-air";
 import "./dashboard.css";
 
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--dashboard-sans" });
@@ -73,6 +74,7 @@ export default async function DashboardPage() {
   return (
     <div className={`player-home ${montserrat.variable} ${bodoni.variable}`}>
       <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+        <NightAir />
         <div className="dashboard-content">
           <div className="welcome">
             <div>
