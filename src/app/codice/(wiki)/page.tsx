@@ -5,7 +5,7 @@ import { AFFILIATION_LABELS, getCodexClans, type CodexClan } from "@/lib/codex";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
-import { clanImageUrl } from "@/lib/clan-images";
+import { publicPortraits } from "@/lib/clan-portraits";
 import { ClanIndex } from "./clan-index";
 import "./clans.css";
 
@@ -34,7 +34,7 @@ const epithets: Record<string, string> = {
   ventrue: "Os herdeiros da coroa",
 };
 
-function ClanDossier({ clan }: { clan: CodexClan }) {
+function ClanDossier({ clan, portrait }: { clan: CodexClan; portrait?: string }) {
   const paragraphs = (clan.flavorText ?? "").split(/\n\s*\n/).filter(Boolean);
   const source = [clan.sourceDocument, clan.sourcePage ? `p. ${clan.sourcePage}` : null].filter(Boolean).join(", ");
 
@@ -43,7 +43,7 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
       <div className="clan-portrait">
         <i aria-hidden="true" />
         <FeatureImage
-          src={clanImageUrl(clan.id)}
+          src={portrait ?? ""}
           ratio="3 / 4"
           monogram={clan.name.charAt(0)}
           frame={false}
@@ -84,7 +84,7 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
 }
 
 export default async function CodicePage() {
-  const clans = await getCodexClans();
+  const [clans, portraits] = await Promise.all([getCodexClans(), publicPortraits()]);
   return (
     <div className={`codex-clans ${initials.variable}`}>
       <AltarAtmosphere />
@@ -94,7 +94,7 @@ export default async function CodicePage() {
         <>
           <ClanIndex clans={clans.map(({ id, name }) => ({ id, name }))} />
           <div className="min-w-0">
-            {clans.map((clan) => <ClanDossier key={clan.id} clan={clan} />)}
+            {clans.map((clan) => <ClanDossier key={clan.id} clan={clan} portrait={portraits.get(clan.id)} />)}
           </div>
         </>
       )}
