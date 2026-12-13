@@ -81,7 +81,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
         <div
           aria-hidden="true"
-          className="relative isolate aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 bg-surface-wine shadow-[0_20px_40px_-20px_rgba(0,0,0,0.95)] md:w-36"
+          className="silver-frame relative isolate aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 bg-surface-wine shadow-[0_20px_40px_-20px_rgba(0,0,0,0.95)] md:w-44"
         >
           <div
             className="absolute inset-0 -z-10 flex items-center justify-center font-display text-6xl text-ornament-gold/30"
@@ -111,7 +111,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
           </div>
           <h1 className="title-display mt-3 text-4xl md:text-5xl">{character.name}</h1>
           {details?.concept ? (
-            <p className="mt-2 max-w-2xl font-display text-lg leading-snug text-ink-muted md:text-xl">{details.concept}</p>
+            <p className="mt-2 max-w-2xl narrative text-lg leading-snug text-ink-muted">{details.concept}</p>
           ) : null}
         </div>
       </header>

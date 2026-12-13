@@ -26,11 +26,11 @@ export function CharacterCard({ character }: { character: CharacterSummary }) {
         <div className="flex flex-col gap-4">
           <div
             aria-hidden="true"
-            className="flex h-28 items-center justify-center overflow-hidden rounded-sm border border-border/60 bg-gradient-to-b from-surface-wine to-background font-display text-3xl text-ink-muted"
+            className="flex aspect-[4/5] w-full max-w-48 mx-auto items-center justify-center overflow-hidden rounded-sm border border-border/60 bg-gradient-to-b from-surface-wine to-background font-display text-3xl text-ink-muted"
           >
             {character.portraitUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
-              <img src={character.portraitUrl} alt="" className="size-full object-cover" />
+              <img src={character.portraitUrl} alt="" className="size-full object-cover object-top" />
             ) : (
               character.name.charAt(0)
             )}

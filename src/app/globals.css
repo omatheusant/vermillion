@@ -306,7 +306,7 @@ html {
   outline-offset: 3px;
 }
 
-/* Títulos: equilíbrio de linha e kerning da Cormorant. */
+/* Títulos: equilíbrio de linha e kerning da Montserrat. */
 h1,
 h2,
 h3 {
@@ -398,11 +398,11 @@ h3 {
 }
 
 /* ------------------------------------------------------------------
-   Identidade escura (11/12/2026): títulos em Cormorant, papel rasgado,
+   Identidade escura (11/12/2026): títulos em Montserrat, papel rasgado,
    seções banhadas em carmesim, plano de fundo por página.
 ------------------------------------------------------------------- */
 
-/* Título de impacto: Cormorant, sem brilho nem contorno. */
+/* Título de impacto: Montserrat, sem brilho nem contorno. */
 .title-display {
   font-family: var(--font-display);
   font-weight: 500;

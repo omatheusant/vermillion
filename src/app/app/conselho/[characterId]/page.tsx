@@ -50,7 +50,7 @@ export default async function ConselhoReviewPage({
       <p className="mt-2 text-xs text-ink-muted">Enviado por {ownerUsername}</p>
 
       {role==="admin"&&(trust?<Trust data={trust} pc={characterId}/>:<Unavailable/>)}
-      <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[1fr_360px]">
+      <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
         <CharacterSheet
           data={{
             character,

@@ -58,10 +58,10 @@ export function AuthScene({
           }}
         />
         <FogDrift className="opacity-60 lg:hidden" />
-        <div className="relative w-full max-w-sm">
+        <div className="silver-frame relative w-full max-w-md p-6 sm:p-8">
           <h1 className="title-display text-4xl md:text-5xl">{title}</h1>
           {intro ? <div className="mt-4 text-pretty text-sm leading-relaxed text-ink-muted">{intro}</div> : null}
-          <div className="gold-rule mt-8 mb-8" />
+          <div data-divider aria-hidden className="my-5" />
           {children}
         </div>
       </div>
