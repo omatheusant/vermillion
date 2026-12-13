@@ -3,9 +3,17 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { LocationCard } from "@/components/vermillion/location-card";
-import { LocationSheet } from "@/components/vermillion/location-sheet";
+import { Cinzel } from "next/font/google";
+import { ChevronLeft } from "lucide-react";
+import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
+import { PlaceGallery } from "./place-gallery";
 import { LOCATION_CATEGORIES } from "@/lib/location-categories";
 import { getPublishedLocationBySlug, getPublishedLocationsInArea } from "@/lib/locations";
+
+import "../../condenados/[slug]/profile.css";
+import "./place.css";
+
+const cinzel = Cinzel({ subsets: ["latin"], variable: "--portrait-initial" });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -25,32 +33,47 @@ export default async function LocationPublicPage({ params }: { params: Promise<{
   const overview = location.isAreaOverview ? null : inArea.find((l) => l.isAreaOverview);
   const category = LOCATION_CATEGORIES[location.category];
 
+  const photos = Array.from(new Set([location.coverUrl, ...location.galleryUrls].filter((url): url is string => !!url)));
+  const facts = [...location.facts];
+  if (location.area && !location.isAreaOverview && !facts.some((fact) => fact.label === "Localização" || fact.value === location.area)) {
+    facts.unshift({ label: "Localização", value: location.area });
+  }
+
   return (
     <GothicShell>
-      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 md:pt-20">
-        <nav aria-label="Trilha" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
-          <Link href="/codice/locais" className="link-gilded">
-            Locais
+      <AltarAtmosphere />
+      <article className={`public-dossier place-dossier ${cinzel.variable}`}>
+        <nav aria-label="Trilha" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link href={`/codice/locais?aba=${location.category}`} title={category.label}>
+            <ChevronLeft size={17} aria-hidden /> Voltar para Locais
           </Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/codice/locais?aba=${location.category}`} className="link-gilded">
-            {category.label}
-          </Link>
-          {overview ? (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link href={`/codice/locais/${overview.slug}`} className="link-gilded">
-                {overview.name}
-              </Link>
-            </>
-          ) : null}
+          {overview && <Link href={`/codice/locais/${overview.slug}`}>{overview.name}</Link>}
         </nav>
 
-        <div className="mt-10">
-          <LocationSheet location={location}>
-            <h1 className="title-display text-5xl md:text-6xl">{location.name}</h1>
-            {location.typeLabel ? <p className="mt-4 max-w-2xl text-pretty text-lg text-ink-muted">{location.typeLabel}</p> : null}
-          </LocationSheet>
+        <div className="public-dossier-grid">
+          <PlaceGallery key={location.id} photos={photos} name={location.name} />
+          <div className="public-details">
+            <p className="public-label">Local</p>
+            <h1>{location.name}</h1>
+            {location.typeLabel && <p className="place-type">{location.typeLabel}</p>}
+            {facts.length > 0 && (
+              <dl className="public-clan">
+                {facts.map(({ label, value }, index) => (
+                  <div key={index} className={value.length > 80 ? "col-span-full" : undefined}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {(location.quote || location.summary) && (
+              <div className="place-story">
+                <div className="place-rule" aria-hidden><span /></div>
+                {location.quote && <blockquote>“{location.quote}”</blockquote>}
+                {location.summary && <p>{location.summary}</p>}
+              </div>
+            )}
+          </div>
         </div>
 
         {neighbors.length > 0 ? (
@@ -67,7 +90,7 @@ export default async function LocationPublicPage({ params }: { params: Promise<{
             </ul>
           </section>
         ) : null}
-      </div>
+      </article>
     </GothicShell>
   );
 }
