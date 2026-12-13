@@ -1,3 +1,7 @@
+import Image from "next/image";
+import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
+import { NetworkProvider } from "@/components/darkgram/network";
+import "./darkgram.css";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,42 +23,61 @@ export const metadata = { title: { default: "Darkgram", template: "%s · Darkgra
 export default async function DarkgramLayout({ children }: { children: ReactNode }) {
   const ctx = await getDarkgramContext();
   if (!ctx) notFound();
+  const { error: schemaError } = await ctx.supabase.from("social_profiles").select("is_private").limit(1);
+  if (schemaError)
+    return (
+      <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+        <p role="alert" className="p-10 text-center">
+          {["42703", "PGRST204"].includes(schemaError.code)
+            ? "O Darkgram aguarda a atualização de privacidade do banco de dados."
+            : "Não foi possível consultar o Darkgram. Tente novamente em instantes."}
+        </p>
+      </GothicShell>
+    );
   const canPost = !!ctx.active && !ctx.active.memorial;
+  const { data: requested } = ctx.active
+    ? await ctx.supabase.from("social_requests").select("recipient").eq("requester", ctx.active.id)
+    : { data: [] };
   const unread = await getUnreadCount(ctx);
 
   return (
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
-      <div className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 md:pb-20">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
-          <Link href="/app/darkgram" className="text-xl uppercase tracking-[.12em] text-foreground">
-            Darkgram
-          </Link>
-          <div className="flex items-center gap-3">
-            <div className="hidden md:block">
-              <DarkgramNav profileHref={ctx.active ? `/app/darkgram/u/${ctx.active.handle}` : null} canPost={canPost} />
-            </div>
-            {ctx.active ? (
-              <Link
-                href="/app/darkgram/notificacoes"
-                aria-label={unread > 0 ? `Notificações: ${unread} novas` : "Notificações"}
-                className="relative inline-flex size-9 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-surface-wine hover:text-foreground"
-              >
-                <Bell className="size-5" aria-hidden="true" />
-                {unread > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent-crimson-bright px-1 text-[0.65rem] font-semibold text-white tabular">
-                    {unread > 99 ? "99+" : unread}
-                  </span>
-                ) : null}
+      <AltarAtmosphere />
+      <NetworkProvider key={ctx.active?.id} requested={requested?.map((r) => r.recipient) ?? []}>
+        <div className="darkgram mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 md:pb-20">
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
+            <div className="dg-brand">
+              <Link href="/app/darkgram">
+                <Image src="/darkgram.webp" alt="Darkgram" width={640} height={180} unoptimized priority />
               </Link>
-            ) : null}
-            {ctx.active ? <IdentitySwitcher actable={ctx.actable} active={ctx.active} isStaff={ctx.isStaff} /> : null}
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="hidden md:block">
+                <DarkgramNav profileHref={ctx.active ? `/app/darkgram/u/${ctx.active.handle}` : null} canPost={canPost} />
+              </div>
+              {ctx.active ? (
+                <Link
+                  href="/app/darkgram/notificacoes"
+                  aria-label={unread > 0 ? `Notificações: ${unread} novas` : "Notificações"}
+                  className="relative inline-flex size-9 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-surface-wine hover:text-foreground"
+                >
+                  <Bell className="size-5" aria-hidden="true" />
+                  {unread > 0 ? (
+                    <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent-crimson-bright px-1 text-[0.65rem] font-semibold text-white tabular">
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  ) : null}
+                </Link>
+              ) : null}
+              {ctx.active ? <IdentitySwitcher actable={ctx.actable} active={ctx.active} isStaff={ctx.isStaff} /> : null}
+            </div>
+          </header>
+          <div className="md:hidden">
+            <DarkgramNav profileHref={ctx.active ? `/app/darkgram/u/${ctx.active.handle}` : null} canPost={canPost} />
           </div>
-        </header>
-        <div className="md:hidden">
-          <DarkgramNav profileHref={ctx.active ? `/app/darkgram/u/${ctx.active.handle}` : null} canPost={canPost} />
+          <div className="pt-8">{children}</div>
         </div>
-        <div className="pt-8">{children}</div>
-      </div>
+      </NetworkProvider>
     </GothicShell>
   );
 }

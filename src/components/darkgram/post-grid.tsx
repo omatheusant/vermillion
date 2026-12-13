@@ -1,3 +1,5 @@
+import { DarkVideo } from "./video";
+import { videoPath } from "@/lib/darkgram-media";
 import Link from "next/link";
 import { Copy, Heart, MessageCircle } from "lucide-react";
 import type { DarkgramPost } from "@/lib/darkgram-types";
@@ -13,15 +15,22 @@ export function PostGrid({ posts }: { posts: DarkgramPost[] }) {
             className="group relative block aspect-square overflow-hidden rounded-[2px] bg-surface-wine"
             aria-label={`Post de @${post.author.handle}${post.caption ? `: ${post.caption.slice(0, 80)}` : ""}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={post.media[0]?.url}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover transition-transform duration-500 [transition-timing-function:var(--ease-out)] group-hover:scale-[1.03]"
-            />
+            {videoPath(post.media[0]?.url) ? (
+              <DarkVideo preview src={post.media[0].url} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- URL autenticada ou local, sem cache do otimizador
+              <img
+                src={post.media[0]?.url}
+                alt=""
+                loading="lazy"
+                className="size-full object-cover transition-transform duration-500 [transition-timing-function:var(--ease-out)] "
+              />
+            )}
             {post.media.length > 1 ? (
-              <Copy className="absolute top-2 right-2 size-4 text-ink-ivory drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]" aria-hidden="true" />
+              <Copy
+                className="absolute top-2 right-2 size-4 text-ink-ivory drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]"
+                aria-hidden="true"
+              />
             ) : null}
             <span className="absolute inset-0 flex items-center justify-center gap-5 bg-background/55 text-sm font-medium text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
               <span className="flex items-center gap-1.5 tabular">

@@ -1,10 +1,11 @@
+import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PostCard } from "@/components/darkgram/post-card";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { FollowButton } from "@/components/darkgram/follow-button";
-import { getDarkgramContext, getFeed, getStoryGroups, searchProfiles } from "@/lib/darkgram";
+import { getDarkgramContext, getFeed, getProfileCounts, getStoryGroups, searchProfiles } from "@/lib/darkgram";
 import { StoryTray } from "@/components/darkgram/story-tray";
 
 export default async function DarkgramFeedPage({ searchParams }: { searchParams: Promise<{ antes?: string }> }) {
@@ -17,22 +18,28 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
     getFeed(ctx, before),
     searchProfiles(ctx, ""),
     ctx.active
-      ? ctx.supabase.from("social_follows").select("followed_id").eq("follower_id", ctx.active.id).then((r) => new Set((r.data ?? []).map((f) => f.followed_id)))
+      ? ctx.supabase
+          .from("social_follows")
+          .select("followed_id")
+          .eq("follower_id", ctx.active.id)
+          .then((r) => new Set((r.data ?? []).map((f) => f.followed_id)))
       : Promise.resolve(new Set<string>()),
     before ? Promise.resolve([]) : getStoryGroups(ctx),
   ]);
+  const stats = ctx.active ? await getProfileCounts(ctx, ctx.active.id) : null;
+  const postCount = ctx.active ? (await ctx.supabase.rpc("dg_post_count", { author: ctx.active.id })).data : null;
   const suggestions = everyone.filter((p) => p.id !== ctx.active?.id && !followedIds.has(p.id) && !p.memorial).slice(0, 6);
   const canInteract = !!ctx.active && !ctx.active.memorial;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,470px)_1fr] lg:justify-center">
+    <div className="dg-feed grid gap-8">
       <div className="min-w-0 space-y-6">
         {!before ? <StoryTray groups={storyGroups} active={ctx.active} canPost={canInteract} /> : null}
         {!ctx.active ? <Onboarding pending={ctx.pendingCharacters} isStaff={ctx.isStaff} /> : null}
 
         {ctx.active && !following && posts.length > 0 ? (
           <p className="rounded-sm border border-border/60 bg-surface-wine/40 px-4 py-3 text-sm text-ink-muted">
-            Você ainda não segue ninguém, então o feed mostra todos os posts da crônica.
+            Você ainda não segue ninguém, então o feed mostra os posts disponíveis na crônica.
           </p>
         ) : null}
 
@@ -68,19 +75,37 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
 
       <aside className="hidden space-y-6 lg:block lg:sticky lg:top-24 lg:self-start">
         {ctx.active ? (
-          <Link href={`/app/darkgram/u/${ctx.active.handle}`} className="flex items-center gap-3">
-            <DarkgramAvatar profile={ctx.active} size="md" />
+          <Link href={`/app/darkgram/u/${ctx.active.handle}`} className="dg-panel">
+            <DarkgramAvatar profile={ctx.active} size="lg" />
             <span className="min-w-0">
               <span className="block truncate text-sm text-foreground">{ctx.active.displayName}</span>
               <span className="block truncate text-xs text-ink-muted">@{ctx.active.handle}</span>
             </span>
+            {stats && (
+              <div className="dg-stats">
+                {[
+                  ["Posts", postCount],
+                  ["Seguidores", stats.realFollowers],
+                  ["Seguindo", stats.realFollowing],
+                ].map(([label, n]) => (
+                  <span key={label}>
+                    {n}
+                    <small>{label}</small>
+                  </span>
+                ))}
+              </div>
+            )}
+            <OrnateFrame size="sm" className="m-1 opacity-80" />
           </Link>
         ) : null}
 
         {suggestions.length > 0 ? (
           <section aria-labelledby="sugestoes">
             <h2 id="sugestoes" className="font-badge text-[0.65rem] uppercase tracking-[0.12em] text-ink-muted">
-              Quem seguir
+              Quem seguir{" "}
+              <Link href="/app/darkgram/explorar" className="float-right text-red-400">
+                Ver todos
+              </Link>
             </h2>
             <ul className="mt-3 space-y-3">
               {suggestions.map((p) => (

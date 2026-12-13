@@ -55,7 +55,9 @@ async function publicAvatarUrl(admin: Admin, avatarPath: string | null, npcId: s
     if (!existing?.some((f) => f.name === target.split("/").pop())) {
       const { data: blob } = await admin.storage.from(DARKGRAM_BUCKET).download(avatarPath);
       if (!blob) return undefined;
-      const { error } = await admin.storage.from(PUBLIC_BUCKET).upload(target, blob, { contentType: blob.type || "image/webp", upsert: true });
+      const { error } = await admin.storage
+        .from(PUBLIC_BUCKET)
+        .upload(target, blob, { contentType: blob.type || "image/webp", upsert: true });
       if (error) return undefined;
     }
     return admin.storage.from(PUBLIC_BUCKET).getPublicUrl(target).data.publicUrl;
@@ -69,7 +71,10 @@ async function publicAvatarUrl(admin: Admin, avatarPath: string | null, npcId: s
 
 /** O Discord recusa nomes de webhook com "discord"/"clyde" e acima de 80 caracteres. */
 function webhookUsername(name: string): string {
-  const clean = name.replace(/discord/gi, "d1scord").replace(/clyde/gi, "c1yde").trim();
+  const clean = name
+    .replace(/discord/gi, "d1scord")
+    .replace(/clyde/gi, "c1yde")
+    .trim();
   return (clean || "Darkgram").slice(0, 80);
 }
 
@@ -211,12 +216,21 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
       : { data: null };
     const locationName = location?.name ?? post.location_name;
     const [{ data: profile }, { data: media }] = await Promise.all([
-      admin.from("social_profiles").select("handle, display_name, avatar_path, npc_id").eq("id", post.profile_id).single(),
+      admin
+        .from("social_profiles")
+        .select("handle, display_name, avatar_path, npc_id, is_private")
+        .eq("id", post.profile_id)
+        .single(),
       admin.from("social_post_media").select("storage_path, position").eq("post_id", postId).order("position"),
     ]);
-    if (!profile) return;
+    if (!profile || profile.is_private) return;
 
-    const files = await downloadFiles(admin, (media ?? []).map((m) => m.storage_path), "darkgram");
+    if (media?.some((m) => /\.(mp4|webm)$/i.test(m.storage_path))) return;
+    const files = await downloadFiles(
+      admin,
+      (media ?? []).map((m) => m.storage_path),
+      "darkgram",
+    );
     const postUrl = `${siteUrl}/app/darkgram/p/${post.id}`;
     const profileUrl = `${siteUrl}/app/darkgram/u/${profile.handle}`;
     const caption = (post.caption ?? "").trim();
@@ -234,7 +248,13 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
       image: { url: `attachment://${file.name}` },
     }));
 
-    const sent = await sendAsCharacter(admin, credentials.botToken, channelId, { profile, profileUrl, files, embeds, linkUrl: postUrl });
+    const sent = await sendAsCharacter(admin, credentials.botToken, channelId, {
+      profile,
+      profileUrl,
+      files,
+      embeds,
+      linkUrl: postUrl,
+    });
     await mark(sentPatch(sent));
   } catch (error) {
     console.error("[darkgram] falha ao publicar no Discord", error);
@@ -266,16 +286,16 @@ export async function publishDarkgramStory(storyId: string, siteUrl: string): Pr
   try {
     const { data: story } = await admin
       .from("social_stories")
-      .select("id, caption, created_at, expires_at, profile_id, storage_path")
+      .select("id, caption, created_at, expires_at, profile_id, storage_path, close_only")
       .eq("id", storyId)
       .single();
-    if (!story) return;
+    if (!story || story.close_only || /\.(mp4|webm)$/i.test(story.storage_path)) return;
     const { data: profile } = await admin
       .from("social_profiles")
-      .select("handle, display_name, avatar_path, npc_id")
+      .select("handle, display_name, avatar_path, npc_id, is_private")
       .eq("id", story.profile_id)
       .single();
-    if (!profile) return;
+    if (!profile || profile.is_private) return;
 
     const files = await downloadFiles(admin, [story.storage_path], "story");
     if (files.length === 0) throw new Error("imagem do story não encontrada");
@@ -294,7 +314,13 @@ export async function publishDarkgramStory(storyId: string, siteUrl: string): Pr
       },
     ];
 
-    const sent = await sendAsCharacter(admin, credentials.botToken, channelId, { profile, profileUrl, files, embeds, linkUrl: feedUrl });
+    const sent = await sendAsCharacter(admin, credentials.botToken, channelId, {
+      profile,
+      profileUrl,
+      files,
+      embeds,
+      linkUrl: feedUrl,
+    });
     await mark(sentPatch(sent));
   } catch (error) {
     console.error("[darkgram] falha ao publicar story no Discord", error);
@@ -303,7 +329,11 @@ export async function publishDarkgramStory(storyId: string, siteUrl: string): Pr
 }
 
 /** Remove a mensagem espelhada quando o post é apagado no site. */
-export async function deleteDarkgramDiscordMessage(channelId: string, messageId: string, webhookId: string | null): Promise<void> {
+export async function deleteDarkgramDiscordMessage(
+  channelId: string,
+  messageId: string,
+  webhookId: string | null,
+): Promise<void> {
   const credentials = getDiscordCredentials();
   try {
     if (webhookId) {

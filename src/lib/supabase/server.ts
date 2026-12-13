@@ -7,28 +7,30 @@ import type { Database } from "./database.types";
  * cookies de sessão no servidor (@supabase/ssr) — nunca usar a
  * service-role key aqui; ela não entra no bundle nem neste client.
  */
-export async function createClient() {
+export async function createClient(darkgramProfile?: string, review = false) {
   const cookieStore = await cookies();
 
-  return createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            for (const { name, value, options } of cookiesToSet) {
-              cookieStore.set(name, value, options);
-            }
-          } catch {
-            // Server Component chamando setAll durante render — ignorado
-            // porque o middleware já cuida de refrescar a sessão.
-          }
-        },
+  return createServerClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: {
+      headers: {
+        ...(darkgramProfile ? { "x-darkgram-profile": darkgramProfile } : {}),
+        ...(review ? { "x-darkgram-review": "reports" } : {}),
       },
     },
-  );
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Server Component chamando setAll durante render — ignorado
+          // porque o middleware já cuida de refrescar a sessão.
+        }
+      },
+    },
+  });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { videoPath } from "@/lib/darkgram-media";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
@@ -45,6 +46,8 @@ export function StoryViewer({
   const seenSent = useRef(new Set<string>());
   const progressRef = useRef(0);
 
+  const video = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
   const group = groups[groupIndex];
   const story = group?.stories[storyIndex];
   const overlayOpen = viewers !== null || reportOpen;
@@ -68,6 +71,11 @@ export function StoryViewer({
   }, [group, storyIndex, groupIndex, groups.length, close]);
 
   const prev = useCallback(() => {
+    if (!storyIndex && !groupIndex) {
+      if (video.current) video.current.currentTime = 0;
+      progressRef.current = 0;
+      return;
+    }
     setLoaded(false);
     progressRef.current = 0;
     setProgress(0);
@@ -92,6 +100,11 @@ export function StoryViewer({
     nextRef.current = next;
   }, [next]);
   useEffect(() => {
+    if (video.current) {
+      if (isPaused) video.current.pause();
+      else void video.current.play().catch(() => setPaused(true));
+      return;
+    }
     if (isPaused || !story) return;
     let frame = 0;
     let last = performance.now();
@@ -153,22 +166,61 @@ export function StoryViewer({
   }
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Stories de @${group.profile.handle}`} className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95">
-      <button type="button" aria-label="Fechar stories" onClick={close} className="absolute inset-0 hidden cursor-default sm:block" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Stories de @${group.profile.handle}`}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95"
+    >
+      <button
+        type="button"
+        aria-label="Fechar stories"
+        onClick={close}
+        className="absolute inset-0 hidden cursor-default sm:block"
+      />
 
       <div className="relative h-full w-full overflow-hidden bg-surface-ebony sm:h-[min(92vh,860px)] sm:w-auto sm:aspect-[9/16] sm:rounded-sm">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={story.id}
-          src={story.url}
-          alt={story.caption ?? `Story de @${group.profile.handle}`}
-          onLoad={() => setLoaded(true)}
-          onError={() => setLoaded(true)}
-          className="absolute inset-0 size-full object-cover"
-          draggable={false}
+        {videoPath(story.url) ? (
+          <video
+            key={story.id}
+            ref={video}
+            muted={muted}
+            playsInline
+            src={story.url}
+            onLoadedData={() => {
+              document.querySelectorAll("video").forEach((v) => {
+                if (v !== video.current) v.pause();
+              });
+              setLoaded(true);
+            }}
+            onError={next}
+            onEnded={next}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (v.duration) setProgress(v.currentTime / v.duration);
+            }}
+            className="absolute inset-0 size-full object-contain"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- URL autenticada ou local, sem cache do otimizador
+          <img
+            key={story.id}
+            src={story.url}
+            alt={story.caption ?? `Story de @${group.profile.handle}`}
+            onLoad={() => setLoaded(true)}
+            onError={next}
+            className="absolute inset-0 size-full object-cover"
+            draggable={false}
+          />
+        )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent"
         />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/75 to-transparent" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/75 to-transparent"
+        />
 
         {/* Progresso */}
         <div className="absolute inset-x-3 top-3 z-10 flex gap-1" aria-hidden="true">
@@ -196,7 +248,12 @@ export function StoryViewer({
             >
               {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
             </button>
-            <button type="button" aria-label="Fechar stories" onClick={close} className="inline-flex size-8 items-center justify-center rounded-full text-white/90 hover:bg-white/10">
+            <button
+              type="button"
+              aria-label="Fechar stories"
+              onClick={close}
+              className="inline-flex size-8 items-center justify-center rounded-full text-white/90 hover:bg-white/10"
+            >
               <X className="size-5" />
             </button>
           </span>
@@ -222,7 +279,17 @@ export function StoryViewer({
 
         {/* Legenda e ações */}
         <div className="absolute inset-x-4 bottom-4 z-20 space-y-3">
-          {story.caption ? <p className="text-center text-[0.95rem] leading-snug text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">{story.caption}</p> : null}
+          {story.closeOnly && <span className="rounded-full bg-blue-800 px-3 py-1 text-xs text-white">Close Friends</span>}
+          {videoPath(story.url) && (
+            <button className="ml-2 rounded bg-black/70 p-2 text-white" onClick={() => setMuted(!muted)}>
+              {muted ? "Ativar som" : "Silenciar"}
+            </button>
+          )}
+          {story.caption ? (
+            <p className="text-center text-[0.95rem] leading-snug text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+              {story.caption}
+            </p>
+          ) : null}
           <div className="flex items-center justify-between">
             {group.canManage ? (
               <>
@@ -266,7 +333,12 @@ export function StoryViewer({
               <p className="font-display text-lg text-foreground">
                 Visto por <span className="text-sm text-ink-muted tabular">{viewers.length}</span>
               </p>
-              <button type="button" aria-label="Fechar lista" onClick={() => setViewers(null)} className="inline-flex size-8 items-center justify-center rounded-full text-ink-muted hover:text-foreground">
+              <button
+                type="button"
+                aria-label="Fechar lista"
+                onClick={() => setViewers(null)}
+                className="inline-flex size-8 items-center justify-center rounded-full text-ink-muted hover:text-foreground"
+              >
                 <X className="size-4" />
               </button>
             </div>

@@ -1,10 +1,33 @@
+import Image from "next/image";
+import { OrnateFrame } from "./ornate-frame";
 import Link from "next/link";
 import { EyeOff } from "lucide-react";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import type { LocationCard as LocationCardData } from "@/lib/locations";
 
-/** Cartão de local: imagem 4:3, tipo como selo, nome numa linha. Todos com a mesma altura. */
+export function LocationSlide({ location, href }: { location: LocationCardData; href: string }) {
+  const description = location.typeLabel || location.area || location.summary?.slice(0, 180);
+  return (
+    <Link href={href} className="location-view" prefetch={false}>
+      <div className="location-cover">
+        {location.coverUrl ? (
+          <Image src={location.coverUrl} alt="" fill unoptimized />
+        ) : (
+          <span aria-hidden>{location.name.charAt(0)}</span>
+        )}
+        <OrnateFrame size="sm" />
+      </div>
+      <div className="location-caption">
+        <span>{location.name}</span>
+        {description && <p>{description}</p>}
+      </div>
+    </Link>
+  );
+}
+
+/** No Conselho: imagem 4:3, tipo como selo, nome numa linha. Todos com a mesma altura. */
 export function LocationCard({ location, href, showStatus = false }: { location: LocationCardData; href: string; showStatus?: boolean }) {
+
   return (
     <Link
       href={href}

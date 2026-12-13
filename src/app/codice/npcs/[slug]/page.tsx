@@ -2,10 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { FeatureImage } from "@/components/vermillion/feature-image";
-import { LoreDivider } from "@/components/vermillion/lore-divider";
+import Image from "next/image";
+import { Cinzel } from "next/font/google";
+import { ChevronLeft } from "lucide-react";
+import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { getPublishedNpcBySlug } from "@/lib/npcs";
 import { NPC_GROUPS } from "@/lib/npc-groups";
+
+import "../../condenados/[slug]/profile.css";
+import "./npc.css";
+
+const cinzel = Cinzel({ subsets: ["latin"], variable: "--portrait-initial" });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -29,73 +36,76 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
     ["Domínio", npc.domain],
   ].filter((f): f is [string, string] => !!f[1]);
 
+  const portrait = npc.portraitUrl ?? npc.vampirePortraitUrl;
+  const alternate = npc.portraitUrl && npc.vampirePortraitUrl;
+
   return (
     <GothicShell>
-      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 md:pt-20">
-        <Link href="/codice/npcs" className="link-gilded text-sm text-ink-muted">
-          Voltar aos NPCs
-        </Link>
+      <AltarAtmosphere />
+      <article className={`public-dossier npc-dossier ${cinzel.variable}`}>
+        <Link href="/codice/npcs"><ChevronLeft size={17} aria-hidden /> Voltar aos NPCs</Link>
 
-        <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,320px)_1fr] md:gap-14">
-          <div className="space-y-4 md:sticky md:top-24 md:self-start">
-            {/* tabIndex: em telas de toque, tocar no retrato revela a arte vampírica. */}
-            <div
-              tabIndex={npc.vampirePortraitUrl ? 0 : undefined}
-              aria-label={npc.vampirePortraitUrl ? `Retrato de ${npc.name}; passe o mouse ou toque para ver a face vampírica` : undefined}
-              className="group mx-auto w-full max-w-[320px] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ornament-gold/60"
-            >
-              <FeatureImage
-                src={npc.portraitUrl ?? ""}
-                hoverSrc={npc.vampirePortraitUrl}
-                ratio="3 / 4"
-                monogram={npc.name.charAt(0)}
-                position="center 18%"
-                frame={false}
-              />
+        <div className="public-dossier-grid">
+          <div className="npc-collection">
+            <div className="public-frame">
+              <div
+                className="public-portrait"
+                tabIndex={alternate ? 0 : undefined}
+                aria-label={alternate ? `Retrato de ${npc.name}. Passe o mouse ou toque para ver a face vampírica.` : undefined}
+              >
+                {portrait ? (
+                  <Image src={portrait} alt={`Retrato de ${npc.name}`} fill unoptimized loading="eager" />
+                ) : (
+                  <span aria-hidden>{npc.name.charAt(0)}</span>
+                )}
+                {alternate && (
+                  <Image className="npc-alternate" src={alternate} alt={`Face vampírica de ${npc.name}`} fill unoptimized />
+                )}
+                <div className="portrait-light" aria-hidden />
+              </div>
+              <span className="frame-spark" aria-hidden />
+              <span className="frame-spark" aria-hidden />
             </div>
-            {npc.galleryUrls.length > 0 ? (
-              <ul className="grid grid-cols-3 gap-2">
+            {npc.galleryUrls.length > 0 && (
+              <ul className="mt-5 grid grid-cols-3 gap-2">
                 {npc.galleryUrls.map((url, i) => (
                   <li key={url}>
                     <a href={url} target="_blank" rel="noreferrer" aria-label={`Abrir imagem ${i + 2} de ${npc.name}`}>
-                      <FeatureImage src={url} ratio="1 / 1" frame={false} position="center 18%" className="shadow-none" />
+                      <Image src={url} alt="" width={160} height={160} unoptimized />
                     </a>
                   </li>
                 ))}
               </ul>
-            ) : null}
+            )}
           </div>
 
-          <article className="min-w-0">
-            <h1 className="title-display text-5xl md:text-6xl">{npc.name}</h1>
-            {npc.role ? <p className="mt-4 max-w-2xl text-pretty text-lg text-ink-muted">{npc.role}</p> : null}
+          <div className="public-details">
+            <p className="public-label">NPC</p>
+            <h1>{npc.name}</h1>
+            {npc.role && <p className="npc-office">{npc.role}</p>}
 
-            {facts.length > 0 ? (
-              <dl className="mt-8 flex flex-wrap gap-px overflow-hidden rounded-sm border border-border/60 bg-border/60">
-                {facts.map(([label, value]) => (
-                  <div key={label} className="min-w-[180px] flex-1 bg-background/90 px-5 py-4">
-                    <dt className="marginalia">{label}</dt>
-                    <dd className="mt-2 text-sm text-foreground">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
+            <dl className="public-clan">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
 
-            {npc.quote ? (
-              <blockquote className="mt-10 font-display text-2xl leading-snug text-ink-ivory italic md:text-[1.7rem]">
-                “{npc.quote}”
-              </blockquote>
-            ) : null}
+            {npc.quote?.trim() && (
+              <blockquote><span aria-hidden>“</span>{npc.quote}<span aria-hidden>”</span></blockquote>
+            )}
 
-            {npc.summary ? (
-              <>
-                <LoreDivider className="my-12 max-w-xs" />
-                <p className="max-w-[68ch] whitespace-pre-line text-pretty text-lg leading-relaxed text-foreground">{npc.summary}</p>
-              </>
-            ) : null}
-          </article>
+            {npc.summary?.trim() && (
+              <section className="npc-about">
+                <h2 className="public-label">Sobre</h2>
+                <p>{npc.summary}</p>
+              </section>
+            )}
+          </div>
         </div>
-      </div>
+      </article>
     </GothicShell>
   );
 }

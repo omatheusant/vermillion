@@ -1,4 +1,6 @@
 "use client";
+import { videoPath } from "@/lib/darkgram-media";
+import { DarkVideo } from "./video";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,8 +63,14 @@ function ReportItem({ report }: { report: DarkgramReportRow }) {
       {report.target ? (
         <div className="mt-4 flex gap-4 rounded-sm border border-border/60 bg-background/60 p-3">
           {report.target.thumb ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={report.target.thumb} alt="" className="size-20 shrink-0 rounded-[2px] object-cover" />
+            videoPath(report.target.thumb) ? (
+              <div className="w-48 max-w-full">
+                <DarkVideo src={report.target.thumb} />
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={report.target.thumb} alt="" className="size-20 shrink-0 rounded-[2px] object-cover" />
+            )
           ) : null}
           <div className="min-w-0 flex-1 text-sm">
             {report.target.author ? (
@@ -71,9 +79,15 @@ function ReportItem({ report }: { report: DarkgramReportRow }) {
                 <span className="text-foreground">@{report.target.author.handle}</span>
               </p>
             ) : null}
-            {report.target.text ? <p className="mt-2 line-clamp-4 whitespace-pre-line text-ink-ivory/80">{report.target.text}</p> : null}
+            {report.target.text ? (
+              <p className="mt-2 line-clamp-4 whitespace-pre-line text-ink-ivory/80">{report.target.text}</p>
+            ) : null}
             {report.target.href ? (
-              <Link href={report.target.href} target="_blank" className="link-gilded mt-2 inline-block text-xs text-ornament-gold">
+              <Link
+                href={report.target.href}
+                target="_blank"
+                className="link-gilded mt-2 inline-block text-xs text-ornament-gold"
+              >
                 Abrir no Darkgram
               </Link>
             ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadVideo } from "./video";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, X } from "lucide-react";
@@ -10,7 +11,14 @@ import { createClient } from "@/lib/supabase/client";
 import { createPostAction, setPostLikesAction } from "@/lib/darkgram-actions";
 import { PhotoTagPicker } from "@/components/darkgram/photo-tag-picker";
 import { LocationPicker, type PickedLocation } from "@/components/darkgram/location-picker";
-import { DARKGRAM_BUCKET, MAX_CAPTION, MAX_EXTRA_COUNT, MAX_POST_IMAGES, type DarkgramProfile, type TaggableLocation } from "@/lib/darkgram-types";
+import {
+  DARKGRAM_BUCKET,
+  MAX_CAPTION,
+  MAX_EXTRA_COUNT,
+  MAX_POST_IMAGES,
+  type DarkgramProfile,
+  type TaggableLocation,
+} from "@/lib/darkgram-types";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +81,7 @@ export function PostComposer({
   locations: TaggableLocation[];
 }) {
   const router = useRouter();
+  const [progress, setProgress] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const captionId = useId();
   const [items, setItems] = useState<Item[]>([]);
@@ -93,11 +102,17 @@ export function PostComposer({
     if (!files) return;
     setError(undefined);
     const room = MAX_POST_IMAGES - items.length;
-    const accepted = Array.from(files).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
-    if (accepted.length < files.length) setError("Use imagens JPEG, PNG ou WEBP.");
+    const accepted = Array.from(files).filter(
+      (f) => ["video/mp4", "video/webm"].includes(f.type) || /^image\/(jpeg|png|webp)$/.test(f.type),
+    );
+    if (accepted.length < files.length) setError("Use JPEG, PNG, WebP, MP4 ou WebM.");
     if (accepted.length > room) setError(`No máximo ${MAX_POST_IMAGES} imagens por post.`);
     const next: Item[] = [];
     for (const file of accepted.slice(0, room)) {
+      if (file.type.startsWith("video/")) {
+        next.push({ key: crypto.randomUUID(), file, url: URL.createObjectURL(file), focus: 50, naturalRatio: 1 });
+        continue;
+      }
       if (file.size > 20 * 1024 * 1024) {
         setError("Imagem muito grande (máximo 20MB antes da compressão).");
         continue;
@@ -109,7 +124,13 @@ export function PostComposer({
         img.onerror = () => resolve(1);
         img.src = url;
       });
-      next.push({ key: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`, file, url, focus: 50, naturalRatio: ratio });
+      next.push({
+        key: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
+        file,
+        url,
+        focus: 50,
+        naturalRatio: ratio,
+      });
     }
     setItems((list) => {
       const merged = [...list, ...next];
@@ -140,17 +161,25 @@ export function PostComposer({
   }
 
   async function publish() {
-    if (items.length === 0) return setError("Escolha pelo menos uma imagem.");
+    if (items.length === 0) return setError("Escolha uma foto ou um vídeo.");
     setError(undefined);
+    setProgress(null);
     setStatus("uploading");
     const supabase = createClient();
     const uploaded: { path: string; width: number; height: number }[] = [];
     try {
       for (const item of items) {
+        if (item.file.type.startsWith("video/")) {
+          setProgress(0);
+          uploaded.push(await uploadVideo(item.file, profile.id, false, setProgress));
+          continue;
+        }
         const { blob, width, height } = await renderItem(item, aspect);
         const ext = blob.type === "image/webp" ? "webp" : "png";
         const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from(DARKGRAM_BUCKET).upload(path, blob, { contentType: blob.type });
+        const { error: uploadError } = await supabase.storage
+          .from(DARKGRAM_BUCKET)
+          .upload(path, blob, { contentType: blob.type });
         if (uploadError) throw new Error("Falha ao enviar uma das imagens. Tente de novo.");
         uploaded.push({ path, width, height });
       }
@@ -176,9 +205,14 @@ export function PostComposer({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       {/* Prévia */}
       <section aria-label="Prévia" className="min-w-0">
-        {current ? (
+        {current?.file.type.startsWith("video/") ? (
+          <video controls playsInline src={current.url} className="max-h-[65vh] w-full" />
+        ) : current ? (
           <div className="mx-auto w-full max-w-[520px]">
-            <div className="relative overflow-hidden rounded-sm border border-border/70 bg-surface-wine" style={{ aspectRatio: `${target.w} / ${target.h}` }}>
+            <div
+              className="relative overflow-hidden rounded-sm border border-border/70 bg-surface-wine"
+              style={{ aspectRatio: `${target.w} / ${target.h}` }}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={current.url}
@@ -189,7 +223,8 @@ export function PostComposer({
             </div>
             <label className="mt-4 block">
               <span className="flex justify-between font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
-                Enquadramento <span className="normal-case tracking-normal">{axis === "x" ? "esquerda ↔ direita" : "cima ↕ baixo"}</span>
+                Enquadramento{" "}
+                <span className="normal-case tracking-normal">{axis === "x" ? "esquerda ↔ direita" : "cima ↕ baixo"}</span>
               </span>
               <input
                 type="range"
@@ -211,8 +246,8 @@ export function PostComposer({
             className="mx-auto flex aspect-[4/5] w-full max-w-[520px] flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-border text-ink-muted transition-colors hover:border-ornament-gold/50 hover:text-foreground"
           >
             <ImagePlus className="size-10" aria-hidden="true" />
-            <span className="font-display text-2xl text-foreground">Escolha as imagens</span>
-            <span className="text-sm">Até {MAX_POST_IMAGES}, em carrossel. JPEG, PNG ou WEBP.</span>
+            <span className="font-display text-2xl text-foreground">Escolha fotos ou vídeos</span>
+            <span className="text-sm">Até {MAX_POST_IMAGES}, em carrossel. JPEG, PNG, WebP, MP4 ou WebM.</span>
           </button>
         )}
       </section>
@@ -242,12 +277,16 @@ export function PostComposer({
                     i === selected ? "border-ornament-gold" : "border-border/70",
                   )}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.url} alt="" className="aspect-square w-full object-cover" />
+                  {item.file.type.startsWith("video/") ? (
+                    <video muted preload="metadata" src={item.url} className="aspect-square w-full object-contain" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element -- URL autenticada ou local, sem cache do otimizador
+                    <img src={item.url} alt="" className="aspect-square w-full object-cover" />
+                  )}
                 </button>
                 <button
                   type="button"
-                  aria-label={`Remover imagem ${i + 1}`}
+                  aria-label={`Remover mídia ${i + 1}`}
                   onClick={() => remove(item.key)}
                   className="absolute top-1 right-1 inline-flex size-6 items-center justify-center rounded-full bg-background/85 text-ink-muted hover:text-foreground"
                 >
@@ -260,7 +299,7 @@ export function PostComposer({
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  aria-label="Adicionar imagem"
+                  aria-label="Adicionar mídia"
                   className="flex aspect-square w-full items-center justify-center rounded-sm border border-dashed border-border text-ink-muted transition-colors hover:border-ornament-gold/50 hover:text-foreground"
                 >
                   <ImagePlus className="size-5" />
@@ -273,7 +312,13 @@ export function PostComposer({
               <Button type="button" variant="outline" size="sm" disabled={selected === 0} onClick={() => move(selected, -1)}>
                 <ArrowLeft className="size-3.5" /> Antes
               </Button>
-              <Button type="button" variant="outline" size="sm" disabled={selected === items.length - 1} onClick={() => move(selected, 1)}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={selected === items.length - 1}
+                onClick={() => move(selected, 1)}
+              >
                 Depois <ArrowRight className="size-3.5" />
               </Button>
             </div>
@@ -281,10 +326,10 @@ export function PostComposer({
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
             multiple
             className="sr-only"
-            aria-label="Escolher imagens"
+            aria-label="Escolher fotos ou vídeos"
             onChange={(e) => {
               void addFiles(e.target.files);
               e.target.value = "";
@@ -302,7 +347,9 @@ export function PostComposer({
               onClick={() => setAspect(a)}
               className={cn(
                 "rounded-sm border px-3 py-2 text-sm transition-colors",
-                aspect === a ? "border-ornament-gold/60 bg-ornament-gold/10 text-foreground" : "border-border text-ink-muted hover:text-foreground",
+                aspect === a
+                  ? "border-ornament-gold/60 bg-ornament-gold/10 text-foreground"
+                  : "border-border text-ink-muted hover:text-foreground",
               )}
             >
               {ASPECTS[a].label}
@@ -359,9 +406,15 @@ export function PostComposer({
         ) : null}
 
         <Button type="button" className="w-full" size="lg" disabled={busy || items.length === 0} onClick={publish}>
-          {status === "uploading" ? "Enviando imagens…" : status === "saving" ? "Publicando…" : "Publicar"}
+          {status === "uploading"
+            ? progress === null
+              ? "Enviando…"
+              : "Enviando " + progress + "%"
+            : status === "saving"
+              ? "Publicando…"
+              : "Publicar"}
         </Button>
-        <p className="text-center text-xs text-ink-muted">O post também é enviado ao canal de posts do Darkgram no Discord.</p>
+        <p className="text-center text-xs text-ink-muted">Só publicações públicas sem vídeos podem ser enviadas ao Discord.</p>
       </aside>
     </div>
   );

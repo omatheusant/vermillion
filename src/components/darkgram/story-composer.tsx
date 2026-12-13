@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadVideo } from "./video";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ImagePlus, RefreshCw } from "lucide-react";
@@ -50,6 +51,7 @@ async function renderStory(file: File, focus: number): Promise<{ blob: Blob; wid
 /** Story 9:16: some em 24 h (no site e no canal de stories do Discord, se houver). */
 export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
   const router = useRouter();
+  const [progress, setProgress] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const captionId = useId();
   const [file, setFile] = useState<File | null>(null);
@@ -57,6 +59,7 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
   const [naturalRatio, setNaturalRatio] = useState(RATIO);
   const [focus, setFocus] = useState(50);
   const [caption, setCaption] = useState("");
+  const [closeOnly, setCloseOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -65,7 +68,13 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
   function pick(files: FileList | null) {
     const chosen = files?.[0];
     if (!chosen) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(chosen.type)) return setError("Use uma imagem JPEG, PNG ou WEBP.");
+    if (["video/mp4", "video/webm"].includes(chosen.type)) {
+      setFile(chosen);
+      setUrl(URL.createObjectURL(chosen));
+      setError(undefined);
+      return;
+    }
+    if (!/^image\/(jpeg|png|webp)$/.test(chosen.type)) return setError("Use JPEG, PNG, WebP, MP4 ou WebM.");
     if (chosen.size > 20 * 1024 * 1024) return setError("Imagem muito grande (máximo 20MB).");
     setError(undefined);
     const next = URL.createObjectURL(chosen);
@@ -79,16 +88,26 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
 
   async function publish() {
     if (!file) return;
+    setProgress(null);
     setBusy(true);
     setError(undefined);
     const supabase = createClient();
     let path: string | null = null;
     try {
-      const { blob, width, height } = await renderStory(file, focus);
-      path = `${profile.id}/story-${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "png"}`;
-      const { error: uploadError } = await supabase.storage.from(DARKGRAM_BUCKET).upload(path, blob, { contentType: blob.type });
-      if (uploadError) throw new Error("Falha ao enviar a imagem. Tente de novo.");
-      const result = await createStoryAction({ profileId: profile.id, path, width, height, caption });
+      let width: number, height: number;
+      if (file.type.startsWith("video/")) {
+        setProgress(0);
+        ({ path, width, height } = await uploadVideo(file, profile.id, true, setProgress));
+      } else {
+        let blob: Blob;
+        ({ blob, width, height } = await renderStory(file, focus));
+        path = `${profile.id}/story-${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "png"}`;
+        const { error: uploadError } = await supabase.storage
+          .from(DARKGRAM_BUCKET)
+          .upload(path, blob, { contentType: blob.type });
+        if (uploadError) throw new Error("Falha ao enviar a imagem. Tente de novo.");
+      }
+      const result = await createStoryAction({ closeOnly, profileId: profile.id, path, width, height, caption });
       if (result.error) throw new Error(result.error);
       router.push("/app/darkgram");
       router.refresh();
@@ -104,7 +123,9 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,340px)_1fr] md:items-start">
       <div className="mx-auto w-full max-w-[340px]">
-        {url ? (
+        {file?.type.startsWith("video/") && url ? (
+          <video controls playsInline src={url} className="aspect-[9/16] w-full object-contain" />
+        ) : url ? (
           <div className="relative aspect-[9/16] overflow-hidden rounded-sm border border-border/70 bg-surface-wine">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -130,7 +151,7 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
             className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-border px-6 text-center text-ink-muted transition-colors hover:border-ornament-gold/50 hover:text-foreground"
           >
             <ImagePlus className="size-10" aria-hidden="true" />
-            <span className="font-display text-2xl text-foreground">Escolha a imagem</span>
+            <span className="font-display text-2xl text-foreground">Escolha foto ou vídeo</span>
             <span className="text-sm">Vertical funciona melhor. Some em 24 horas.</span>
           </button>
         )}
@@ -140,9 +161,9 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
           className="sr-only"
-          aria-label="Escolher imagem do story"
+          aria-label="Escolher foto ou vídeo do story"
           onChange={(e) => {
             pick(e.target.files);
             e.target.value = "";
@@ -151,13 +172,21 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
         {url ? (
           <>
             <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
-              <RefreshCw className="size-3.5" /> Trocar imagem
+              <RefreshCw className="size-3.5" /> Trocar mídia
             </Button>
-            <label className="block">
+            <label hidden={file?.type.startsWith("video/")} className="block">
               <span className="flex justify-between font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
-                Enquadramento <span className="normal-case tracking-normal">{axis === "x" ? "esquerda ↔ direita" : "cima ↕ baixo"}</span>
+                Enquadramento{" "}
+                <span className="normal-case tracking-normal">{axis === "x" ? "esquerda ↔ direita" : "cima ↕ baixo"}</span>
               </span>
-              <input type="range" min={0} max={100} value={focus} onChange={(e) => setFocus(Number(e.target.value))} className="mt-2 w-full accent-[var(--ornament-gold)]" />
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={focus}
+                onChange={(e) => setFocus(Number(e.target.value))}
+                className="mt-2 w-full accent-[var(--ornament-gold)]"
+              />
             </label>
           </>
         ) : null}
@@ -184,10 +213,20 @@ export function StoryComposer({ profile }: { profile: DarkgramProfile }) {
           </p>
         ) : null}
 
+        <div className="dg-audience">
+          <button type="button" aria-pressed={!closeOnly} onClick={() => setCloseOnly(false)}>
+            Seu story
+          </button>
+          <button type="button" aria-pressed={closeOnly} onClick={() => setCloseOnly(true)}>
+            Close Friends
+          </button>
+        </div>
         <Button type="button" size="lg" className="w-full" disabled={!file || busy} onClick={publish}>
-          {busy ? "Publicando…" : "Publicar story"}
+          {busy ? (progress === null ? "Publicando…" : "Enviando " + progress + "%") : "Publicar story"}
         </Button>
-        <p className="text-center text-xs text-ink-muted">Fica no ar por 24 horas, aqui e no canal de stories do Discord. Você vê quem assistiu.</p>
+        <p className="text-center text-xs text-ink-muted">
+          Fica no ar por 24 horas. Só fotos públicas podem ir para o Discord. Você vê quem assistiu.
+        </p>
       </div>
     </div>
   );

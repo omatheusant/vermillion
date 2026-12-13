@@ -24,6 +24,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
   // Seguir depende do perfil ATIVO, não de "poder operar": a staff opera
   // todos os NPCs, e o Ren precisa conseguir seguir a Ivy.
   const canFollow = !!ctx.active && !ctx.active.memorial && profile.id !== ctx.active.id && !profile.memorial;
+  const locked = profile.isPrivate && ctx.active?.id !== profile.id && !isFollowing;
   const [storyGroup] = await getStoryGroups(ctx, profile.id);
 
   return (
@@ -49,13 +50,13 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
             {!isOwn ? <ProfileReportButton profileId={profile.id} /> : null}
           </div>
 
-          <dl className="mt-5 flex justify-center gap-8 text-sm sm:justify-start">
+          <dl className="mt-5 flex justify-center gap-3 text-sm sm:gap-8 sm:justify-start">
             {[
-              ["posts", posts.length],
+              ["posts", data.postCount],
               ["seguidores", followerCount],
               ["seguindo", followingCount],
             ].map(([label, value]) => (
-              <div key={label} className="flex gap-1.5">
+              <div key={label} className="flex flex-col gap-1.5 sm:flex-row">
                 <dt className="sr-only">{label}</dt>
                 <dd className="font-medium text-foreground tabular">{value}</dd>
                 <span aria-hidden="true" className="text-ink-muted">
@@ -67,7 +68,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
 
           <div className="mt-4 text-sm">
             <p className="font-medium text-foreground">{profile.displayName}</p>
-            {profile.subtitle ? <p className="text-ink-muted">{profile.subtitle}</p> : null}
+            {!locked && profile.subtitle ? <p className="text-ink-muted">{profile.subtitle}</p> : null}
             {profile.bio ? <p className="mt-1.5 whitespace-pre-line text-ink-ivory/85">{profile.bio}</p> : null}
             {codexHref ? (
               <Link href={codexHref} className="link-gilded mt-2 inline-block text-ornament-gold">
@@ -79,7 +80,12 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
       </header>
 
       <div className="mt-10 border-t border-border/60 pt-6">
-        {posts.length === 0 ? (
+        {locked ? (
+          <div className="py-12 text-center">
+            <h2>Esta conta é privada.</h2>
+            <p>Envie uma solicitação para acompanhar as publicações e stories deste personagem.</p>
+          </div>
+        ) : posts.length === 0 ? (
           <p className="py-16 text-center text-sm text-ink-muted">
             {isOwn ? "Seu primeiro post vai aparecer aqui." : "Nenhum post ainda."}
           </p>
