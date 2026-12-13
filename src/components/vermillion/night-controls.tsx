@@ -30,11 +30,13 @@ export function useChange() {
   }
   return { save, pending, notice: error ? <p role="alert">{error}</p> : null };
 }
-export function Face({ photo }: { photo?: string | null }) {
+export function Face({ photo, name }: { photo?: string | null; name?: string }) {
   return photo ? (
     // eslint-disable-next-line @next/next/no-img-element -- Imagens assinadas e temporárias.
     <img className="face" src={photo} alt="" />
   ) : (
-    <span className="face inline-block" aria-hidden />
+    <span className="face initials" aria-hidden>
+      {name?.trim().slice(0, 1).toUpperCase()}
+    </span>
   );
 }

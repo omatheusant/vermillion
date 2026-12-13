@@ -30,9 +30,11 @@
 }
 .folio,
 .council-tool {
-  font-size: 0.875rem;
+  font:
+    400 var(--label)/1.5 var(--dashboard-sans),
+    sans-serif;
   overflow-wrap: anywhere;
-  color: #d8d8d8;
+  color: white;
 }
 .folio h1,
 .council-tool h2,
@@ -40,13 +42,14 @@
 .inscription h2 {
   color: white;
   text-transform: uppercase;
-  letter-spacing: 0.075em;
-  font-weight: 450;
-  font-size: 1.2rem;
+  letter-spacing: 0.025em;
+  font-weight: 400;
+  font-size: 1.3em;
 }
 .folio h1 {
   text-align: center;
-  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-size: var(--section-size);
+  letter-spacing: var(--section-spacing);
 }
 .folio > [data-divider] {
   margin: 1rem 0 2rem;
@@ -102,7 +105,8 @@
   border: 1px solid #888;
   padding: 0.55rem 0.85rem;
   color: white;
-  font-size: 0.8125rem;
+  font-size: var(--control-size);
+  letter-spacing: 0.025em;
 }
 :is(.folio, .council-tool) button:is(:hover, [aria-pressed="true"], [type="submit"]),
 .night-button:hover {
@@ -194,10 +198,6 @@ summary {
   outline-offset: 3px;
 }
 @media (max-width: 640px) {
-  .folio,
-  .council-tool {
-    font-size: 0.875rem;
-  }
   [data-slot="button"] {
     white-space: normal;
     height: auto;
@@ -227,4 +227,149 @@ summary {
   .council-content .split.reader {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.lookup {
+  position: relative;
+}
+.lookup > svg {
+  position: absolute;
+  left: 0.85rem;
+  top: 0.85rem;
+  color: var(--silver);
+  pointer-events: none;
+}
+.folio .lookup input[type="search"] {
+  padding-left: 2.5rem;
+}
+.lookup ul {
+  margin-top: 0.4rem;
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid #ffffff40;
+  border-radius: 0.4rem;
+  background: #090909;
+}
+.lookup li {
+  padding: 0.75rem;
+  cursor: pointer;
+}
+.lookup li + li {
+  border-top: 1px solid #ffffff20;
+}
+.lookup li:is(:hover, [aria-selected="true"]),
+.folders a[aria-current],
+.threads a[aria-current] {
+  background: linear-gradient(100deg, #3d000d, #130005);
+  box-shadow: inset 2px 0 #9b2033;
+  color: white;
+}
+.mailbox {
+  align-items: stretch;
+}
+.mailbox .compose,
+.folders a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.mailbox .compose {
+  justify-content: center;
+  background: linear-gradient(110deg, #50000d, #210007);
+}
+.folders {
+  display: grid;
+  gap: 0.15rem;
+}
+.folders a {
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.25rem;
+  color: #d8d8d8;
+}
+.folders a:hover,
+.threads a:hover {
+  background-color: #ffffff0c;
+  color: white;
+}
+.threads {
+  max-height: 23rem;
+  overflow: auto;
+}
+.threads a {
+  padding: 0.8rem 0.5rem;
+  font-size: 0.9em;
+}
+.threads strong {
+  font-weight: 500;
+  color: white;
+}
+.threads small {
+  font-size: 0.9em;
+}
+.threads .face {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+.threads .counter {
+  margin-left: auto;
+  background: #780014;
+  padding: 0.1rem 0.48rem;
+  border-radius: 1rem;
+}
+.mail-rest {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 15rem;
+}
+.mail-rest [data-divider] {
+  width: 75%;
+}
+.mail-rest svg {
+  color: var(--silver);
+}
+.mail-reader {
+  scroll-margin-top: 6rem;
+}
+.mail-reader > .tools {
+  border-bottom: 1px solid #ffffff40;
+  padding-bottom: 1rem;
+}
+.mail-reader [role="log"] {
+  flex: 1 1 auto;
+  min-height: 10rem;
+}
+.mail-reader textarea {
+  margin-top: auto;
+}
+.mail-reader button[type="submit"] {
+  align-self: flex-end;
+}
+.folio .narrative,
+.mail-rest .narrative {
+  font-size: clamp(1rem, 1.28vw, 1.25rem);
+}
+@media (max-width: 800px) {
+  .folders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .folders a {
+    padding: 0.5rem 0.25rem;
+    gap: 0.35rem;
+  }
+  .threads {
+    max-height: 15rem;
+  }
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #3d000d, #0d0d0d);
+  color: var(--silver);
+}
+.npc-portrait + h3 {
+  font-size: 1.3em;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
 }

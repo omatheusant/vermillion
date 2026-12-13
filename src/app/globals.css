@@ -131,10 +131,14 @@
     @apply border-border outline-ring/50;
   }
   body {
+    font-family: var(--dashboard-sans), sans-serif;
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+  }
+  button, input, textarea, select {
+    font-family: var(--dashboard-sans), sans-serif;
   }
   h1,
   h2,

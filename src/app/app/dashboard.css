@@ -1,3 +1,9 @@
+:root {
+  --label: clamp(.8125rem, .92vw, .9375rem);
+  --control-size: clamp(.75rem, .81vw, .875rem);
+  --section-size: 1.43em;
+  --section-spacing: .065em;
+}
 .player-home, [data-dashboard-menu], body:has(.player-home) [data-ambient-audio] {
   --silver: #c0c0c0;
   --blood: #780014;
@@ -20,7 +26,7 @@
 .player-home {
   --font-display: var(--dashboard-sans);
   --font-badge: var(--dashboard-sans);
-  --label: clamp(.8125rem, .92vw, .9375rem);
+
   color: white;
   font-family: var(--dashboard-sans), sans-serif;
   background: black;
@@ -53,7 +59,7 @@
   gap: clamp(1rem, 1.95vw, 2.2rem);
   color: white;
   text-transform: uppercase;
-  font-size: clamp(.75rem, .81vw, .875rem);
+  font-size: var(--control-size);
 }
 .site-mast nav a { background-image: linear-gradient(var(--red), var(--red)); }
 .site-mast nav a[aria-current] { background-size: 100% 3px; }
@@ -62,7 +68,7 @@
   color: white;
   border-color: var(--silver);
   background: #000b;
-  font-size: clamp(.75rem, .81vw, .875rem);
+  font-size: var(--control-size);
   letter-spacing: .025em;
   height: 2.55em;
   padding-inline: .85rem;
@@ -167,7 +173,7 @@
   margin: 3em 0 1.8em;
 }
 .player-home .roster-heading [data-divider] { flex: 1; }
-.player-home h2 { font-size: 1.43em; letter-spacing: .065em; }
+.player-home h2 { font-size: var(--section-size); letter-spacing: var(--section-spacing); }
 .player-home .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
