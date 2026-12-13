@@ -1,60 +1,49 @@
 "use client";
 
 import { useActionState, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { Camera, UserRound } from "lucide-react";
 import { uploadAvatarAction, type UploadAvatarState } from "@/lib/media-actions";
 
-const initialState: UploadAvatarState = {};
-
-export function AvatarUploader({ currentUrl }: { currentUrl: string | null }) {
-  const [state, formAction, isPending] = useActionState(uploadAvatarAction, initialState);
-  const formRef = useRef<HTMLFormElement>(null);
+export function AvatarUploader({ currentUrl, name }: { currentUrl: string | null; name: string }) {
+  const [state, formAction, pending] = useActionState<UploadAvatarState, FormData>(uploadAvatarAction, {});
+  const picker = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="flex items-center gap-4">
-      <div
-        aria-hidden="true"
-        className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ornament-gold/50 bg-surface-wine shadow-[0_0_0_3px_var(--bg-obsidian),0_0_0_4px_color-mix(in_oklab,var(--ornament-gold)_25%,transparent)]"
-      >
-        {currentUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
-          <img src={currentUrl} alt="" className="size-full object-cover" />
-        ) : (
-          <span className="font-display text-xl text-ink-muted">?</span>
-        )}
-      </div>
-
-      <form
-        ref={formRef}
-        action={(formData) => {
-          formAction(formData);
-          formRef.current?.reset();
+    <form action={formAction}>
+      <input
+        hidden
+        ref={picker}
+        name="avatar"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(event) => {
+          if (event.currentTarget.files?.length) event.currentTarget.form?.requestSubmit();
         }}
-        className="flex flex-col gap-1.5"
+      />
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => picker.current?.click()}
+        className="flex w-full items-center gap-5 text-left disabled:opacity-60 xl:gap-8"
       >
-        <label htmlFor="avatar" className="font-badge text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted">
-          Foto de perfil
-        </label>
-        <div className="flex items-center gap-2">
-          <input
-            id="avatar"
-            name="avatar"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            required
-            className="max-w-[220px] text-xs text-ink-muted file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-border file:bg-surface-wine file:px-3 file:py-1.5 file:text-xs file:text-foreground file:transition-colors hover:file:border-ornament-gold/60"
-          />
-          <Button type="submit" size="sm" disabled={isPending}>
-            {isPending ? "Enviando..." : "Enviar"}
-          </Button>
-        </div>
-        {state.error ? (
-          <span role="alert" className="text-xs text-accent-crimson-bright">
-            {state.error}
+        <span className="relative grid size-20 shrink-0 place-items-center rounded-full border border-[#de2037] bg-black xl:size-[clamp(5rem,6.5vw,7rem)]">
+          {currentUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- URL assinada de curta duração
+            <img src={currentUrl} alt="" className="size-full rounded-full object-cover" />
+          ) : (
+            <UserRound aria-hidden className="size-3/5 text-neutral-600" strokeWidth={1} />
+          )}
+          <span className="absolute right-[-8%] bottom-0 grid size-9 place-items-center rounded-full border border-[#de2037] bg-black">
+            <Camera aria-hidden size={21} strokeWidth={1.5} />
           </span>
-        ) : null}
-        {state.success ? <span className="text-xs text-foreground">Imagem atualizada.</span> : null}
-      </form>
-    </div>
+        </span>
+        <span className="min-w-0">
+          <strong className="block font-medium uppercase tracking-wide [overflow-wrap:anywhere]">{name}</strong>
+          <span className="mt-2 block text-sm">{pending ? "Enviando…" : "Alterar fotografia"}</span>
+        </span>
+      </button>
+      {state.error && <p role="alert" className="mt-2 text-sm text-red-300">{state.error}</p>}
+      {state.success && <p role="status" className="mt-2 text-sm">Imagem atualizada.</p>}
+    </form>
   );
 }

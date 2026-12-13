@@ -26,12 +26,14 @@ export async function GothicShell({
   children,
   navItems,
   actions,
+  dashboard = false,
   bare = false,
   homeHref,
 }: {
   children: ReactNode;
   navItems?: SiteNavItem[];
   actions?: ReactNode;
+  dashboard?: boolean;
   bare?: boolean;
   homeHref?: string;
 }) {
@@ -53,14 +55,14 @@ export async function GothicShell({
 
   return (
     <div className="page-vignette relative isolate flex min-h-screen flex-col">
-      <PageBackdrop />
+      {!dashboard && <PageBackdrop />}
       <a
         href="#conteudo"
         className="sr-only z-[60] rounded-sm bg-surface-wine px-4 py-2 text-sm text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Pular para o conteúdo
       </a>
-      <SiteHeader navItems={resolvedNav} actions={resolvedActions} homeHref={resolvedHome} />
+      <SiteHeader dashboard={dashboard} navItems={resolvedNav} actions={resolvedActions} homeHref={resolvedHome} />
 
       <main id="conteudo" className="relative flex-1 pt-16">
         {children}

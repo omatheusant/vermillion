@@ -1,24 +1,28 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 
-/** URL assinada (60s) do avatar atual do usuário logado, ou null se não houver. */
-export async function getMyAvatarSignedUrl(): Promise<string | null> {
+/** Nome do perfil e URL assinada do avatar (60s) para o painel. */
+export async function getDashboardProfile() {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("avatar_media_id")
+    .select("avatar_media_id, display_name, username")
     .eq("id", userData.user.id)
     .maybeSingle();
 
-  if (!profile?.avatar_media_id) return null;
+  const name = profile?.display_name?.trim() || profile?.username || "Meu perfil";
+  const avatarUrl = profile?.avatar_media_id ? await signAvatar(supabase, profile.avatar_media_id) : null;
+  return { name, avatarUrl };
+}
 
+async function signAvatar(supabase: Awaited<ReturnType<typeof createClient>>, mediaId: string) {
   const { data: asset } = await supabase
     .from("media_assets")
     .select("storage_path")
-    .eq("id", profile.avatar_media_id)
+    .eq("id", mediaId)
     .maybeSingle();
 
   if (!asset?.storage_path) return null;

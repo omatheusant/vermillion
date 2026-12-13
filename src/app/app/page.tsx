@@ -1,69 +1,121 @@
 import Link from "next/link";
+import { Bodoni_Moda, Montserrat } from "next/font/google";
+import { ChevronRight, ExternalLink, Mail, NotebookPen, UsersRound } from "lucide-react";
 import { APP_NAV, DISCORD_INVITE_URL } from "@/lib/site-nav";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
-import { PageHeader } from "@/components/vermillion/page-header";
 import { CharacterRoster } from "@/components/vermillion/character-roster";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { AvatarUploader } from "@/components/vermillion/avatar-uploader";
+import { StatusBadge } from "@/components/vermillion/status-badge";
 import { listMyCharacters } from "@/lib/characters";
-import { getMyAvatarSignedUrl } from "@/lib/profile";
+import { characterHref } from "@/lib/wizard-steps";
+import { getDashboardProfile } from "@/lib/profile";
+import type { CharacterSummary } from "@/types/character";
+import "./dashboard.css";
 
-export default async function DashboardPage() {
-  const [characters, avatarUrl] = await Promise.all([listMyCharacters(), getMyAvatarSignedUrl()]);
-  const remainingSlots = Math.max(0, 1 - characters.length);
-  const inReview = characters.filter((c) => c.status === "submitted").length;
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--dashboard-sans" });
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: "italic", variable: "--dashboard-italic" });
 
-  const ledger = [
-    { label: "Vaga para personagem", value: `${remainingSlots}`, suffix: "de 1" },
-    { label: "Em avaliação no Conselho", value: `${inReview}`, suffix: inReview === 1 ? "ficha" : "fichas" },
+function SheetCard({ character }: { character: CharacterSummary }) {
+  return (
+    <Link href={characterHref(character)} className="sheet-card silver-frame">
+      <div className="portrait silver-frame">
+        {character.portraitUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- URL assinada de curta duração
+          <img src={character.portraitUrl} alt="" />
+        )}
+      </div>
+      <div className="sheet-info">
+        <div className="sheet-status"><StatusBadge status={character.status} /></div>
+        <h3>{character.name}</h3>
+        <div className="flex justify-between gap-2">
+          <span>Progresso da ficha</span>
+          <span>{character.completion}%</span>
+        </div>
+        <progress aria-label="Progresso da ficha" value={character.completion} max={100} />
+      </div>
+    </Link>
+  );
+}
+
+function PersonalPanel() {
+  const items = [
+    { title: "Vínculos", Icon: UsersRound },
+    { title: "Anotações pessoais", Icon: NotebookPen },
+    { title: "Mensagens", Icon: Mail },
   ];
 
   return (
-    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
-        <PageHeader
-          title="A noite continua onde você parou."
-          actions={<AvatarUploader currentUrl={avatarUrl} />}
-        />
+    <aside className="personal" aria-label="Acessos pessoais">
+      <ul>
+        {items.map(({ title, Icon }) => (
+          <li key={title} title="Indisponível">
+            <Icon aria-hidden />
+            {title}
+            <span className="sr-only">Indisponível</span>
+            <ChevronRight aria-hidden />
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
 
-        <div className="grid gap-px overflow-hidden rounded-sm border border-border/60 bg-border/60 md:grid-cols-[1fr_1fr_1.4fr]">
-          {ledger.map((item) => (
-            <div key={item.label} className="bg-background p-6 md:p-8">
-              <p className="text-sm text-ink-muted">{item.label}</p>
-              <p className="mt-3 flex items-baseline gap-2">
-                <span className="font-display text-6xl leading-none text-foreground tabular">{item.value}</span>
-                <span className="text-sm text-ink-muted">{item.suffix}</span>
-              </p>
+export default async function DashboardPage() {
+  const [characters, profile] = await Promise.all([listMyCharacters(), getDashboardProfile()]);
+  const remainingSlots = Math.max(0, 1 - characters.length);
+  const inReview = characters.filter((c) => c.status === "submitted").length;
+  const ledger = [
+    { label: "Vaga para personagem", value: remainingSlots, suffix: "de 1" },
+    { label: "Em avaliação no Conselho", value: inReview, suffix: inReview === 1 ? "ficha" : "fichas" },
+  ];
+
+  return (
+    <div className={`player-home ${montserrat.variable} ${bodoni.variable}`}>
+      <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+        <div className="dashboard-content">
+          <div className="welcome">
+            <div>
+              <h1>A <em>noite</em> continua onde você parou.</h1>
+              <div data-divider aria-hidden />
             </div>
-          ))}
-          <div className="bg-surface-ebony/60 p-6 md:p-8">
-            <p className="text-sm text-ink-muted">Novidades da crônica</p>
-            <p className="mt-3 font-display text-xl leading-snug text-foreground/90">
-              Nenhum anúncio novo do Conselho no momento.
-            </p>
-            <a
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="link-gilded mt-4 inline-block text-sm text-ink-muted"
-            >
-              Acompanhar no Discord
-            </a>
+            <AvatarUploader currentUrl={profile?.avatarUrl ?? null} name={profile?.name ?? "Meu perfil"} />
           </div>
-        </div>
 
-        <section className="mt-20">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-3xl text-foreground">Seus personagens</h2>
-            <Link href="/app/personagens" className="link-gilded text-sm text-ink-muted">
-              Abrir Meu Grimório
-            </Link>
+          <div className="ledger silver-frame">
+            {ledger.map(({ label, value, suffix }) => (
+              <div key={label}>
+                <p>{label}</p>
+                <p><strong>{value}</strong> {suffix}</p>
+              </div>
+            ))}
+            <div className="news">
+              <p>Novidades da crônica</p>
+              <p>Nenhum anúncio novo do Conselho no momento.</p>
+              <a href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer">
+                Acompanhar no Discord <ExternalLink aria-hidden />
+              </a>
+            </div>
           </div>
-          <div className="mt-8">
-            <CharacterRoster characters={characters} />
-          </div>
-        </section>
-      </div>
-    </GothicShell>
+
+          <section aria-labelledby="roster-heading">
+            <div className="roster-heading">
+              <h2 id="roster-heading">Seus personagens</h2>
+              <div data-divider aria-hidden />
+              <Link href="/app/personagens">Abrir Meu Grimório <ExternalLink aria-hidden /></Link>
+            </div>
+            <div className="dashboard-grid">
+              <div className="grid min-w-0 gap-8">
+                {characters.length ? characters.map(character => (
+                  <SheetCard key={character.id} character={character} />
+                )) : <CharacterRoster characters={characters} />}
+              </div>
+              <PersonalPanel />
+            </div>
+          </section>
+        </div>
+        <div data-divider aria-hidden />
+      </GothicShell>
+    </div>
   );
 }
