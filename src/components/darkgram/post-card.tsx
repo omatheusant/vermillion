@@ -1,9 +1,22 @@
 "use client";
 
+import { DarkVideo } from "./video";
+import { videoPath } from "@/lib/darkgram-media";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Flag, Heart, Link2, MapPin, MessageCircle, MoreHorizontal, Trash2, UserRound } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  Heart,
+  Link2,
+  MapPin,
+  MessageCircle,
+  MoreHorizontal,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -116,7 +129,7 @@ export function PostCard({
             ) : null}
           </span>
         </div>
-        <time dateTime={post.createdAt} className="shrink-0 text-xs text-ink-muted">
+        <time suppressHydrationWarning dateTime={post.createdAt} className="shrink-0 text-xs text-ink-muted">
           {relativeTime(post.createdAt)}
         </time>
         <div className="relative">
@@ -131,7 +144,12 @@ export function PostCard({
           </button>
           {menuOpen ? (
             <>
-              <button type="button" aria-label="Fechar" className="fixed inset-0 z-40 cursor-default" onClick={() => setMenuOpen(false)} />
+              <button
+                type="button"
+                aria-label="Fechar"
+                className="fixed inset-0 z-40 cursor-default"
+                onClick={() => setMenuOpen(false)}
+              />
               <div className="absolute right-0 z-50 mt-1 w-48 rounded-sm border border-border bg-surface-ebony/95 p-1 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md">
                 <button
                   type="button"
@@ -174,7 +192,11 @@ export function PostCard({
           <>
             <button
               type="button"
-              aria-label={tagsOpen ? "Esconder pessoas marcadas" : `Ver ${post.tagged.length === 1 ? "a pessoa marcada" : `as ${post.tagged.length} pessoas marcadas`}`}
+              aria-label={
+                tagsOpen
+                  ? "Esconder pessoas marcadas"
+                  : `Ver ${post.tagged.length === 1 ? "a pessoa marcada" : `as ${post.tagged.length} pessoas marcadas`}`
+              }
               aria-expanded={tagsOpen}
               onClick={() => setTagsOpen((o) => !o)}
               className="absolute bottom-3 left-3 z-20 inline-flex size-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
@@ -182,7 +204,10 @@ export function PostCard({
               <UserRound className="size-4" aria-hidden="true" />
             </button>
             {tagsOpen ? (
-              <ul aria-label="Pessoas marcadas" className="absolute inset-x-3 bottom-14 z-20 flex flex-wrap justify-center gap-1.5">
+              <ul
+                aria-label="Pessoas marcadas"
+                className="absolute inset-x-3 bottom-14 z-20 flex flex-wrap justify-center gap-1.5"
+              >
                 {post.tagged.map((p) => (
                   <li key={p.id}>
                     <Link
@@ -345,17 +370,21 @@ function Carousel({
         className="flex h-full transition-transform duration-300 [transition-timing-function:var(--ease-out)]"
         style={{ transform: `translateX(-${index * 100}%)` }}
       >
-        {media.map((m, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={i}
-            src={m.url}
-            alt=""
-            draggable={false}
-            loading={priority && i === 0 ? "eager" : "lazy"}
-            className="h-full w-full shrink-0 object-cover"
-          />
-        ))}
+        {media.map((m, i) =>
+          videoPath(m.url) ? (
+            <DarkVideo key={m.url} src={m.url} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={i}
+              src={m.url}
+              alt=""
+              draggable={false}
+              loading={priority && i === 0 ? "eager" : "lazy"}
+              className="h-full w-full shrink-0 object-cover"
+            />
+          ),
+        )}
       </div>
 
       <Heart
@@ -390,7 +419,10 @@ function Carousel({
           ) : null}
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden="true">
             {media.map((_, i) => (
-              <span key={i} className={cn("size-1.5 rounded-full transition-colors", i === index ? "bg-ornament-gold" : "bg-ink-ivory/40")} />
+              <span
+                key={i}
+                className={cn("size-1.5 rounded-full transition-colors", i === index ? "bg-ornament-gold" : "bg-ink-ivory/40")}
+              />
             ))}
           </div>
           <span className="absolute top-3 right-3 rounded-full bg-background/70 px-2 py-0.5 text-[0.65rem] text-foreground tabular backdrop-blur-sm">

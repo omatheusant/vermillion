@@ -1,3 +1,5 @@
+import { Network } from "@/components/darkgram/network";
+import { getNetwork } from "@/lib/darkgram";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProfileForm } from "@/components/darkgram/profile-form";
@@ -20,6 +22,7 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
   const npcs = await getNpcsWithoutProfile(ctx);
 
   if (editing) {
+    const network = editing.id === ctx.active?.id ? await getNetwork(ctx) : null;
     const counts = ctx.isStaff && editing.kind === "npc" ? await getProfileCounts(ctx, editing.id) : null;
     return (
       <div className="mx-auto max-w-lg">
@@ -27,8 +30,16 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
         <div className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
           <ProfileForm mode={{ kind: "edit", profile: editing }} />
         </div>
+        {network ? (
+          <Network key={network.friends.join()} profile={editing} network={network} />
+        ) : (
+          <p>Selecione este perfil no menu para gerenciar privacidade e seguidores.</p>
+        )}
         {counts ? (
-          <section aria-labelledby="numeros-npc" className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
+          <section
+            aria-labelledby="numeros-npc"
+            className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6"
+          >
             <h2 id="numeros-npc" className="font-display text-xl text-foreground">
               Números do perfil
             </h2>
@@ -48,7 +59,9 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
         <h1 id="meus-perfis" className="font-display text-3xl text-foreground">
           Perfis no Darkgram
         </h1>
-        <p className="mt-2 text-sm text-ink-muted">Cada personagem aprovado tem um perfil. Quem posta é o personagem, não você.</p>
+        <p className="mt-2 text-sm text-ink-muted">
+          Cada personagem aprovado tem um perfil. Quem posta é o personagem, não você.
+        </p>
 
         {ctx.actable.filter((p) => p.kind === "character").length > 0 ? (
           <ul className="mt-6 space-y-3">

@@ -25,6 +25,7 @@ export interface DarkgramProfile {
   displayName: string;
   bio: string | null;
   avatarUrl: string | null;
+  isPrivate?: boolean;
   avatarPath: string | null;
   kind: "character" | "npc";
   /** Clã (personagem) ou cargo (NPC). */
@@ -100,6 +101,7 @@ export interface DarkgramStory {
   url: string;
   caption: string | null;
   createdAt: string;
+  closeOnly?: boolean;
   expiresAt: string;
   seen: boolean;
 }
@@ -116,7 +118,7 @@ export interface DarkgramStoryGroup {
 
 export interface DarkgramNotification {
   id: string;
-  kind: "like" | "comment" | "follow" | "mention" | "tag";
+  kind: "like" | "comment" | "follow" | "mention" | "tag" | "request" | "accepted";
   actor: DarkgramProfile;
   postId: string | null;
   postThumb: string | null;

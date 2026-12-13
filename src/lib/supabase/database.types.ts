@@ -2646,6 +2646,7 @@ export type Database = {
       };
       social_profiles: {
         Row: {
+          is_private: boolean;
           avatar_path: string | null;
           bio: string | null;
           character_id: string | null;
@@ -2662,6 +2663,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          is_private?: boolean;
           avatar_path?: string | null;
           bio?: string | null;
           character_id?: string | null;
@@ -2677,6 +2679,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          is_private?: boolean;
           avatar_path?: string | null;
           bio?: string | null;
           character_id?: string | null;
@@ -2818,8 +2821,17 @@ export type Database = {
           },
         ];
       };
+      social_requests: {
+        Row: {requester:string;recipient:string;created_at:string};
+        Insert: never; Update: never; Relationships: [];
+      };
+      social_close_friends: {
+        Row: {owner_id:string;member_id:string};
+        Insert: never; Update: never; Relationships: [];
+      };
       social_stories: {
         Row: {
+          close_only: boolean;
           caption: string | null;
           chronicle_id: string;
           created_at: string;
@@ -2836,6 +2848,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          close_only?: boolean;
           caption?: string | null;
           chronicle_id: string;
           created_at?: string;
@@ -2851,6 +2864,7 @@ export type Database = {
           width?: number | null;
         };
         Update: {
+          close_only?: boolean;
           caption?: string | null;
           chronicle_id?: string;
           created_at?: string;
@@ -3241,6 +3255,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      dg_change: {Args:{op:string;target?:string;members?:string[]}; Returns:undefined};
+      dg_post_count: {Args:{author:string}; Returns:number};
       create_social_post: {
         Args: {
           p_caption: string;
@@ -3785,7 +3801,7 @@ export type Database = {
       reference_advantage_kind: "merit" | "flaw" | "background";
       reference_verification_status: "verified_from_source" | "requires_reference";
       review_event_action: "submitted" | "approved" | "changes_requested" | "published";
-      social_notification_kind: "like" | "comment" | "follow" | "mention" | "tag";
+      social_notification_kind: "like" | "comment" | "follow" | "mention" | "tag" | "request" | "accepted";
       social_report_reason: "ooc" | "inappropriate" | "harassment" | "spam" | "other";
       social_report_status: "open" | "resolved" | "dismissed";
       social_report_target: "post" | "comment" | "story" | "profile";
@@ -3927,7 +3943,7 @@ export const Constants = {
       reference_advantage_kind: ["merit", "flaw", "background"],
       reference_verification_status: ["verified_from_source", "requires_reference"],
       review_event_action: ["submitted", "approved", "changes_requested", "published"],
-      social_notification_kind: ["like", "comment", "follow", "mention", "tag"],
+      social_notification_kind: ["like", "comment", "follow", "mention", "tag", "request", "accepted"],
       social_report_reason: ["ooc", "inappropriate", "harassment", "spam", "other"],
       social_report_status: ["open", "resolved", "dismissed"],
       social_report_target: ["post", "comment", "story", "profile"],
