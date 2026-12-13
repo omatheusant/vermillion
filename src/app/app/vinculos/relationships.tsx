@@ -124,7 +124,7 @@ export function Relationships({ data, pc }: { data: Bonds; pc: string }) {
                   ))}
                 </select>
                 {selected.photo && (
-                  <div className="mx-auto w-44 [&_.face]:w-full [&_.face]:h-auto [&_.face]:aspect-[4/5] [&_.face]:rounded-lg">
+                  <div className="npc-portrait mx-auto w-44 max-w-full">
                     <Face photo={selected.photo} />
                   </div>
                 )}

@@ -207,3 +207,24 @@ summary {
     gap: 0.5rem;
   }
 }
+
+.npc-portrait .face {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.5rem;
+}
+.council-content [data-slot="tabs-list"][data-variant="line"] {
+  width: 100%;
+  height: auto;
+  flex-wrap: wrap;
+}
+.council-content [data-variant="line"] [data-slot="tabs-trigger"] {
+  height: auto;
+}
+@media (max-width: 1024px) {
+  .council-content .split.reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
