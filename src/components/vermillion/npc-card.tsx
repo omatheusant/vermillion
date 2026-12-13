@@ -15,14 +15,16 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
     const portrait = npc.portraitUrl ?? npc.vampirePortraitUrl;
     return (
       <Link href={href} className="npc-art">
-        {portrait ? (
-          <Image src={portrait} alt="" fill unoptimized />
-        ) : (
-          <span className="npc-initial" aria-hidden="true">{npc.name.charAt(0)}</span>
-        )}
+        <span className="npc-photo">
+          {portrait ? (
+            <Image src={portrait} alt="" fill unoptimized />
+          ) : (
+            <span className="npc-initial" aria-hidden="true">{npc.name.charAt(0)}</span>
+          )}
+        </span>
         <span className="npc-caption">
-          <span>{npc.name}</span>
-          {npc.role && <span className="npc-role">{npc.role}</span>}
+          <span title={npc.name}>{npc.name}</span>
+          {npc.role && <span className="npc-role" title={npc.role}>{npc.role}</span>}
           {npc.clanName && <span className="sr-only">{npc.clanName}</span>}
         </span>
       </Link>

@@ -29,7 +29,7 @@
   }
 
   > header { padding-block: 1.65rem .8rem; }
-  h1, h2, h3 { font: 500 2rem/1.15 var(--npc-title), serif; letter-spacing: .015em; }
+  h1, h2 { font: 500 2rem/1.15 var(--npc-title), serif; letter-spacing: .015em; }
   h1 {
     text-transform: none;
     font-size: clamp(2rem, 3vw, 2.95rem);
@@ -52,7 +52,7 @@
 }
 
 .npc-intro {
-  max-width: 43rem;
+  max-width: 100%;
   padding-left: 1.15rem;
   margin-bottom: 1.35rem;
   background: linear-gradient(#b51530, #780014, transparent) left / 2px 100% no-repeat;
@@ -79,71 +79,123 @@
 }
 
 .npc-groups {
-  margin-top: 1.25rem;
-  li { container-type: inline-size; }
-  section + section { margin-top: 2.4rem; }
-  section > div {
-    border: 0;
-    padding: 0;
-    gap: .45rem 1rem;
+  container-type: inline-size;
+  margin-top: 1rem;
+  section + section { margin-top: 1.85rem; }
+  h3 {
+    display: flex;
+    justify-content: center;
     align-items: center;
-    &::after {
+    gap: clamp(.7rem, 2vw, 2rem);
+    text-align: center;
+    font: 500 1.25rem/1.25 var(--npc-title), serif;
+    &::before, &::after {
       content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(to right, #780014, silver 35%, #78001455);
+      flex: 1 1 0;
+      max-width: 15rem;
+      height: 6px;
+      background: linear-gradient(to right, transparent, #780014 65%, #b41831) left center / calc(100% - 8px) 1px no-repeat,
+        radial-gradient(ellipse, #b41831 46%, transparent 55%) right center / 8px 6px no-repeat;
     }
+    &::after { transform: rotate(180deg); }
   }
-  h3 { color: #fff; font-size: clamp(1.35rem, 2vw, 1.8rem); }
-  section h3 + p { order: 1; font-size: .935rem; }
+  h3 + p {
+    text-align: center;
+    font: italic 400 .95rem/1.45 var(--dashboard-italic), serif;
+    margin: .35rem 0 1rem;
+    color: #ddd;
+  }
+  button:focus-visible, .npc-art:focus-visible, .npc-window:focus-visible {
+    outline: 2px solid silver;
+    outline-offset: 2px;
+  }
+}
+.npc-reel {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: clamp(4px, 1cqw, 16px);
+  > button {
+    display: grid;
+    place-items: center;
+    width: clamp(36px, 4cqw, 42px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #c0c0c099;
+    background: black;
+    color: white;
+    &:enabled:hover { background: #3d000d; box-shadow: 0 0 14px #78001488; }
+    &:disabled { opacity: .38; cursor: default; }
+  }
+}
+.npc-window {
+  --visible: 4;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  &[style*="--drag"] ul { transition: none; }
   ul {
-    margin-top: 1.15rem;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(.75rem, 1.25vw, 1.4rem);
+    display: flex;
+    justify-content: safe center;
+    transition: transform 450ms cubic-bezier(.22,.7,.24,1);
+    padding-block: 5px;
+  }
+  li {
+    flex: 0 0 calc(100% / var(--visible));
+    min-width: 0;
+    padding-inline: clamp(5px, 1.1cqw, 14px);
+    container-type: inline-size;
+  }
+}
+@container (width < 890px) { .npc-window { --visible: 3; } }
+@container (width < 670px) { .npc-window { --visible: 2; } }
+@container (width < 465px) { .npc-window { --visible: 1; } }
+
+.npc-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: .45rem;
+  button { padding: 8px; }
+  button::before {
+    content: "";
+    display: block;
+    width: 9px;
+    height: 9px;
+    border: 1px solid silver;
+    border-radius: 50%;
+  }
+  button[aria-current]::before, button:hover::before {
+    background: #a50823;
+    border-color: #c82536;
   }
 }
 
 .npc-art {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-  height: 100%;
-  min-height: 133.333cqw;
-  grid-template-rows: minmax(72cqw, 1fr) auto;
-  width: 100%;
-  background: radial-gradient(ellipse at 50% 35%, #3d000d, #000 75%);
+  display: block;
   color: white;
   text-align: center;
-  overflow-wrap: anywhere;
-
-  img {
-    object-fit: contain;
-    object-position: top center;
-    /* Dissolve o rodapé da arte somente quando a legenda estende a linha. */
-    mask-image: linear-gradient(black max(105cqw, 267cqw - 100%), transparent 134cqw);
-  }
+}
+.npc-photo {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3/4;
+  background: radial-gradient(ellipse at 50% 35%, #3d000d, #000 75%);
+  img { object-fit: contain; }
   .npc-initial {
     position: absolute;
     inset: 0;
-    padding-top: 16%;
+    display: grid;
+    place-items: center;
     font: 400 4rem var(--npc-title), serif;
     color: silver;
     border: 1px solid #c0c0c080;
   }
-  &::before, &::after {
+  &::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 1;
-  }
-  &::before {
-    background: linear-gradient(transparent 60cqw, #0009 74cqw, #0d0003ed 108cqw, #0009 124cqw, transparent 133cqw);
-  }
-  /* Feixe aberto a partir do topo, com o eixo central mais transparente. */
-  &::after {
     opacity: 0;
     background:
       radial-gradient(ellipse 45% 9% at 50% 0, #ffababe0, #bf002e70 28%, transparent 80%),
@@ -153,27 +205,33 @@
     mix-blend-mode: screen;
     transition: opacity 520ms ease;
   }
-  &:is(:hover, :focus-visible)::after { opacity: 1; transition-duration: 420ms; }
-  &:is(:hover, :focus-visible) .npc-caption { text-shadow: 0 0 9px #ff566f, 0 1px 3px black; }
+  .npc-art:is(:hover, :focus-visible) &::after { opacity: 1; transition-duration: 420ms; }
 }
 .npc-caption {
-  position: relative;
-  z-index: 2;
-  grid-row: 2;
-  width: 100%;
-  padding: 0 6% 8%;
-  text-wrap: pretty;
-  font: 400 clamp(1rem, 1.1vw, 1.15rem)/1.12 Georgia, serif;
-  text-shadow: 0 1px 3px black;
-  transition: text-shadow 480ms;
-  pointer-events: none;
+  display: grid;
+  align-items: center;
+  align-content: center;
+  justify-items: center;
+  padding: .4rem;
+  height: 5.8rem;
+  background: radial-gradient(ellipse at top, #3d000d66, transparent 90%), black;
+  border: 1px solid #c0c0c07a;
+  border-radius: .6rem;
+  font: 400 clamp(1rem, 8cqw, 1.14rem)/1.1 Georgia, serif;
+  overflow-wrap: anywhere;
+  > span:not(.sr-only) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-wrap: balance;
+  }
 }
 .npc-role {
-  display: block;
+  font: 500 .7rem/1.2 var(--dashboard-sans), sans-serif;
   color: #eee;
-  font-size: max(.75rem, .75em);
-  line-height: 1.15;
-  text-shadow: 0 1px 3px black;
+  text-transform: uppercase;
+  width: 100%;
   &::before {
     content: "";
     display: block;
@@ -183,28 +241,19 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath fill='none' stroke='silver' d='M3 .6 5.4 3 3 5.4 .6 3Z'/%3E%3C/svg%3E") center / 5px 5px no-repeat;
   }
 }
-
 @media (max-width: 1250px) {
   .codex-wiki:has(.codex-npcs) { width: 94%; }
-  .npc-groups ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 990px) {
   .codex-wiki:has(.codex-npcs) {
     width: 100%;
     &::before, &::after { display: none; }
   }
-  .npc-groups ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .npc-groups section h3 + p { flex-basis: 100%; }
 }
 @media (max-width: 700px) {
-  .npc-groups ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .npc-filters input { font-size: 1rem; }
   .npc-filters button { min-height: 40px; }
-  .npc-caption { font-size: clamp(.94rem, 4.3vw, 1.15rem); }
-}
-@media (max-width: 365px) {
-  .npc-groups ul { grid-template-columns: 1fr; padding-inline: 6%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .npc-art:is(:hover, :focus-visible)::after, .npc-art::after, .npc-art .npc-caption { transition: none; }
+  .npc-art:is(:hover, :focus-visible) .npc-photo::after, .npc-photo::after, .npc-window ul { transition: none; }
 }
