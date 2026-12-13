@@ -30,10 +30,10 @@ export function PublicGalleryGrid({ characters }: { characters: PublicCharacterC
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="relative flex-1">
+      <div className="gallery-filters">
+        <label className="relative min-w-0">
           <span className="sr-only">Buscar por nome ou conceito</span>
-          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" />
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-ink-muted" />
           <Input
             type="search"
             value={search}
@@ -43,10 +43,10 @@ export function PublicGalleryGrid({ characters }: { characters: PublicCharacterC
           />
         </label>
         <Select value={clanFilter} onValueChange={setClanFilter}>
-          <SelectTrigger aria-label="Filtrar por clã" className="w-full sm:w-56">
+          <SelectTrigger aria-label="Filtrar por clã" className="w-full">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper">
+          <SelectContent position="popper" className="gallery-options">
             <SelectItem value="all">Todos os clãs</SelectItem>
             {clanOptions.map(([id, name]) => (
               <SelectItem key={id} value={id}>
@@ -57,7 +57,7 @@ export function PublicGalleryGrid({ characters }: { characters: PublicCharacterC
             <SelectItem value="thin_blood">Sangue-Ralo</SelectItem>
           </SelectContent>
         </Select>
-        <p aria-live="polite" className="text-xs text-ink-muted tabular sm:w-28 sm:text-right">
+        <p aria-live="polite" className="text-right text-sm text-[#ccc] tabular-nums">
           {filtered.length} {filtered.length === 1 ? "personagem" : "personagens"}
         </p>
       </div>
@@ -72,10 +72,11 @@ export function PublicGalleryGrid({ characters }: { characters: PublicCharacterC
           </p>
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="gallery-grid">
           {filtered.map((character) => (
             <DossierCard
               key={character.id}
+              className="gallery-card"
               href={`/codice/condenados/${character.slug}`}
               name={character.name}
               portraitUrl={character.portraitUrl}

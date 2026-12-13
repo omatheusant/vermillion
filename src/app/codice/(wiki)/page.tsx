@@ -4,7 +4,6 @@ import { Droplet, Moon, Sparkles } from "lucide-react";
 import { AFFILIATION_LABELS, getCodexClans, type CodexClan } from "@/lib/codex";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { FeatureImage } from "@/components/vermillion/feature-image";
-import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { publicPortraits } from "@/lib/clan-portraits";
 import { ClanIndex } from "./clan-index";
 import "./clans.css";
@@ -87,7 +86,6 @@ export default async function CodicePage() {
   const [clans, portraits] = await Promise.all([getCodexClans(), publicPortraits()]);
   return (
     <div className={`codex-clans ${initials.variable}`}>
-      <AltarAtmosphere />
       {clans.length === 0 ? (
         <p className="col-span-full py-24 text-center">Os registros dos clãs não puderam ser carregados agora. Tente de novo em instantes.</p>
       ) : (

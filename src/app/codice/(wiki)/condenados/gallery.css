@@ -1,0 +1,143 @@
+.gallery-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem 8rem;
+  gap: 1.25rem;
+  align-items: center;
+}
+.gallery-filters :is(input, [role="combobox"]), .gallery-options {
+  background: #0d0d0d;
+  border: 1px solid #c0c0c080;
+  border-radius: 5px;
+  color: #fff;
+  font-family: var(--dashboard-sans), sans-serif;
+}
+.gallery-filters :is(input, [role="combobox"]) {
+  height: 42px;
+  transition: border-color .25s, box-shadow .25s;
+}
+.gallery-filters input::placeholder, .gallery-filters svg { color: #c0c0c0; }
+.gallery-filters :is(input, [role="combobox"]):hover { border-color: #c0c0c0; }
+.gallery-filters :is(input:focus, [role="combobox"]:focus-visible, [aria-expanded="true"]) {
+  border-color: #d3435c;
+  box-shadow: 0 0 0 3px #78001466;
+}
+.gallery-options [data-highlighted] { background: #50000d; color: #fff; }
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+  margin-top: 1.5rem;
+}
+.gallery-card {
+  isolation: isolate;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(150deg, #0d0d0d, #030303) padding-box,
+    linear-gradient(135deg, #c0c0c0a6, #780014 33%, #c0c0c05c 68%, #780014) border-box;
+  overflow-wrap: anywhere;
+  transition: translate .4s ease-out, box-shadow .4s, border-color .4s;
+}
+.gallery-card .dossier-portrait {
+  aspect-ratio: 3 / 4;
+  border: none;
+  background: radial-gradient(ellipse at 60% 50%, #50000d, #190004 67%, #000);
+}
+.gallery-card .dossier-portrait img {
+  object-position: center 25%;
+  transition: transform .8s ease-out, scale .8s ease-out;
+}
+.gallery-card .dossier-portrait > div:last-child {
+  background: linear-gradient(transparent, #050505);
+}
+.gallery-card .dossier-monogram {
+  isolation: isolate;
+  --monogram-background: transparent;
+}
+.gallery-card .dossier-monogram::before {
+  content: "";
+  position: absolute;
+  inset: -12% -60%;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/dashboard/altar-mist.webp) center / cover no-repeat;
+  rotate: -42deg;
+  opacity: .75;
+}
+.gallery-card .dossier-monogram span {
+  color: #ebaca7b3;
+  font: 400 clamp(4rem, 6vw, 6rem)/1 var(--dashboard-sans), sans-serif;
+}
+.gallery-card .dossier-info {
+  background: linear-gradient(125deg, #160609, #050505 65%);
+  padding: 1rem 1.25rem 1.15rem;
+  gap: .45rem;
+}
+.gallery-card .dossier-info > span {
+  font: 500 .69rem/1.5 var(--dashboard-sans), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #cebbb9;
+}
+.gallery-card h3 { font: 500 1.28rem/1.22 var(--dashboard-sans), sans-serif; color: white; }
+.gallery-card .dossier-info p, .gallery-card .dossier-info > div { color: #cacaca; }
+.gallery-card .dossier-info > div::before {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: #a51831;
+  margin-bottom: .7rem;
+}
+.gallery-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  background: linear-gradient(120deg, transparent 38%, #fff9 49%, transparent 57%) 120% 0 / 300% 100% border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  transition: background-position 1.1s ease-out;
+}
+.gallery-card:is(:hover, :focus-visible) {
+  border-color: #ae253e;
+  box-shadow: 0 8px 28px #78001457;
+}
+.gallery-card:is(:hover, :focus-visible)::after { background-position: -20% 0; }
+.gallery-card:focus-visible { outline: 2px solid #ddd; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-card:is(:hover, :focus-visible) { translate: 0 -4px; }
+  .gallery-card:is(:hover, :focus-visible) img { scale: 1.03; }
+  .gallery-card { animation: gallery-arrive .5s ease-out backwards; animation-delay: .24s; }
+  .gallery-card:first-child { animation-delay: 0s; }
+  .gallery-card:nth-child(2) { animation-delay: .06s; }
+  .gallery-card:nth-child(3) { animation-delay: .12s; }
+  .gallery-card:nth-child(4) { animation-delay: .18s; }
+}
+@keyframes gallery-arrive {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card, .gallery-card::after, .gallery-card .dossier-portrait img, .gallery-card .dossier-monogram span {
+    transition: none;
+  }
+  .gallery-card::after { display: none; }
+}
+@media (max-width: 1050px) {
+  .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 790px) {
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-filters { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  .gallery-filters label { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .gallery-grid { grid-template-columns: minmax(0, 18rem); }
+  .gallery-filters { font-size: 14px; }
+  .gallery-filters p { font-size: 12px; }
+  .gallery-filters input { font-size: 16px; }
+  .gallery-filters input::placeholder { font-size: 14px; }
+}
