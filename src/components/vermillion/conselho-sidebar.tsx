@@ -16,11 +16,15 @@ import {
   Bot,
   Flag,
   MapPin,
+  Newspaper,
+  Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/app/conselho", label: "Visão Geral", icon: LayoutDashboard, exact: true },
+  { href: "/app/conselho/comunicacoes", label: "Comunicações", icon: Mail },
+  { href: "/app/conselho/sussurros", label: "Sussurros de Londres", icon: Newspaper },
   { href: "/app/conselho/fila", label: "Fila de Avaliação", icon: Hourglass },
   { href: "/app/conselho/personagens", label: "Personagens", icon: ScrollText },
   { href: "/app/conselho/jogadores", label: "Jogadores", icon: Users },
@@ -40,7 +44,8 @@ const NAV_ITEMS = [
  * roláveis em mobile. Indicador ativo é a única animação autoral desta
  * superfície (modo Operate: escaneabilidade antes de expressão).
  */
-export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
+export function ConselhoSidebar({ pendingCount, admin }: { pendingCount: number; admin: boolean }) {
+  const items = NAV_ITEMS.filter((i) => admin || i.href !== "/app/conselho/sussurros");
   const pathname = usePathname();
 
   function isActive(href: string, exact?: boolean) {
@@ -54,7 +59,7 @@ export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
         aria-label="Navegação do Conselho"
         className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const active = isActive(item.href, "exact" in item ? item.exact : false);
           return (
             <Link
@@ -64,7 +69,7 @@ export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
                 "flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 font-badge text-[0.65rem] uppercase tracking-[0.08em] transition-colors",
                 active
                   ? "border-ornament-gold/60 bg-surface-wine text-ornament-gold"
-                  : "border-border text-ink-muted hover:border-ornament-gold/40"
+                  : "border-border text-ink-muted hover:border-ornament-gold/40",
               )}
             >
               <item.icon className="size-3.5" aria-hidden="true" />
@@ -82,7 +87,7 @@ export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
       {/* Desktop: rail fixo */}
       <nav aria-label="Navegação do Conselho" className="hidden w-[232px] shrink-0 md:block">
         <div className="sticky top-24 space-y-0.5">
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const active = isActive(item.href, "exact" in item ? item.exact : false);
             return (
               <Link
@@ -90,20 +95,20 @@ export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
                 href={item.href}
                 className={cn(
                   "group relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors",
-                  active ? "text-foreground" : "text-ink-muted hover:text-foreground"
+                  active ? "text-foreground" : "text-ink-muted hover:text-foreground",
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
                     "absolute inset-y-1 left-0 w-0.5 rounded-full bg-ornament-gold transition-all duration-300 ease-out",
-                    active ? "opacity-100" : "opacity-0 group-hover:opacity-40"
+                    active ? "opacity-100" : "opacity-0 group-hover:opacity-40",
                   )}
                 />
                 <span
                   className={cn(
                     "absolute inset-0 rounded-sm transition-colors duration-200",
-                    active ? "bg-surface-wine" : "bg-transparent"
+                    active ? "bg-surface-wine" : "bg-transparent",
                   )}
                   aria-hidden="true"
                 />

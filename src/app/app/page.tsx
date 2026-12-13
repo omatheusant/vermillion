@@ -1,5 +1,7 @@
+import { queryNight } from "@/lib/night-server";
+import { Whispers } from "./whispers";
+import { Laws } from "./laws";
 import Link from "next/link";
-import { Bodoni_Moda, Montserrat } from "next/font/google";
 import { ChevronRight, ExternalLink, Mail, NotebookPen, UsersRound } from "lucide-react";
 import { APP_NAV, DISCORD_INVITE_URL } from "@/lib/site-nav";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
@@ -12,10 +14,6 @@ import { characterHref } from "@/lib/wizard-steps";
 import { getDashboardProfile } from "@/lib/profile";
 import type { CharacterSummary } from "@/types/character";
 import { NightAir } from "./night-air";
-import "./dashboard.css";
-
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--dashboard-sans" });
-const bodoni = Bodoni_Moda({ subsets: ["latin"], style: "italic", variable: "--dashboard-italic" });
 
 function SheetCard({ character }: { character: CharacterSummary }) {
   return (
@@ -27,7 +25,9 @@ function SheetCard({ character }: { character: CharacterSummary }) {
         )}
       </div>
       <div className="sheet-info">
-        <div className="sheet-status"><StatusBadge status={character.status} /></div>
+        <div className="sheet-status">
+          <StatusBadge status={character.status} />
+        </div>
         <h3>{character.name}</h3>
         <div className="flex justify-between gap-2">
           <span>Progresso da ficha</span>
@@ -39,22 +39,28 @@ function SheetCard({ character }: { character: CharacterSummary }) {
   );
 }
 
-function PersonalPanel() {
+function PersonalPanel({ unread }: { unread: number }) {
   const items = [
-    { title: "Vínculos", Icon: UsersRound },
-    { title: "Anotações pessoais", Icon: NotebookPen },
-    { title: "Mensagens", Icon: Mail },
+    { title: "Vínculos", href: "/app/vinculos", Icon: UsersRound },
+    { title: "Anotações pessoais", href: "/app/anotacoes", Icon: NotebookPen },
+    { title: "Mensagens", href: "/app/mensagens", Icon: Mail },
   ];
 
   return (
     <aside className="personal" aria-label="Acessos pessoais">
       <ul>
-        {items.map(({ title, Icon }) => (
-          <li key={title} title="Indisponível">
-            <Icon aria-hidden />
-            {title}
-            <span className="sr-only">Indisponível</span>
-            <ChevronRight aria-hidden />
+        {items.map(({ title, Icon, href }) => (
+          <li key={title}>
+            <Link href={href}>
+              <Icon aria-hidden />
+              {title}
+              {href === "/app/mensagens" && unread > 0 && (
+                <span className="rounded-full bg-primary px-2 text-sm" aria-label={unread + " não lidas"}>
+                  {unread}
+                </span>
+              )}
+              <ChevronRight aria-hidden />
+            </Link>
           </li>
         ))}
       </ul>
@@ -64,6 +70,9 @@ function PersonalPanel() {
 
 export default async function DashboardPage() {
   const [characters, profile] = await Promise.all([listMyCharacters(), getDashboardProfile()]);
+  const unread = (
+    await Promise.all(characters.map((c) => queryNight<number>("mail", "unread", { pc: c.id })))
+  ).reduce<number>((total, n) => total + (n ?? 0), 0);
   const remainingSlots = Math.max(0, 1 - characters.length);
   const inReview = characters.filter((c) => c.status === "submitted").length;
   const ledger = [
@@ -72,13 +81,15 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className={`player-home ${montserrat.variable} ${bodoni.variable}`}>
+    <div className="player-home">
       <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
         <NightAir />
         <div className="dashboard-content">
           <div className="welcome">
             <div>
-              <h1>A <em>noite</em> continua onde você parou.</h1>
+              <h1>
+                A <em>noite</em> continua onde você parou.
+              </h1>
               <div data-divider aria-hidden />
             </div>
             <AvatarUploader currentUrl={profile?.avatarUrl ?? null} name={profile?.name ?? "Meu perfil"} />
@@ -88,7 +99,9 @@ export default async function DashboardPage() {
             {ledger.map(({ label, value, suffix }) => (
               <div key={label}>
                 <p>{label}</p>
-                <p><strong>{value}</strong> {suffix}</p>
+                <p>
+                  <strong>{value}</strong> {suffix}
+                </p>
               </div>
             ))}
             <div className="news">
@@ -104,19 +117,25 @@ export default async function DashboardPage() {
             <div className="roster-heading">
               <h2 id="roster-heading">Seus personagens</h2>
               <div data-divider aria-hidden />
-              <Link href="/app/personagens">Abrir Meu Grimório <ExternalLink aria-hidden /></Link>
+              <Link href="/app/personagens">
+                Abrir Meu Grimório <ExternalLink aria-hidden />
+              </Link>
             </div>
             <div className="dashboard-grid">
               <div className={characters.length ? "grid min-w-0 gap-8" : "empty-roster"}>
-                {characters.length ? characters.map(character => (
-                  <SheetCard key={character.id} character={character} />
-                )) : <CharacterRoster characters={characters} />}
+                {characters.length ? (
+                  characters.map((character) => <SheetCard key={character.id} character={character} />)
+                ) : (
+                  <CharacterRoster characters={characters} />
+                )}
               </div>
-              <PersonalPanel />
+              <PersonalPanel unread={unread} />
             </div>
           </section>
         </div>
         <div data-divider aria-hidden />
+        <Laws />
+        <Whispers />
       </GothicShell>
     </div>
   );

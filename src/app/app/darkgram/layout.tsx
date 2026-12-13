@@ -26,7 +26,7 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 md:pb-20">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
-          <Link href="/app/darkgram" className="font-display text-3xl tracking-tight text-foreground italic md:text-4xl">
+          <Link href="/app/darkgram" className="text-xl uppercase tracking-[.12em] text-foreground">
             Darkgram
           </Link>
           <div className="flex items-center gap-3">

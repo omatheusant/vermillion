@@ -1,0 +1,7 @@
+-- Exclusivo do PostgreSQL descartável dos testes. Nunca aplicar em produção.
+insert into vm_private.whispers(title,category,summary,body,status,published_at,demo)
+values ('Sussurros em Camden','Rumor','Comentários sobre movimentações incomuns começam a circular entre os frequentadores dos estabelecimentos noturnos de Camden. Nenhuma informação foi oficialmente confirmada.','Comentários sobre movimentações incomuns começam a circular entre os frequentadores dos estabelecimentos noturnos de Camden. Nenhuma informação foi oficialmente confirmada.','published',now()-interval '0 days',true);
+insert into vm_private.whispers(title,category,summary,body,status,published_at,demo)
+values ('Uma noite de encontros','Acontecimento','Rostos conhecidos voltaram a ser vistos nos estabelecimentos da sociedade noturna londrina, entre apresentações formais e conversas reservadas.','Rostos conhecidos voltaram a ser vistos nos estabelecimentos da sociedade noturna londrina, entre apresentações formais e conversas reservadas.','published',now()-interval '1 days',true);
+insert into vm_private.whispers(title,category,summary,body,status,published_at,demo)
+values ('Conversas à meia-luz','Fofoca','Certas aproximações inesperadas entre Membros têm alimentado comentários discretos nos círculos sociais da cidade.','Certas aproximações inesperadas entre Membros têm alimentado comentários discretos nos círculos sociais da cidade.','published',now()-interval '2 days',true);

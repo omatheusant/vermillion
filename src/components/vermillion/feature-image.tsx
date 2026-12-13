@@ -4,7 +4,7 @@ import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 
 /**
  * Moldura de imagem em destaque. A arte entra como `background-image` por
- * cima de um placeholder (brilho carmesim + inicial em Cormorant): se o
+ * cima de um placeholder (brilho carmesim + inicial em Montserrat): se o
  * arquivo ainda não existir, o placeholder aparece no lugar — nunca um
  * ícone de imagem quebrada nem um quadro vazio.
  */
@@ -39,7 +39,7 @@ export function FeatureImage({
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden rounded-sm border border-ornament-gold/30 bg-surface-wine shadow-[0_28px_60px_-30px_rgba(0,0,0,0.95)]",
+        "relative isolate overflow-hidden rounded-lg border border-ornament-gold/60 bg-surface-wine shadow-[0_28px_60px_-30px_rgba(0,0,0,0.95)]",
         className
       )}
       style={{ aspectRatio: ratio } as CSSProperties}

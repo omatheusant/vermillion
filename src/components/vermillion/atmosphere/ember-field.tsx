@@ -36,7 +36,7 @@ export function EmberField({ density = 1, className }: { density?: number; class
     const styles = getComputedStyle(document.documentElement);
     const colors = [
       styles.getPropertyValue("--accent-crimson-bright").trim() || "#d6445c",
-      styles.getPropertyValue("--ornament-gold").trim() || "#b79a72",
+      styles.getPropertyValue("--ornament-gold").trim() || "#c0c0c0",
     ];
 
     let w = 0;

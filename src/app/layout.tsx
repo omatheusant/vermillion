@@ -1,27 +1,14 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope, Cinzel } from "next/font/google";
+import { Bodoni_Moda, Montserrat } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AmbientAudio } from "@/components/vermillion/ambient-audio";
 import { AnimatedCursor } from "@/components/vermillion/animated-cursor";
 import "./globals.css";
+import "./app/dashboard.css";
+import "./chronicle.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-});
-
-const manrope = Manrope({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const cinzel = Cinzel({
-  variable: "--font-badge",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-});
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--dashboard-sans" });
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: "italic", variable: "--dashboard-italic" });
 
 export const metadata: Metadata = {
   title: {
@@ -36,7 +23,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${cormorant.variable} ${manrope.variable} ${cinzel.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${montserrat.variable} ${bodoni.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">

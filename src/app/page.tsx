@@ -83,12 +83,12 @@ export default async function LandingPage() {
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 px-6 py-12 text-center md:py-16">
           <PageTransition>
             <Image
-              src="/vermillion-wordmark.webp"
+              src="/dashboard/vermillion-logo.png"
               alt="Vermillion"
-              width={1915}
-              height={821}
+              width={180}
+              height={180}
               priority
-              className="h-auto w-full max-w-[200px] sm:max-w-xs md:max-w-sm lg:max-w-md"
+              className="size-32 md:size-44"
             />
           </PageTransition>
           <PageTransition delay={0.08}>

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 
 /**
- * Cartão-base do produto: borda dourada fina, cantos quase retos, sombra
+ * Cartão-base do produto: borda prateada fina, cantos quase retos, sombra
  * interna sutil — tratamento de "dossiê confidencial" sem textura pesada
  * atrás do conteúdo (docs/DESIGN_SYSTEM.md §4).
  */
@@ -29,8 +29,8 @@ export function VelvetCard({
   return (
     <div
       className={cn(
-        "relative rounded-sm border border-border p-6",
-        ornate && "overflow-hidden",
+        "velvet-panel relative rounded-sm border border-border p-5",
+        ornate ? "overflow-hidden" : "silver-frame",
         elevated || ornate ? "bg-surface-wine" : "bg-card",
         "shadow-[inset_0_1px_0_0_rgba(230,221,209,0.04)]",
         ornate && "shadow-[inset_0_1px_0_0_rgba(230,221,209,0.04),0_18px_52px_-16px_color-mix(in_oklab,var(--accent-crimson-deep)_70%,transparent)]",
