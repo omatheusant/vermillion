@@ -56,7 +56,7 @@ const TABS: { value: string; label: string; icon: typeof UserRound }[] = [
  * simples porque a separação de campos privados tem que ser estrutural
  * (nunca "esconder visualmente" dado que já chegou ao client).
  */
-export function CharacterSheet({ data }: { data: CharacterSheetData }) {
+export function CharacterSheet({ data, altar = false }: { data: CharacterSheetData; altar?: boolean }) {
   const { character, clanName, portraitUrl, details, attributes, skills, specializations, disciplines, merits, flaws, convictions, touchstones, tracks, xpEntries } = data;
 
   const attributeById = Object.fromEntries(attributes.map((a) => [a.attribute_id, a.value])) as Record<AttributeId, number>;
@@ -77,44 +77,54 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
 
   return (
     <div className="space-y-8">
-      {/* Cabeçalho do dossiê */}
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
-        <div
-          aria-hidden="true"
-          className="silver-frame relative isolate aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 bg-surface-wine shadow-[0_20px_40px_-20px_rgba(0,0,0,0.95)] md:w-44"
-        >
+      {altar ? (
+        <header className="altar-inscription">
+          <h1>{character.name || "Personagem sem nome"}</h1>
+          <div className="altar-lineage">
+            {lineageLabel !== "—" && <span>{lineageLabel}</span>}
+            {character.sect && <span>{SECT_LABELS[character.sect]}</span>}
+          </div>
+          {details?.concept && <p className="narrative">{details.concept}</p>}
+        </header>
+      ) : (
+        <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
           <div
-            className="absolute inset-0 -z-10 flex items-center justify-center font-display text-6xl text-ornament-gold/30"
-            style={{
-              background:
-                "radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in oklab, var(--accent-crimson-deep) 32%, transparent), transparent 72%), var(--surface-wine)",
-            }}
+            aria-hidden="true"
+            className="silver-frame relative isolate aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-sm border border-ornament-gold/40 bg-surface-wine shadow-[0_20px_40px_-20px_rgba(0,0,0,0.95)] md:w-44"
           >
-            {character.name.charAt(0)}
-          </div>
-          {portraitUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
-            <img src={portraitUrl} alt="" className="size-full object-cover" />
-          ) : null}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="h-6 border-ornament-gold/50 px-2.5 text-ornament-gold">
-              {lineageLabel}
-            </Badge>
-            {character.sect ? (
-              <Badge variant="outline" className="h-6 px-2.5">
-                {SECT_LABELS[character.sect]}
-              </Badge>
+            <div
+              className="absolute inset-0 -z-10 flex items-center justify-center font-display text-6xl text-ornament-gold/30"
+              style={{
+                background:
+                  "radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in oklab, var(--accent-crimson-deep) 32%, transparent), transparent 72%), var(--surface-wine)",
+              }}
+            >
+              {character.name.charAt(0)}
+            </div>
+            {portraitUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
+              <img src={portraitUrl} alt="" className="size-full object-cover" />
             ) : null}
-            <StatusBadge status={character.status} />
           </div>
-          <h1 className="title-display mt-3 text-4xl md:text-5xl">{character.name}</h1>
-          {details?.concept ? (
-            <p className="mt-2 max-w-2xl narrative text-lg leading-snug text-ink-muted">{details.concept}</p>
-          ) : null}
-        </div>
-      </header>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className="h-6 border-ornament-gold/50 px-2.5 text-ornament-gold">
+                {lineageLabel}
+              </Badge>
+              {character.sect ? (
+                <Badge variant="outline" className="h-6 px-2.5">
+                  {SECT_LABELS[character.sect]}
+                </Badge>
+              ) : null}
+              <StatusBadge status={character.status} />
+            </div>
+            <h1 className="title-display mt-3 text-4xl md:text-5xl">{character.name}</h1>
+            {details?.concept ? (
+              <p className="mt-2 max-w-2xl narrative text-lg leading-snug text-ink-muted">{details.concept}</p>
+            ) : null}
+          </div>
+        </header>
+      )}
 
       <Tabs defaultValue="perfil">
         <div className="-mx-1 overflow-x-auto border-b border-border/70 px-1 [scrollbar-width:none]">
@@ -129,8 +139,25 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
         </div>
 
         {/* Perfil */}
-        <TabsContent value="perfil" className="mt-6 grid gap-6 lg:grid-cols-2">
-          <SheetCard title="Identidade">
+        <TabsContent value="perfil" className={altar ? "altar-profile" : "mt-6 grid gap-6 lg:grid-cols-2"}>
+          {altar && (
+            <div className="altar-portrait">
+              <div className="altar-medallion">
+                <span aria-hidden="true">{character.name.trim().charAt(0) || "V"}</span>
+                {portraitUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- Retrato privado com URL assinada de curta duração.
+                  <img
+                    key={portraitUrl}
+                    src={portraitUrl}
+                    alt={`Retrato de ${character.name}`}
+                    fetchPriority="high"
+                    onError={(e) => { e.currentTarget.hidden = true; }}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+          <SheetCard title="Identidade" framed={altar}>
             <dl className="divide-y divide-border/40">
               <Row label="Nome social" value={details?.social_name} />
               <Row label="Idade aparente" value={details?.apparent_age ? `${details.apparent_age} anos` : null} />
@@ -141,7 +168,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }) {
               {character.sect ? <Row label="Seita" value={SECT_LABELS[character.sect]} /> : null}
             </dl>
           </SheetCard>
-          <SheetCard title="Segredos" isPrivate>
+          <SheetCard title="Segredos" framed={altar} isPrivate>
             <dl className="divide-y divide-border/40">
               <Row label="Nome real" value={details?.real_name} />
               <Row label="Idade real" value={details?.real_age ? `${details.real_age} anos` : null} />
@@ -364,6 +391,7 @@ function PrivateBadge() {
 }
 
 function SheetCard({
+  framed,
   title,
   children,
   isPrivate,
@@ -371,11 +399,12 @@ function SheetCard({
 }: {
   title: string;
   children: ReactNode;
+  framed?: boolean;
   isPrivate?: boolean;
   action?: ReactNode;
 }) {
   return (
-    <Card>
+    <Card className={framed ? "silver-frame" : undefined}>
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2.5 text-xl font-normal">
           {title}

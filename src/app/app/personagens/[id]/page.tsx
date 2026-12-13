@@ -1,3 +1,7 @@
+import { Cinzel } from "next/font/google";
+import { ArrowLeft } from "lucide-react";
+import { StatusBadge } from "@/components/vermillion/status-badge";
+import "./altar.css";
 import { notFound } from "next/navigation";
 import { APP_NAV } from "@/lib/site-nav";
 import Link from "next/link";
@@ -15,6 +19,8 @@ import {
   getCharacterHumanity,
 } from "@/lib/wizard";
 import { getCharacterPortraitSignedUrl } from "@/lib/portrait";
+
+const cinzel = Cinzel({ subsets: ["latin"], variable: "--altar-name" });
 
 export default async function FichaVivaPage({
   params,
@@ -46,6 +52,7 @@ export default async function FichaVivaPage({
 
   const sheet = (
     <CharacterSheet
+      altar
       data={{
         character,
         clanName: clan,
@@ -66,28 +73,27 @@ export default async function FichaVivaPage({
   );
 
   return (
-    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
-      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6">
-        <Link href="/app" className="link-gilded text-sm text-ink-muted">
-          Voltar ao início
-        </Link>
-
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
-          <div className="min-w-0">{sheet}</div>
-
-          {isOwner ? (
-            <div className="space-y-6">
-              <PublishPanel
-                characterId={character.id}
-                status={character.status}
-                visibility={character.visibility}
-                slug={character.slug}
-                publicShareToken={character.public_share_token}
-                creationStep={character.creation_step}
-              />
-            </div>
-          ) : null}
+    <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+      <div className={`character-altar ${cinzel.variable}`}>
+        <div className="altar-meta">
+          <Link href="/app" className="inline-flex items-center gap-2">
+            <ArrowLeft size={15} aria-hidden /> Voltar ao início
+          </Link>
+          <StatusBadge status={character.status} />
         </div>
+        {sheet}
+        {isOwner ? (
+          <div className="altar-actions">
+            <PublishPanel
+              characterId={character.id}
+              status={character.status}
+              visibility={character.visibility}
+              slug={character.slug}
+              publicShareToken={character.public_share_token}
+              creationStep={character.creation_step}
+            />
+          </div>
+        ) : null}
       </div>
     </GothicShell>
   );
