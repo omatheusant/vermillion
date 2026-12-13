@@ -8,44 +8,12 @@
   contain: strict;
 }
 
-.night-mist, .night-mist::before, .night-mist::after {
-  position: absolute;
-  pointer-events: none;
-}
 .night-mist {
+  position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 19% 55% at 99% 62%, #1a10139c, transparent);
-}
-.night-mist::before, .night-mist::after {
-  content: "";
-  mask: url("/fog.svg") center / 100% 100% no-repeat;
-}
-.night-mist::before {
-  inset: auto -12% -5% 2%;
-  height: 35%;
-  background:
-    radial-gradient(ellipse 42% 36% at 47% 66%, #2b2426, transparent),
-    radial-gradient(ellipse 30% 43% at 79% 53%, #390c16, transparent);
-  animation: night-drift 39s ease-in-out -11s infinite alternate;
-}
-.night-mist::after {
-  inset: auto -8% -6% auto;
-  width: 49%;
-  height: 78%;
-  background:
-    radial-gradient(ellipse 23% 44% at 77% 50%, #2b1c21, transparent),
-    radial-gradient(ellipse 52% 23% at 51% 78%, #242122, transparent);
-  animation: night-rise 51s ease-in-out -31s infinite alternate;
-}
-@keyframes night-drift {
-  0% { transform: translate(-6%, 2%); opacity: .36; }
-  48% { transform: translate(1%, -5%); opacity: .52; }
-  100% { transform: translate(7%, 1%); opacity: .3; }
-}
-@keyframes night-rise {
-  0% { transform: translate(5%, 4%); opacity: .48; }
-  56% { transform: translate(-2%, -3%); opacity: .29; }
-  100% { transform: translate(-7%, -1%); opacity: .5; }
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .night-bat {

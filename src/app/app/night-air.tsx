@@ -1,3 +1,4 @@
+import { BloodMist } from "./blood-mist";
 import "./night-air.css";
 
 function Bat({ index }: { index: number }) {
@@ -26,7 +27,7 @@ function Bat({ index }: { index: number }) {
 export function NightAir() {
   return (
     <div className="night-air" aria-hidden="true">
-      <div className="night-mist" />
+      <BloodMist />
       {[0, 1, 2, 3].map(index => <Bat key={index} index={index} />)}
     </div>
   );
