@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Download, Loader2 } from "lucide-react";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
-import { cn } from "@/lib/utils";
+import { Bat } from "@/app/app/night-air";
+import { OrnateFrame } from "./ornate-frame";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -52,7 +53,6 @@ export function PdfReader({
   const [pageInput, setPageInput] = useState("1");
   const [scale, setScale] = useState(1);
   const [containerWidth, setContainerWidth] = useState(READING_WIDTH);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     const el = containerRef.current;
@@ -71,113 +71,108 @@ export function PdfReader({
     setPageInput(String(clamped));
   }, []);
 
+  const width = Math.max(1, Math.floor(containerWidth * scale));
+  const changePage = () => {
+    const value = Number(pageInput);
+    goToPage(Number.isInteger(value) && pageInput.trim() ? value : pageNumber);
+  };
+
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border bg-card px-4 py-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => goToPage(pageNumber - 1)}
-            disabled={pageNumber <= 1}
-            className="rounded-sm border border-border p-1.5 text-ink-muted transition-colors hover:text-foreground disabled:opacity-30"
-            aria-label="Página anterior"
-          >
-            <ChevronLeft className="size-4" />
+      <div className="reader-toolbar reader-width" role="group" aria-label="Ferramentas de leitura">
+        <OrnateFrame size="sm" className="reader-corners" />
+        <span className="reader-gem" aria-hidden="true" />
+        <div className="reader-controls">
+          <button type="button" onClick={() => goToPage(pageNumber - 1)}
+            disabled={pageNumber <= 1} aria-label="Página anterior">
+            <ChevronLeft />
           </button>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              goToPage(Number(pageInput));
-            }}
-            className="flex items-center gap-1.5 font-badge text-xs text-ink-muted"
-          >
+          <form onSubmit={(e) => { e.preventDefault(); changePage(); }}>
             <input
               value={pageInput}
               onChange={(e) => setPageInput(e.target.value)}
-              onBlur={() => goToPage(Number(pageInput))}
+              onBlur={changePage}
               inputMode="numeric"
-              className="w-10 rounded-sm border border-border bg-background px-1.5 py-1 text-center text-foreground"
+              disabled={!numPages}
               aria-label="Ir para a página"
             />
-            <span>de {numPages || "…"}</span>
+            <span aria-live="polite">de {numPages || "…"}</span>
           </form>
-          <button
-            type="button"
-            onClick={() => goToPage(pageNumber + 1)}
-            disabled={pageNumber >= numPages}
-            className="rounded-sm border border-border p-1.5 text-ink-muted transition-colors hover:text-foreground disabled:opacity-30"
-            aria-label="Próxima página"
-          >
-            <ChevronRight className="size-4" />
+          <button type="button" onClick={() => goToPage(pageNumber + 1)}
+            disabled={pageNumber >= numPages} aria-label="Próxima página">
+            <ChevronRight />
           </button>
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setScale((s) => Math.max(MIN_SCALE, s - SCALE_STEP))}
-            disabled={scale <= MIN_SCALE}
-            className="rounded-sm border border-border p-1.5 text-ink-muted transition-colors hover:text-foreground disabled:opacity-30"
-            aria-label="Diminuir zoom"
-          >
-            <ZoomOut className="size-4" />
+        <span className="reader-separator" aria-hidden="true" />
+        <div className="reader-controls reader-zoom">
+          <button type="button" onClick={() => setScale(scale - SCALE_STEP)}
+            disabled={scale <= MIN_SCALE} aria-label="Diminuir zoom">
+            <ZoomOut />
           </button>
-          <span className="w-10 text-center text-xs text-ink-muted">{Math.round(scale * 100)}%</span>
-          <button
-            type="button"
-            onClick={() => setScale((s) => Math.min(MAX_SCALE, s + SCALE_STEP))}
-            disabled={scale >= MAX_SCALE}
-            className="rounded-sm border border-border p-1.5 text-ink-muted transition-colors hover:text-foreground disabled:opacity-30"
-            aria-label="Aumentar zoom"
-          >
-            <ZoomIn className="size-4" />
+          <select aria-label="Porcentagem de zoom" value={scale} onChange={(e) => setScale(Number(e.target.value))}>
+            {Array.from({ length: 1 + (MAX_SCALE - MIN_SCALE) / SCALE_STEP }, (_, i) => {
+              const zoom = MIN_SCALE + i * SCALE_STEP;
+              return <option key={zoom} value={zoom}>{Math.round(zoom * 100)}%</option>;
+            })}
+          </select>
+          <button type="button" onClick={() => setScale(scale + SCALE_STEP)}
+            disabled={scale >= MAX_SCALE} aria-label="Aumentar zoom">
+            <ZoomIn />
           </button>
-          <a
-            href={downloadUrl}
-            download={downloadName}
-            className="ml-2 flex items-center gap-1.5 rounded-sm border border-ornament-gold/50 px-3 py-1.5 font-badge text-xs uppercase tracking-[0.1em] text-ornament-gold transition-colors hover:bg-ornament-gold/10"
-          >
-            <Download className="size-3.5" />
-            Baixar
-          </a>
         </div>
+        <span className="reader-separator" aria-hidden="true" />
+        <a href={downloadUrl} download={downloadName} aria-label="Baixar PDF" className="reader-download">
+          <Download aria-hidden="true" /> Baixar
+        </a>
       </div>
 
-      <div
-        ref={containerRef}
-        className={cn(
-          "flex justify-center overflow-auto rounded-sm border border-border bg-surface-wine p-4",
-          status === "error" && "items-center"
-        )}
-      >
-        <Document
-          file={fileUrl}
-          options={DOCUMENT_OPTIONS}
-          onLoadSuccess={(pdf) => {
-            numPagesRef.current = pdf.numPages;
-            setNumPages(pdf.numPages);
-            setStatus("ready");
-          }}
-          onLoadError={() => setStatus("error")}
-          onItemClick={({ pageNumber: targetPage }) => goToPage(targetPage)}
-          loading={
-            <div className="flex h-[70vh] items-center justify-center">
-              <Loader2 className="size-6 animate-spin text-ink-muted" aria-hidden="true" />
-            </div>
-          }
-          error={
-            <p className="py-24 text-sm text-ink-muted">
-              Não foi possível carregar este documento. Tente baixá-lo diretamente.
-            </p>
-          }
-        >
-          <Page
-            pageNumber={pageNumber}
-            width={containerWidth * scale}
-            className="shadow-[0_18px_52px_-16px_rgba(0,0,0,0.6)]"
-          />
-        </Document>
+      <div className="reader-measure" ref={containerRef} />
+      <div className="reader-stage">
+        <FlightLane side="left" />
+        <div className="reader-pan" role="region" aria-label="Documento PDF" tabIndex={0}>
+          <div className="reader-sheet" style={{ width: width + 28 }}>
+            <span className="reader-gem" aria-hidden="true" />
+            <span className="reader-gem reader-bottom" aria-hidden="true" />
+            <Document
+              file={fileUrl}
+              options={DOCUMENT_OPTIONS}
+              onLoadSuccess={(pdf) => {
+                numPagesRef.current = pdf.numPages;
+                setNumPages(pdf.numPages);
+              }}
+              onItemClick={({ pageNumber: targetPage }) => goToPage(targetPage)}
+              loading={<LoadingPage />}
+              error={<p role="alert">Não foi possível carregar este documento. Tente baixá-lo diretamente.</p>}
+            >
+              <Page
+                key={pageNumber}
+                pageNumber={pageNumber}
+                width={width}
+                loading={<LoadingPage />}
+                error={<p role="alert">Não foi possível exibir esta página.</p>}
+              />
+            </Document>
+          </div>
+        </div>
+        <FlightLane side="right" />
       </div>
     </div>
   );
 }
+
+function LoadingPage() {
+  return <div className="reader-loading" role="status"><Loader2 className="motion-safe:animate-spin" /><span className="sr-only">Carregando página</span></div>;
+}
+
+// A própria largura do documento reserva a área central, inclusive durante o zoom.
+const FlightLane = memo(function FlightLane({ side }: { side: "left" | "right" }) {
+  const first = side === "left" ? 0 : 2;
+  return (
+    <div className={`reader-lane reader-${side}`} aria-hidden="true">
+      <div className="reader-flight">
+        <Bat index={first} />
+        <Bat index={first + 1} />
+      </div>
+    </div>
+  );
+});

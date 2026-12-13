@@ -1,7 +1,7 @@
 import { BloodMist } from "./blood-mist";
 import "./night-air.css";
 
-function Bat({ index }: { index: number }) {
+export function Bat({ index }: { index: number }) {
   const shade = `wing-shade-${index}`;
   return (
     <svg className="night-bat" viewBox="0 0 100 70" focusable="false">
