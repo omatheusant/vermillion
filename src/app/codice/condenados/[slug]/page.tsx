@@ -1,3 +1,6 @@
+import { Bodoni_Moda } from "next/font/google";
+import { ChevronLeft, ChevronRight, Droplet } from "lucide-react";
+import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -5,6 +8,10 @@ import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 import { LINEAGE_LABELS, DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { getPublicCharacterBySlug } from "@/lib/public-gallery";
+
+import "./profile.css";
+
+const initials = Bodoni_Moda({ subsets: ["latin"], style: "normal", variable: "--portrait-initial" });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -45,97 +52,70 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
 
   return (
     <GothicShell>
-      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 md:pt-20">
-        <Link href="/codice/condenados" className="link-gilded text-sm text-ink-muted">
-          Voltar para Os Condenados
+      <AltarAtmosphere />
+      <article className={`public-dossier ${initials.variable}`}>
+        <Link href="/codice/condenados" className="dossier-back">
+          <ChevronLeft aria-hidden="true" size={18} />Voltar para Os Condenados
         </Link>
 
-        <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
-          {/* Retrato */}
-          <div className="md:sticky md:top-24 md:self-start">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-sm border border-ornament-gold/40 bg-surface-wine shadow-[0_32px_64px_-32px_color-mix(in_oklab,var(--accent-crimson-deep)_80%,transparent)]">
+        <div className="public-dossier-grid">
+          <div className="public-frame">
+            <div className="public-portrait">
               {portraitUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- URL assinada e efêmera, não compensa next/image
-                <img src={portraitUrl} alt={`Retrato de ${character.name}`} className="size-full object-cover" />
+                // eslint-disable-next-line @next/next/no-img-element -- URL assinada temporária, sem recompressão
+                <img src={portraitUrl} alt={`Retrato de ${character.name}`} />
               ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex size-full items-center justify-center"
-                  style={{
-                    background:
-                      "radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in oklab, var(--accent-crimson-deep) 30%, transparent), transparent 70%)",
-                  }}
-                >
-                  <span className="font-display text-[10rem] leading-none text-accent-crimson-bright/50">{character.name.charAt(0)}</span>
-                </div>
+                <span aria-hidden="true">{character.name.charAt(0)}</span>
               )}
-              <OrnateFrame size="md" className="m-3" />
+              <div className="portrait-light" aria-hidden="true" />
+              <OrnateFrame size="md" className="public-corners" />
             </div>
+            <span className="frame-spark" aria-hidden="true" />
+            <span className="frame-spark" aria-hidden="true" />
           </div>
 
-          {/* Dossiê */}
-          <div className="min-w-0">
-            <span className="marginalia">{lineageLabel}</span>
-            <h1 className="title-display mt-3 text-5xl md:text-6xl">
-              {character.name}
-            </h1>
-            {owner?.username ? (
-              <Link href={`/u/${owner.username}`} className="link-gilded mt-3 inline-block text-sm text-ink-muted">
-                por @{owner.username}
-              </Link>
-            ) : null}
-
-            {character.concept ? (
-              <p className="mt-8 font-display text-2xl leading-snug text-ink-ivory/90 md:text-[1.75rem]">
-                {character.concept}
-              </p>
-            ) : null}
-
-            <div className="gold-rule my-10" />
-
-            <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-              {fields.map(([label, value]) =>
-                value ? (
-                  <div key={label}>
-                    <dt className="marginalia text-ink-muted">{label}</dt>
-                    <dd className="mt-1.5 text-foreground">{value}</dd>
-                  </div>
-                ) : null
+          <div className="public-details">
+            <header>
+              {lineageLabel && <p className="public-label">{lineageLabel}</p>}
+              <h1>{character.name}</h1>
+              {owner?.username && (
+                <Link href={`/u/${owner.username}`} className="public-author">por @{owner.username}</Link>
               )}
-            </dl>
+              {character.concept && <p className="public-concept">{character.concept}</p>}
+            </header>
 
-            {longFields.some(([, v]) => v) ? (
-              <dl className="mt-10 space-y-8">
-                {longFields.map(([label, value]) =>
-                  value ? (
-                    <div key={label}>
-                      <dt className="marginalia text-ink-muted">{label}</dt>
-                      <dd className="mt-2 max-w-[65ch] text-pretty leading-relaxed text-foreground/90">{value}</dd>
-                    </div>
-                  ) : null
-                )}
+            {[fields, longFields].map((group, index) => group.some(([, value]) => value) && (
+              <dl key={index} className={index === 0 ? "public-facts" : "public-description"}>
+                {group.map(([label, value]) => value && (
+                  <div key={label}>
+                    <dt className="public-label">{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
               </dl>
-            ) : null}
+            ))}
 
-            {clan ? (
-              <aside className="mt-12 rounded-sm border border-border/70 bg-surface-ebony/70 p-6">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-display text-2xl text-foreground">{clan.name}</h2>
-                  <Link href={`/codice#${character.clan_id}`} className="link-gilded shrink-0 text-xs text-ink-muted">
-                    Ler no Códice
+            {clan && (
+              <aside className="public-clan">
+                <OrnateFrame size="sm" className="public-corners" />
+                <div>
+                  <h2>{clan.name}</h2>
+                  <Link href={`/codice#${character.clan_id}`}>
+                    Ler no Códice <ChevronRight aria-hidden="true" size={20} />
                   </Link>
                 </div>
-                {clan.disciplines ? (
-                  <p className="mt-2 text-sm text-ornament-gold">
-                    {(clan.disciplines as string[]).map((d) => DISCIPLINE_LABELS[d] ?? d).join(", ")}
+                {clan.disciplines?.length ? (
+                  <p className="public-disciplines">
+                    <span><Droplet aria-hidden="true" size={16} />Disciplinas</span>
+                    {clan.disciplines.map((d) => DISCIPLINE_LABELS[d] ?? d).join(", ")}
                   </p>
                 ) : null}
-                {clan.bane_summary ? <p className="mt-3 text-sm text-ink-muted">{clan.bane_summary}</p> : null}
+                {clan.bane_summary && <p>{clan.bane_summary}</p>}
               </aside>
-            ) : null}
+            )}
           </div>
         </div>
-      </div>
+      </article>
     </GothicShell>
   );
 }
