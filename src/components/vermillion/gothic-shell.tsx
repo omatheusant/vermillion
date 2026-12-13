@@ -62,9 +62,9 @@ export async function GothicShell({
       >
         Pular para o conteúdo
       </a>
-      <SiteHeader dashboard={dashboard} navItems={resolvedNav} actions={resolvedActions} homeHref={resolvedHome} />
+      <SiteHeader navItems={resolvedNav} actions={resolvedActions} homeHref={resolvedHome} />
 
-      <main id="conteudo" className="relative flex-1 pt-16">
+      <main id="conteudo" className="relative flex-1 pt-[var(--header-height)]">
         {children}
       </main>
 

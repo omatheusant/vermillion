@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Bodoni_Moda, Montserrat } from "next/font/google";
 import { ChevronRight, ExternalLink, Mail, NotebookPen, UsersRound } from "lucide-react";
 import { APP_NAV, DISCORD_INVITE_URL } from "@/lib/site-nav";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
@@ -12,10 +11,6 @@ import { characterHref } from "@/lib/wizard-steps";
 import { getDashboardProfile } from "@/lib/profile";
 import type { CharacterSummary } from "@/types/character";
 import { NightAir } from "./night-air";
-import "./dashboard.css";
-
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--dashboard-sans" });
-const bodoni = Bodoni_Moda({ subsets: ["latin"], style: "italic", variable: "--dashboard-italic" });
 
 function SheetCard({ character }: { character: CharacterSummary }) {
   return (
@@ -72,7 +67,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className={`player-home ${montserrat.variable} ${bodoni.variable}`}>
+    <div className="player-home">
       <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
         <NightAir />
         <div className="dashboard-content">

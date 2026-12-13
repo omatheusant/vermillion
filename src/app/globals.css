@@ -70,15 +70,21 @@
 :root,
 .dark {
   /* Paleta Vermillion — ver docs/DESIGN_SYSTEM.md §1 para contraste medido */
-  --bg-obsidian: #0b0a0c;
-  --surface-ebony: #171016;
-  --surface-wine: #21161d;
-  --ink-ivory: #e6ddd1;
-  --ink-muted: #ae9da2;
-  --ornament-gold: #b79a72;
+  --font-sans: var(--dashboard-sans), sans-serif;
+  --font-display: var(--font-sans);
+  --font-badge: var(--font-sans);
+  --silver: #c0c0c0;
+  --red: #cf3549;
+  --header-height: clamp(3.5rem, 3.7vw, 4rem);
+  --bg-obsidian: #000;
+  --surface-ebony: #0d0d0d;
+  --surface-wine: #3d000d;
+  --ink-ivory: #fff;
+  --ink-muted: #a6a6a6;
+  --ornament-gold: var(--silver);
   --ornament-gold-soft: color-mix(in oklab, var(--ornament-gold) 40%, transparent);
-  --accent-crimson-deep: #941d36;
-  --accent-crimson-bright: #d6445c;
+  --accent-crimson-deep: #780014;
+  --accent-crimson-bright: #d85868;
 
   --background: var(--bg-obsidian);
   --foreground: var(--ink-ivory);
