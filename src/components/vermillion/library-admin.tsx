@@ -10,6 +10,7 @@ import { StaffTable, StaffTableHead, StaffTableRow, StaffTableCell, StaffEmptySt
 import {
   createLibraryDocumentAction,
   deleteLibraryDocumentAction,
+  updateLibraryCoverAction,
   type LibraryActionState,
 } from "@/lib/library-actions";
 import { LIBRARY_CATEGORIES, type LibraryCategorySlug } from "@/lib/library-categories";
@@ -56,6 +57,78 @@ export function LibraryAdmin({ documents }: { documents: LibraryDocument[] }) {
   );
 }
 
+function CoverEditor({ document }: { document: LibraryDocument }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [pending, start] = useTransition();
+  const [preview, setPreview] = useState<string>();
+  const [error, setError] = useState<string>();
+
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  function save(form: FormData) {
+    setError(undefined);
+    start(async () => {
+      const result = await updateLibraryCoverAction(document.id, form);
+      if (result.error) setError(result.error);
+      else dialog.current?.close();
+    });
+  }
+
+  return (
+    <>
+      <Button type="button" variant="outline" size="sm" onClick={() => dialog.current?.showModal()}>
+        Editar capa
+      </Button>
+      <dialog ref={dialog} aria-label={`Editar capa de ${document.title}`}
+        className="m-auto w-[min(92vw,28rem)] rounded-md border border-border bg-black p-6 text-foreground backdrop:bg-black/80"
+        onCancel={(e) => { if (pending) e.preventDefault(); }}
+        onClose={(e) => {
+          e.currentTarget.querySelector("form")?.reset();
+          setPreview(undefined);
+          setError(undefined);
+        }}>
+        <form className="space-y-4" onSubmit={(e) => {
+          e.preventDefault();
+          save(new FormData(e.currentTarget));
+        }}>
+          <h2 className="text-lg">Capa de {document.title}</h2>
+          {(preview || document.coverUrl) && (
+            // eslint-disable-next-line @next/next/no-img-element -- prévia local ou URL assinada
+            <img className="mx-auto h-48 max-w-full object-contain" src={preview || document.coverUrl || undefined}
+              alt={preview ? "Prévia da nova capa" : "Capa atual"} />
+          )}
+          <label className="block text-sm">
+            JPEG, PNG ou WebP de até 5 MB
+            <input className="mt-2 block w-full text-xs" type="file" name="cover" required
+              accept="image/jpeg,image/png,image/webp" disabled={pending}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                setPreview(file ? URL.createObjectURL(file) : undefined);
+                setError(undefined);
+              }} />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" size="sm" disabled={!preview || pending}>Salvar capa</Button>
+            {document.coverUrl && (
+              <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => {
+                if (!window.confirm("Remover a capa e mostrar o título na capa padrão?")) return;
+                const form = new FormData();
+                form.set("remove", "true");
+                save(form);
+              }}>Remover capa</Button>
+            )}
+            <Button type="button" variant="outline" size="sm" disabled={pending}
+              onClick={() => dialog.current?.close()}>Cancelar</Button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
 function LibraryRow({ document }: { document: LibraryDocument }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -91,7 +164,7 @@ function LibraryRow({ document }: { document: LibraryDocument }) {
         {document.categories.map((c) => LIBRARY_CATEGORIES[c].label).join(" · ")}
       </StaffTableCell>
       <StaffTableCell className="tabular-nums text-ink-muted">{document.pageCount ?? "—"}</StaffTableCell>
-      <StaffTableCell>{error ? <span className="text-xs text-accent-crimson-bright">{error}</span> : null}</StaffTableCell>
+      <StaffTableCell><CoverEditor document={document} />{error ? <span className="text-xs text-accent-crimson-bright">{error}</span> : null}</StaffTableCell>
       <StaffTableCell>
         <Button type="button" variant="destructive" size="icon-sm" disabled={isPending} onClick={handleDelete} aria-label="Remover volume">
           <Trash2 className="size-3.5" />
@@ -152,7 +225,7 @@ function LibraryUploadForm({ onDone }: { onDone: () => void }) {
           <input id="library-pdf" name="pdf" type="file" accept="application/pdf" required className="text-xs text-ink-muted" />
         </FormField>
 
-        <FormField label="Capa (opcional)" htmlFor="library-cover" help={<span className="normal-case text-ink-muted/70">— se não enviar, o volume aparece como lombada com título</span>}>
+        <FormField label="Capa (opcional)" htmlFor="library-cover" help={<span className="normal-case text-ink-muted/70">— se não enviar, o volume usa a capa padrão com o título</span>}>
           <input id="library-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" className="text-xs text-ink-muted" />
         </FormField>
 
