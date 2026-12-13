@@ -1,0 +1,92 @@
+.npc-dossier {
+  .npc-collection {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+  .npc-collection li img { aspect-ratio: 1; object-fit: contain; }
+  .public-frame { position: relative; top: auto; }
+  /* Os retratos do Conselho já trazem os cantos metálicos na própria arte. */
+  .public-frame:has(img) {
+    padding: 0;
+    background: black;
+    border-radius: 6px;
+    .public-portrait { border-radius: inherit; }
+  }
+  .public-portrait:focus-visible { outline: 2px solid silver; outline-offset: 5px; }
+  .public-portrait img.npc-alternate {
+    animation: none;
+    mask-image: none;
+    opacity: 0;
+  }
+  .public-portrait:is(:hover, :focus) .npc-alternate { opacity: 1; }
+  .public-portrait:has(img) .portrait-light {
+    mask-image: linear-gradient(black, #0002 17%, transparent 55%),
+      linear-gradient(90deg, #0009, transparent 24% 76%, #0009);
+  }
+
+  .public-details h1 {
+    font: 500 clamp(1.75rem, 2.55vw, 2.55rem)/1.2 var(--portrait-initial), serif;
+    text-wrap: balance;
+  }
+  .npc-office {
+    font: italic 400 clamp(1.1rem, 1.4vw, 1.35rem)/1.45 var(--dashboard-italic), serif;
+    color: #fff;
+    text-shadow: 0 2px 14px #780014;
+    text-wrap: pretty;
+  }
+  dl.public-clan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .9rem 2rem;
+    padding: 1rem 1.35rem;
+    border-radius: 9px;
+    margin-block: 1.4rem;
+  }
+  dl.public-clan > div {
+    display: block;
+    min-width: 0;
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+  dt {
+    color: silver;
+    font-size: .73rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  dd { margin-top: .25rem; color: white; }
+  blockquote {
+    font: italic 400 clamp(1.25rem, 1.6vw, 1.6rem)/1.55 var(--dashboard-italic), serif;
+    color: white;
+    text-wrap: pretty;
+    white-space: pre-line;
+    & span {
+      font-size: 1.55em;
+      line-height: 0;
+      vertical-align: -.1em;
+      color: #b91632;
+      text-shadow: 0 0 10px #780014;
+      margin-inline-end: .14em;
+    }
+    & span:last-child { margin: 0 0 0 .1em; }
+    &::after {
+      content: "";
+      display: block;
+      margin-block: 1.5rem;
+      height: 1px;
+      background: linear-gradient(90deg, #780014, #c0c0c080 35%, transparent);
+      pointer-events: none;
+    }
+  }
+  .npc-about p {
+    margin-top: .85rem;
+    line-height: 1.75;
+    font-weight: 400;
+    white-space: pre-line;
+    color: #eee;
+  }
+}
+@media (max-width: 740px), (max-height: 580px) {
+  .npc-dossier .npc-collection { position: static; }
+}
