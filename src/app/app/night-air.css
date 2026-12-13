@@ -1,0 +1,103 @@
+/* A vinheta e a interface já compartilham um contexto de empilhamento. */
+.night-air {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  contain: strict;
+}
+
+.night-mist {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.night-bat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(30px, var(--span), 84px);
+  offset-rotate: 0deg;
+  opacity: 0;
+  animation: night-flight var(--period) linear var(--delay) infinite;
+}
+/* Cada curva inclui uma saída do quadro e uma pausa antes do retorno. */
+.night-bat:nth-of-type(1) {
+  --span: 4.6vw;
+  --period: 16s;
+  --delay: -3s;
+  --beat: 227ms;
+  offset-path: shape(from -6vw 77vh, curve to 10vw 48vh with 7vw 65vh / 4vw 63vh,
+    curve to 26vw -6vh with 15vw 35vh / 7vw 18vh);
+}
+.night-bat:nth-of-type(2) {
+  --span: 3.2vw;
+  --period: 19s;
+  --delay: -5s;
+  --beat: 183ms;
+  offset-path: shape(from 106vw 14vh, curve to 91vw 54vh with 81vw 29vh / 96vw 39vh,
+    curve to 54vw 107vh with 85vw 73vh / 80vw 92vh);
+}
+.night-bat:nth-of-type(3) {
+  --span: 2.9vw;
+  --period: 14s;
+  --delay: -6s;
+  --beat: 159ms;
+  offset-path: shape(from 83vw 106vh, curve to 36vw 91vh with 65vw 79vh / 53vw 97vh,
+    curve to -6vw 54vh with 16vw 84vh / 11vw 61vh);
+}
+.night-bat:nth-of-type(4) {
+  --span: 4vw;
+  --period: 21s;
+  --delay: -13s;
+  --beat: 204ms;
+  offset-path: shape(from 106vw 90vh, curve to 86vw 69vh with 97vw 71vh / 93vw 84vh,
+    curve to 96vw -6vh with 76vw 49vh / 99vw 33vh);
+}
+@keyframes night-flight {
+  0% { offset-distance: 0%; opacity: 0; transform: rotate(-14deg); }
+  9% { opacity: .96; }
+  23% { transform: rotate(13deg); }
+  46% { transform: rotate(-9deg); }
+  63% { opacity: .9; }
+  76%, 100% { offset-distance: 100%; opacity: 0; transform: rotate(18deg); }
+}
+
+.night-pulse { animation: night-lift var(--beat) ease-in-out infinite alternate; }
+@keyframes night-lift {
+  from { transform: translateY(1.5px); }
+  to { transform: translateY(-1.5px); }
+}
+/* O pulso abre primeiro. A ponta flexível acompanha a descida da membrana. */
+.night-wing { animation: night-flap var(--beat) ease-in-out infinite; }
+@keyframes night-flap {
+  0%, 100% { d: path("M48 34 Q40 27 34 17 Q22 10 9 4 Q17 12 21 23 Q29 22 33 33 Q40 32 42 41 L49 45 Z"); }
+  29% { d: path("M48 34 Q40 35 31 29 Q16 23 1 25 Q12 28 17 37 Q25 32 31 40 Q38 36 42 44 L49 45 Z"); }
+  55% { d: path("M48 34 Q40 37 35 45 Q23 50 13 64 Q23 55 30 56 Q35 48 39 51 Q42 45 45 47 L49 45 Z"); }
+  79% { d: path("M48 34 Q43 30 36 26 Q23 30 13 43 Q24 37 28 42 Q33 35 37 40 Q41 38 44 44 L49 45 Z"); }
+}
+
+/* Alternativa para navegadores sem curvas shape(). */
+@supports not (offset-path: shape(from 0px 0px, line to 1px 1px)) {
+  .night-bat { animation-name: night-flight, night-cross; }
+  .night-bat:nth-of-type(even) { animation-direction: normal, reverse; }
+  .night-bat:nth-of-type(3) { top: 13%; }
+  .night-bat:nth-of-type(4) { top: -45%; }
+  @keyframes night-cross {
+    0% { translate: -8vw 60vh; }
+    35% { translate: 31vw 78vh; }
+    70% { translate: 77vw 71vh; }
+    100% { translate: 108vw 40vh; }
+  }
+}
+@media (max-width: 740px) {
+  .night-bat { width: clamp(22px, calc(2 * var(--span)), 44px); }
+  .night-bat:nth-of-type(4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-air { display: none; }
+}

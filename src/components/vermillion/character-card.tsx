@@ -3,7 +3,7 @@ import { Progress } from "@/components/ui/progress";
 import { StatusBadge } from "@/components/vermillion/status-badge";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import type { CharacterSummary } from "@/types/character";
-import { resumeStep } from "@/lib/wizard-steps";
+import { characterHref } from "@/lib/wizard-steps";
 
 const LINEAGE_LABEL: Record<CharacterSummary["lineage"], string> = {
   clan: "",
@@ -15,10 +15,7 @@ export function CharacterCard({ character }: { character: CharacterSummary }) {
   const lineageLabel =
     character.lineage === "clan" ? character.clanName : LINEAGE_LABEL[character.lineage];
 
-  const isEditable = character.status === "draft" || character.status === "changes_requested";
-  const href = isEditable
-    ? `/app/personagens/${character.id}/editar/${resumeStep(character.creationStep)}`
-    : `/app/personagens/${character.id}`;
+  const href = characterHref(character);
 
   return (
     <Link href={href} className="block">

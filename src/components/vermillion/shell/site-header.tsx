@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -23,10 +24,12 @@ function isActive(pathname: string, href: string) {
 export function SiteHeader({
   navItems,
   actions,
+  dashboard = false,
   homeHref = "/",
 }: {
   navItems: SiteNavItem[];
   actions?: ReactNode;
+  dashboard?: boolean;
   homeHref?: string;
 }) {
   const pathname = usePathname();
@@ -51,7 +54,12 @@ export function SiteHeader({
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <Link href={homeHref} className="shrink-0 transition-opacity hover:opacity-80" aria-label="Vermillion — início">
-          <VermillionWordmark size="sm" />
+          {dashboard ? (
+            <span className="flex items-center gap-2 text-sm tracking-[0.14em] xl:text-base">
+              <Image src="/dashboard/vermillion-logo.png" width={84} height={84} alt="" className="size-14 xl:size-[68px]" />
+              <span className="border-l border-white pl-4">VERMILLION</span>
+            </span>
+          ) : <VermillionWordmark size="sm" />}
         </Link>
 
         {navItems.length > 0 ? (
@@ -79,7 +87,7 @@ export function SiteHeader({
               >
                 <Menu className="size-4" aria-hidden="true" />
               </SheetTrigger>
-              <SheetContent side="right" className="w-[86%] max-w-sm border-border px-6 pt-16 pb-8">
+              <SheetContent data-dashboard-menu={dashboard || undefined} side="right" className="w-[86%] max-w-sm border-border px-6 pt-16 pb-8">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <VermillionWordmark size="sm" className="text-ornament-gold" />
                 <div className="gold-rule my-2" />
@@ -109,6 +117,7 @@ export function SiteHeader({
           ) : null}
         </div>
       </div>
+      {dashboard && <div data-divider aria-hidden="true" />}
     </header>
   );
 }

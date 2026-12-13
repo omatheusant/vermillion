@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <defs>
+    <path id="corner" fill="none" stroke="#ddd" d="M1 28 6 23V9Q6 6 9 6H23L28 1M1 14H10Q14 14 14 10V1"/>
+  </defs>
+  <use href="#corner"/>
+  <use href="#corner" transform="rotate(90 40 40)"/>
+  <use href="#corner" transform="rotate(180 40 40)"/>
+  <use href="#corner" transform="rotate(270 40 40)"/>
+</svg>

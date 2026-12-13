@@ -1,4 +1,12 @@
+import type { CharacterSummary } from "@/types/character";
 import type { WizardStepInfo } from "@/components/vermillion/wizard-stepper";
+
+export function characterHref(character: CharacterSummary) {
+  const editable = character.status === "draft" || character.status === "changes_requested";
+  return editable
+    ? `/app/personagens/${character.id}/editar/${resumeStep(character.creationStep)}`
+    : `/app/personagens/${character.id}`;
+}
 
 /**
  * As 10 etapas do wizard O Abraço (0–9), conforme docs/UX_FLOW.md §3.
