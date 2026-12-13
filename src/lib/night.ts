@@ -87,6 +87,7 @@ export type Entry = {
 };
 
 export type Thread = Person & {
+  demo?: boolean;
   unread: number;
   player: string | null;
   path: string | null;

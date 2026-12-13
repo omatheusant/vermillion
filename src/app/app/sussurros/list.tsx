@@ -134,6 +134,7 @@ export function WhisperList({
               <span className="text-accent-crimson-bright">
                 {w.pinned ? "Fixado · " : ""}
                 {w.category}
+                {!manage && w.demo ? " · demonstração" : ""}
                 {["Rumor", "Fofoca"].includes(w.category) ? " · não confirmado" : ""}
               </span>{" "}
               {w.published_at && dateText(w.published_at)}{" "}
@@ -143,7 +144,7 @@ export function WhisperList({
                   {{ draft: "Rascunho", published: "Publicado", archived: "Arquivado" }[w.status]}
                 </strong>
               )}
-              <span className="narrative block text-2xl my-2">{w.title}</span>
+              <span className="narrative block my-2">{w.title}</span>
               {w.summary}
             </summary>
             {manage ? <Editor row={w} /> : <p className="mt-5 whitespace-pre-wrap leading-7">{w.body}</p>}

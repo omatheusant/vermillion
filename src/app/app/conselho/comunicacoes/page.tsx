@@ -1,9 +1,14 @@
 import { Mailbox } from "../../mensagens/mailbox";
-export default async function Page({ searchParams }: { searchParams: Promise<{ thread?: string }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ thread?: string; folder?: string }>;
+}) {
+  const { thread, folder } = await searchParams;
   return (
     <section className="stack council-tool">
       <h2>Comunicações narrativas</h2>
-      <Mailbox thread={(await searchParams).thread} />
+      <Mailbox thread={thread} folder={folder} />
     </section>
   );
 }
