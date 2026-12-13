@@ -159,7 +159,7 @@
   font-size: .95em;
 }
 .player-home .ledger a { margin-top: .6em; }
-.player-home main a > svg { color: var(--red); width: 1.1em; height: 1.1em; }
+.player-home main :is(.roster-heading,.ledger) a > svg { color: var(--red); width: 1.1em; height: 1.1em; }
 .player-home .roster-heading {
   display: flex;
   align-items: center;
@@ -232,14 +232,14 @@
   border: 1px solid #555;
   border-radius: .6rem;
 }
-.player-home .personal li {
+.player-home .personal li > a {
   display: flex;
   align-items: center;
   gap: 1.2em;
   padding: .55em 1em;
   color: #ddd;
   font-size: 1.1em;
-  cursor: not-allowed;
+  height: 100%;
 }
 .player-home .personal li + li { border-top: 1px solid #666; }
 .player-home .personal svg { width: 1.6em; height: 1.6em; stroke-width: 1.1; }
@@ -258,7 +258,7 @@
   .player-home .dashboard-grid { grid-template-columns: 1fr; }
   .player-home .portrait { max-width: 10rem; justify-self: center; width: 100%; }
   .player-home .personal { min-height: auto; }
-  .player-home .personal li { padding: 1em; }
+  .player-home .personal li > a { padding: 1em; }
 }
 @media (max-width: 740px) {
   .player-home .page-vignette::before {
@@ -291,7 +291,7 @@
   .player-home .sheet-card { min-height: 10.25rem; padding: 1rem; }
   .player-home .sheet-info h3 { font-size: 1.14em; }
   .player-home .sheet-info { font-size: .95em; }
-  .player-home .personal li { gap: 1em; }
+  .player-home .personal li > a { gap: 1em; }
   .player-home .dashboard-grid { gap: 1.6rem; }
   .player-home .empty-roster > div { padding-inline: 2rem; }
 }

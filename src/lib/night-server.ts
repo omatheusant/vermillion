@@ -16,3 +16,12 @@ export async function queryNight<T>(section:"whispers"|"bonds"|"journal"|"mail",
  if(error) return null;
  return data as T;
 }
+
+export async function myCharacter(wanted?:string){
+ const {supabase,user}=await requireUser();
+ const {data,error}=await supabase.from("characters").select("id,name").eq("owner_id",user.id).neq("status","archived").order("created_at");
+ if(error)throw Error("Não foi possível carregar seus personagens.");
+ const current=wanted?data.find(c=>c.id===wanted):data[0];
+ if(wanted&&!current)notFound();
+ return {current,characters:data,supabase};
+}

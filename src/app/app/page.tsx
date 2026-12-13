@@ -38,21 +38,20 @@ function SheetCard({ character }: { character: CharacterSummary }) {
 
 function PersonalPanel() {
   const items = [
-    { title: "Vínculos", Icon: UsersRound },
-    { title: "Anotações pessoais", Icon: NotebookPen },
-    { title: "Mensagens", Icon: Mail },
+    { title: "Vínculos",href:"/app/vinculos", Icon: UsersRound },
+    { title: "Anotações pessoais",href:"/app/anotacoes", Icon: NotebookPen },
+    { title: "Mensagens",href:"/app/mensagens", Icon: Mail },
   ];
 
   return (
     <aside className="personal" aria-label="Acessos pessoais">
       <ul>
-        {items.map(({ title, Icon }) => (
-          <li key={title} title="Indisponível">
+        {items.map(({ title, Icon, href }) => (
+          <li key={title}><Link href={href}>
             <Icon aria-hidden />
             {title}
-            <span className="sr-only">Indisponível</span>
             <ChevronRight aria-hidden />
-          </li>
+          </Link></li>
         ))}
       </ul>
     </aside>

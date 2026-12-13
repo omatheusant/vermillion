@@ -1,10 +1,16 @@
 "use server";
 import {z} from "zod";
 import {admin,queryNight} from "./night-server";
-import {categories,type Fields} from "./night";
+import {myCharacter} from "./night-server";
+import {relations,categories,type Fields} from "./night";
 const id=z.uuid();
 const text=(max:number)=>z.string().trim().min(1).max(max);
+const rating=z.object({pc:id,target:id,reason:text(2000)});
 const operations={
+ "bonds.rate":rating.extend({score:z.number().int().min(-5).max(5)}),
+ "bonds.remove":rating,
+ "bonds.link":z.object({pc:id,target:id,kind:z.enum(relations),custom:z.string().trim().max(90),note:z.string().max(3000)}),
+ "bonds.unlink":z.object({pc:id,target:id}),
  "whispers.save":z.object({id:id.optional(),title:text(140),category:z.enum(categories),summary:text(500),body:text(30000),status:z.enum(["draft","published","archived"]),pinned:z.boolean()}),
  "whispers.delete":z.object({id}),
 };
@@ -13,6 +19,7 @@ export async function changeNight(action:string,values:Fields){
  const parsed=operations[action as keyof typeof operations].safeParse(values);
  if(!parsed.success)return null;
  const [section,op]=action.split(".");
- if(section==="whispers")await admin();
- return queryNight<string|boolean>(section as "whispers",op,parsed.data);
+ if(section==="whispers"||action==="bonds.rate"||action==="bonds.remove")await admin();
+ else if("pc" in parsed.data)await myCharacter(parsed.data.pc);
+ return queryNight<string|boolean>(section as Parameters<typeof queryNight>[0],op,parsed.data);
 }
