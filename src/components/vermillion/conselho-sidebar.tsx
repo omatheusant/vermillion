@@ -15,12 +15,13 @@ import {
   Drama,
   Bot,
   Flag,
-  MapPin, Newspaper,
+  MapPin, Newspaper, Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/app/conselho", label: "Visão Geral", icon: LayoutDashboard, exact: true },
+  { href: "/app/conselho/comunicacoes", label:"Comunicações", icon:Mail },
   { href: "/app/conselho/sussurros", label: "Sussurros de Londres", icon: Newspaper },
   { href: "/app/conselho/fila", label: "Fila de Avaliação", icon: Hourglass },
   { href: "/app/conselho/personagens", label: "Personagens", icon: ScrollText },

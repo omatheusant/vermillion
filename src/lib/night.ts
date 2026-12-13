@@ -16,3 +16,8 @@ export type Bonds={npcs:NpcLink[];players:Peer[]};
 export type TrustData={npcs:(Person&{score:number|null;status:string})[];history:{id:string;npc_name:string;previous:number|null;score:number|null;changed_at:string;changed_by:string;reason:string}[]};
 
 export type Entry={id:string;title:string;category:string;body:string;pinned:boolean;revision:number;created_at:string;updated_at:string};
+
+export type Thread=Person&{unread:number;player:string|null;path:string|null;mode:"IC"|"OOC";identity:string|null;preview:string;sent_at:string;archived:boolean};
+export type Letter={seq:number;body:string;mine:boolean;sent_at:string};
+export type Directory={npcs:(Person&{path:string|null})[];players:Person[]};
+export type Operators={staff:Person[];assigned:{npc_id:string;user_id:string}[]};

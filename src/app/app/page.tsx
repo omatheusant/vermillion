@@ -1,3 +1,4 @@
+import {queryNight} from "@/lib/night-server";
 import {Whispers} from "./whispers";
 import { Laws } from "./laws";
 import Link from "next/link";
@@ -36,7 +37,7 @@ function SheetCard({ character }: { character: CharacterSummary }) {
   );
 }
 
-function PersonalPanel() {
+function PersonalPanel({unread}:{unread:number}) {
   const items = [
     { title: "Vínculos",href:"/app/vinculos", Icon: UsersRound },
     { title: "Anotações pessoais",href:"/app/anotacoes", Icon: NotebookPen },
@@ -49,7 +50,7 @@ function PersonalPanel() {
         {items.map(({ title, Icon, href }) => (
           <li key={title}><Link href={href}>
             <Icon aria-hidden />
-            {title}
+            {title}{href==="/app/mensagens"&&unread>0&&<span className="rounded-full bg-primary px-2 text-sm" aria-label={unread+" não lidas"}>{unread}</span>}
             <ChevronRight aria-hidden />
           </Link></li>
         ))}
@@ -60,6 +61,7 @@ function PersonalPanel() {
 
 export default async function DashboardPage() {
   const [characters, profile] = await Promise.all([listMyCharacters(), getDashboardProfile()]);
+  const unread=(await Promise.all(characters.map(c=>queryNight<number>("mail","unread",{pc:c.id})))).reduce<number>((total,n)=>total+(n??0),0);
   const remainingSlots = Math.max(0, 1 - characters.length);
   const inReview = characters.filter((c) => c.status === "submitted").length;
   const ledger = [
@@ -108,7 +110,7 @@ export default async function DashboardPage() {
                   <SheetCard key={character.id} character={character} />
                 )) : <CharacterRoster characters={characters} />}
               </div>
-              <PersonalPanel />
+              <PersonalPanel unread={unread} />
             </div>
           </section>
         </div>

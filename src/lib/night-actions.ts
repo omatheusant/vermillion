@@ -1,3 +1,4 @@
+import {requireCouncilStaff} from "./council";
 "use server";
 import {z} from "zod";
 import {admin,queryNight} from "./night-server";
@@ -7,7 +8,12 @@ const id=z.uuid();
 const text=(max:number)=>z.string().trim().min(1).max(max);
 const rating=z.object({pc:id,target:id,reason:text(2000)});
 const entry=z.object({pc:id,id,revision:z.number().int().min(0)});
+const mailbox=z.object({team:z.boolean(),pc:id.optional(),thread:id});
 const operations={
+ "mail.assign":z.object({npc:id,target:id,enable:z.boolean()}),
+ "mail.send":mailbox.partial({thread:true}).extend({target:id.optional(),npc:id.optional(),body:text(4000)}).refine(v=>v.thread||v.target),
+ "mail.read":mailbox.extend({through:z.number().int().positive()}),
+ "mail.archive":mailbox.extend({archived:z.boolean()}),
  "journal.save":entry.extend({title:z.string().max(160),body:z.string().max(100000),category:z.string().max(80),pinned:z.boolean()}),
  "journal.delete":entry,
  "bonds.rate":rating.extend({score:z.number().int().min(-5).max(5)}),
@@ -22,7 +28,9 @@ export async function changeNight(action:string,values:Fields){
  const parsed=operations[action as keyof typeof operations].safeParse(values);
  if(!parsed.success)return null;
  const [section,op]=action.split(".");
- if(section==="whispers"||action==="bonds.rate"||action==="bonds.remove")await admin();
- else if("pc" in parsed.data)await myCharacter(parsed.data.pc);
+ if(action==="mail.assign"||section==="whispers"||action==="bonds.rate"||action==="bonds.remove")await admin();
+ else if("team" in parsed.data&&parsed.data.team)await requireCouncilStaff();
+ else if("pc" in parsed.data && parsed.data.pc)await myCharacter(parsed.data.pc);
+ else return null;
  return queryNight<string|boolean>(section as Parameters<typeof queryNight>[0],op,parsed.data);
 }
