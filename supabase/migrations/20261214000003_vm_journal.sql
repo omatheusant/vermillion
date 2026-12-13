@@ -18,8 +18,6 @@ set search_path = pg_catalog, vm_private, pg_temp as $$
 declare
   actor uuid := auth.uid();
   realm uuid := (select id from public.chronicles where slug='vermillion');
-  staff_role text := (select role::text from public.chronicle_memberships where user_id=actor and chronicle_id=realm);
-  result jsonb;
   pc uuid := (p->>'pc')::uuid;
   item uuid := (p->>'id')::uuid;
   version integer := (p->>'revision')::integer;
@@ -41,7 +39,6 @@ begin
   end if;
   if not found then raise no_data_found; end if;
   return 'true';
-  raise invalid_parameter_value;
 end $$;
 revoke all on function public.vm_journal(text,jsonb) from public, anon;
 grant execute on function public.vm_journal(text,jsonb) to authenticated;

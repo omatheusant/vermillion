@@ -68,7 +68,6 @@ begin
   end if;
   if not found then raise no_data_found; end if;
   return 'true';
-  raise invalid_parameter_value;
 end $$;
 revoke all on function public.vm_whispers(text,jsonb) from public, anon;
 grant execute on function public.vm_whispers(text,jsonb) to authenticated;
