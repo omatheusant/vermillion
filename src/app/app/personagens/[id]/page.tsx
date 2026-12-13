@@ -79,6 +79,15 @@ export default async function FichaVivaPage({
   return (
     <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className={`character-altar ${cinzel.variable}`}>
+        <div className="altar-atmosphere" aria-hidden="true">
+          <div className="altar-mist">
+            <span className="altar-haze-top" />
+            <span className="altar-haze-edge" />
+            <span className="altar-haze-left" />
+            <span className="altar-haze-right" />
+            <span className="altar-haze-base" />
+          </div>
+        </div>
         <div className="altar-meta">
           <Link href="/app" className="inline-flex items-center gap-2">
             <ArrowLeft size={15} aria-hidden /> Voltar ao início
