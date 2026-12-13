@@ -129,9 +129,9 @@
 .clan-story p:first-child::first-letter {
   float: left;
   margin: .06em .07em 0 0;
-  font: italic 400 3.7em/.8 var(--dashboard-italic),serif;
+  font: normal 400 3.7em/.8 var(--clan-initial), serif;
   color: #c00b2c;
-  text-shadow: 0 0 10px #78001475;
+  text-shadow: 0 0 .12em #d0002c99, 0 0 .34em #a00022a6;
 }
 .clan-entry dl {
   grid-column: 1 / -1;

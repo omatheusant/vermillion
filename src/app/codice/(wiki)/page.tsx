@@ -1,3 +1,4 @@
+import { Bodoni_Moda } from "next/font/google";
 import type { Metadata } from "next";
 import { Droplet, Moon, Sparkles } from "lucide-react";
 import { AFFILIATION_LABELS, getCodexClans, type CodexClan } from "@/lib/codex";
@@ -7,6 +8,8 @@ import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { clanImageUrl } from "@/lib/clan-images";
 import { ClanIndex } from "./clan-index";
 import "./clans.css";
+
+const initials = Bodoni_Moda({ subsets: ["latin"], style: "normal", variable: "--clan-initial" });
 
 export const metadata: Metadata = {
   title: "O Códice",
@@ -83,7 +86,7 @@ function ClanDossier({ clan }: { clan: CodexClan }) {
 export default async function CodicePage() {
   const clans = await getCodexClans();
   return (
-    <div className="codex-clans">
+    <div className={`codex-clans ${initials.variable}`}>
       <AltarAtmosphere />
       {clans.length === 0 ? (
         <p className="col-span-full py-24 text-center">Os registros dos clãs não puderam ser carregados agora. Tente de novo em instantes.</p>
