@@ -14,3 +14,5 @@ export type NpcLink=Person&{score:number;path:string|null};
 export type Peer=Person&{kind:string|null;custom:string|null;note:string|null};
 export type Bonds={npcs:NpcLink[];players:Peer[]};
 export type TrustData={npcs:(Person&{score:number|null;status:string})[];history:{id:string;npc_name:string;previous:number|null;score:number|null;changed_at:string;changed_by:string;reason:string}[]};
+
+export type Entry={id:string;title:string;category:string;body:string;pinned:boolean;revision:number;created_at:string;updated_at:string};

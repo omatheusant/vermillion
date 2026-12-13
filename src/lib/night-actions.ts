@@ -6,7 +6,10 @@ import {relations,categories,type Fields} from "./night";
 const id=z.uuid();
 const text=(max:number)=>z.string().trim().min(1).max(max);
 const rating=z.object({pc:id,target:id,reason:text(2000)});
+const entry=z.object({pc:id,id,revision:z.number().int().min(0)});
 const operations={
+ "journal.save":entry.extend({title:z.string().max(160),body:z.string().max(100000),category:z.string().max(80),pinned:z.boolean()}),
+ "journal.delete":entry,
  "bonds.rate":rating.extend({score:z.number().int().min(-5).max(5)}),
  "bonds.remove":rating,
  "bonds.link":z.object({pc:id,target:id,kind:z.enum(relations),custom:z.string().trim().max(90),note:z.string().max(3000)}),
