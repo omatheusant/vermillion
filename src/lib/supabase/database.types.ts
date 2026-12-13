@@ -3115,6 +3115,10 @@ export type Database = {
       };
     };
     Functions: {
+      vm_whispers: { Args: { op: string; p: Json }; Returns: Json }
+      vm_bonds: { Args: { op: string; p: Json }; Returns: Json }
+      vm_journal: { Args: { op: string; p: Json }; Returns: Json }
+      vm_mail: { Args: { op: string; p: Json }; Returns: Json }
       approve_character: {
         Args: { p_character_id: string; p_comment?: string };
         Returns: {

@@ -1,3 +1,4 @@
+import {Whispers} from "./whispers";
 import { Laws } from "./laws";
 import Link from "next/link";
 import { ChevronRight, ExternalLink, Mail, NotebookPen, UsersRound } from "lucide-react";
@@ -114,6 +115,7 @@ export default async function DashboardPage() {
         </div>
         <div data-divider aria-hidden />
         <Laws />
+        <Whispers />
       </GothicShell>
     </div>
   );

@@ -15,12 +15,13 @@ import {
   Drama,
   Bot,
   Flag,
-  MapPin,
+  MapPin, Newspaper,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/app/conselho", label: "Visão Geral", icon: LayoutDashboard, exact: true },
+  { href: "/app/conselho/sussurros", label: "Sussurros de Londres", icon: Newspaper },
   { href: "/app/conselho/fila", label: "Fila de Avaliação", icon: Hourglass },
   { href: "/app/conselho/personagens", label: "Personagens", icon: ScrollText },
   { href: "/app/conselho/jogadores", label: "Jogadores", icon: Users },
@@ -40,7 +41,8 @@ const NAV_ITEMS = [
  * roláveis em mobile. Indicador ativo é a única animação autoral desta
  * superfície (modo Operate: escaneabilidade antes de expressão).
  */
-export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
+export function ConselhoSidebar({ pendingCount, admin }: { pendingCount: number;admin:boolean }) {
+  const items=NAV_ITEMS.filter(i=>admin||i.href!=="/app/conselho/sussurros");
   const pathname = usePathname();
 
   function isActive(href: string, exact?: boolean) {
@@ -54,7 +56,7 @@ export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
         aria-label="Navegação do Conselho"
         className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const active = isActive(item.href, "exact" in item ? item.exact : false);
           return (
             <Link
@@ -82,7 +84,7 @@ export function ConselhoSidebar({ pendingCount }: { pendingCount: number }) {
       {/* Desktop: rail fixo */}
       <nav aria-label="Navegação do Conselho" className="hidden w-[232px] shrink-0 md:block">
         <div className="sticky top-24 space-y-0.5">
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const active = isActive(item.href, "exact" in item ? item.exact : false);
             return (
               <Link

@@ -308,3 +308,16 @@
 .law-lines > div { grid-area:1/1; transition:opacity .65s; }
 .law-lines [aria-hidden=true] { opacity:0; pointer-events:none; }
 .law-lines h3 { color:#da4656; font:inherit; font-size:1.32em; margin-bottom:.4rem; }
+
+.whispers { width:min(92%, 52rem); margin:0 auto 5rem; font-size:.8125rem; overflow-wrap:anywhere; }
+.whispers h2 { font-size:.94rem; letter-spacing:.07em; text-transform:uppercase; }
+.whispers h3 { font-size:1.25rem; margin:.3rem 0; }
+.whispers p { color:#ccc; line-height:1.55; }
+.whispers small { color:#e05669; text-transform:uppercase; letter-spacing:.06em; }
+@media(min-width:1600px) {
+  .player-home main:has(.whispers) { display:grid; grid-template-columns: 1fr minmax(0,1040px) 1fr; align-content:start; }
+  .player-home .dashboard-content { width:100%; grid-area:1 / 2; }
+  .player-home main > [data-divider] { grid-area:2 / 2; }
+  .player-home .inscription { grid-area:3 / 2; }
+  .player-home .whispers { grid-area:1 / 3 / 4; width:min(82%,20rem); margin:4rem auto; }
+}

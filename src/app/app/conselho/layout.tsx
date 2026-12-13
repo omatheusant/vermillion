@@ -11,13 +11,13 @@ import { requireCouncilStaff, getReviewQueue } from "@/lib/council";
  * checagem nem duplica o layout de sidebar.
  */
 export default async function ConselhoLayout({ children }: { children: ReactNode }) {
-  const { supabase, chronicle } = await requireCouncilStaff();
+  const { supabase, chronicle, role } = await requireCouncilStaff();
   const queue = await getReviewQueue(supabase, chronicle.id);
 
   return (
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className="mx-auto flex max-w-[1320px] flex-col gap-6 px-6 py-10 md:flex-row md:gap-10">
-        <ConselhoSidebar pendingCount={queue.length} />
+        <ConselhoSidebar admin={role==="admin"} pendingCount={queue.length} />
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </GothicShell>
