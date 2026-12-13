@@ -35,7 +35,7 @@ export default async function FichaVivaPage({
 
   const isOwner = character.owner_id === user.id;
 
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, xpEntries, clan, portraitUrl] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, xpEntries, clan, portraitUrl, powers] =
     await Promise.all([
       getCharacterDetails(supabase, id),
       getCharacterAttributes(supabase, id),
@@ -48,6 +48,9 @@ export default async function FichaVivaPage({
         ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle().then((r) => r.data?.name ?? null)
         : Promise.resolve(null),
       getCharacterPortraitSignedUrl(supabase, id),
+      supabase.from("character_powers")
+        .select("id, discipline_id, custom_name, custom_level, custom_summary, reference_powers(name, level, summary)")
+        .eq("character_id", id).order("created_at").then((r) => r.data),
     ]);
 
   const sheet = (
@@ -62,6 +65,7 @@ export default async function FichaVivaPage({
         skills,
         specializations,
         disciplines,
+        powers,
         merits,
         flaws,
         convictions,

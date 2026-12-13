@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
+import { Brain, BicepsFlexed, UsersRound, ShieldAlert, ShieldCheck, Heart, Flame, Activity, Fingerprint, BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,14 +29,16 @@ export interface CharacterSheetData {
   convictions: Pick<Tables<"character_convictions">, "id" | "label">[];
   touchstones: Pick<Tables<"character_touchstones">, "id" | "conviction_id" | "name" | "bond" | "meaning" | "is_private">[];
   tracks: Tables<"character_tracks"> | null;
+  powers?: SheetPower[] | null;
   xpEntries?: XpLedgerEntry[];
 }
 
+const CATEGORY_ICONS = { physical: BicepsFlexed, social: UsersRound, mental: Brain };
 const ATTRIBUTE_GROUP_LABEL = { physical: "Físicos", social: "Sociais", mental: "Mentais" } as const;
-const SKILL_GROUPS: { label: string; ids: readonly SkillId[] }[] = [
-  { label: "Físicas", ids: SKILL_IDS.slice(0, 9) },
-  { label: "Sociais", ids: SKILL_IDS.slice(9, 18) },
-  { label: "Mentais", ids: SKILL_IDS.slice(18) },
+const SKILL_GROUPS: { label: string; category: keyof typeof CATEGORY_ICONS; ids: readonly SkillId[] }[] = [
+  { label: "Físicas", category: "physical", ids: SKILL_IDS.slice(0, 9) },
+  { label: "Sociais", category: "social", ids: SKILL_IDS.slice(9, 18) },
+  { label: "Mentais", category: "mental", ids: SKILL_IDS.slice(18) },
 ];
 
 const TABS: { value: string; label: string; icon: typeof UserRound }[] = [
@@ -179,9 +181,9 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* Atributos */}
-        <TabsContent value="atributos" className="mt-6 grid gap-6 md:grid-cols-3">
+        <TabsContent value="atributos" data-sheet-tab="atributos" className="mt-6 grid gap-6 md:grid-cols-3">
           {(["physical", "social", "mental"] as const).map((category) => (
-            <SheetCard key={category} title={ATTRIBUTE_GROUP_LABEL[category]}>
+            <SheetCard framed={altar} icon={CATEGORY_ICONS[category]} key={category} title={ATTRIBUTE_GROUP_LABEL[category]}>
               <dl className="divide-y divide-border/40">
                 {ATTRIBUTE_IDS.filter((id) => ATTRIBUTE_CATEGORY[id] === category).map((id) => (
                   <div key={id} className="flex items-center justify-between gap-3 py-3">
@@ -197,10 +199,10 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* Perícias */}
-        <TabsContent value="pericias" className="mt-6 space-y-6">
+        <TabsContent value="pericias" data-sheet-tab="pericias" className="mt-6 space-y-6">
           <div className="grid gap-6 md:grid-cols-3">
             {SKILL_GROUPS.map((group) => (
-              <SheetCard key={group.label} title={group.label}>
+              <SheetCard framed={altar} icon={CATEGORY_ICONS[group.category]} key={group.label} title={group.label}>
                 <dl className="divide-y divide-border/40">
                   {group.ids.map((id) => {
                     const value = skillById[id] ?? 0;
@@ -218,7 +220,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             ))}
           </div>
           {specializations.length > 0 ? (
-            <SheetCard title="Especializações">
+            <SheetCard framed={altar} icon={Sparkles} title="Especializações">
               <ul className="flex flex-wrap gap-2">
                 {specializations.map((spec) => (
                   <li key={spec.id}>
@@ -234,8 +236,8 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* Disciplinas */}
-        <TabsContent value="disciplinas" className="mt-6">
-          {disciplines.length === 0 ? (
+        <TabsContent value="disciplinas" data-sheet-tab="disciplinas" className="mt-6">
+          {altar ? <DisciplineCollection disciplines={disciplines} powers={data.powers} /> : disciplines.length === 0 ? (
             <Empty>Nenhuma Disciplina registrada.</Empty>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -255,8 +257,8 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* Vantagens e defeitos */}
-        <TabsContent value="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
-          <SheetCard title="Vantagens">
+        <TabsContent value="vantagens" data-sheet-tab="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
+          <SheetCard framed={altar} icon={ShieldCheck} title="Vantagens">
             {merits.length === 0 ? (
               <p className="text-sm text-ink-muted">Nenhuma vantagem.</p>
             ) : (
@@ -270,7 +272,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               </ul>
             )}
           </SheetCard>
-          <SheetCard title="Defeitos">
+          <SheetCard framed={altar} icon={ShieldAlert} title="Defeitos">
             {flaws.length === 0 ? (
               <p className="text-sm text-ink-muted">Nenhum defeito.</p>
             ) : (
@@ -287,27 +289,30 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* Condição */}
-        <TabsContent value="condicao" className="mt-6 space-y-6">
+        <TabsContent value="condicao" data-sheet-tab="condicao" className="mt-6 space-y-6">
           {tracks ? (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
-                <Stat label="Humanidade" value={tracks.humanity}>
+                <Stat icon={altar ? Heart : undefined} label="Humanidade" value={tracks.humanity}>
                   <DotRating value={tracks.humanity} max={10} className="flex-wrap gap-0.5" />
                 </Stat>
-                <Stat label="Fome" value={tracks.hunger}>
+                <Stat icon={altar ? Flame : undefined} label="Fome" value={tracks.hunger}>
                   <DotRating value={tracks.hunger} tone="crimson" />
                 </Stat>
-                <Stat label="Potência de Sangue" value={tracks.blood_potency} />
+                <Stat icon={altar ? Droplet : undefined} label="Potência de Sangue" value={tracks.blood_potency} />
               </div>
               <div className="grid gap-6 md:grid-cols-2">
-                <Card>
+                <Card className={altar ? "silver-frame" : undefined}>
                   <CardContent>
-                    <TrackMeter label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
+                    {altar && <Activity aria-hidden size={17} className="float-left mr-2 text-ink-muted" />}
+                    <TrackMeter showDamage={altar} label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
                   </CardContent>
                 </Card>
-                <Card>
+                <Card className={altar ? "silver-frame" : undefined}>
                   <CardContent>
+                    {altar && <Activity aria-hidden size={17} className="float-left mr-2 text-ink-muted" />}
                     <TrackMeter
+                      showDamage={altar}
                       label="Força de Vontade"
                       max={tracks.willpower_max}
                       superficial={tracks.willpower_superficial}
@@ -318,7 +323,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               </div>
             </>
           ) : null}
-          <SheetCard title="Convicções e Pilares">
+          <SheetCard framed={altar} icon={Fingerprint} title="Convicções e Pilares">
             {convictions.length === 0 ? (
               <p className="text-sm text-ink-muted">Nenhuma convicção registrada.</p>
             ) : (
@@ -343,11 +348,11 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* História */}
-        <TabsContent value="historia" className="mt-6">
+        <TabsContent value="historia" data-sheet-tab="historia" className="mt-6">
           {historyFields.length === 0 ? (
-            <Empty>Nenhum texto de história escrito ainda.</Empty>
+            <Empty framed={altar}>Nenhum texto de história escrito ainda.</Empty>
           ) : (
-            <Card className="py-0">
+            <Card className={altar ? "silver-frame history-book" : "py-0"}>
               <Accordion type="multiple" defaultValue={[historyFields[0].label]} className="px-5">
                 {historyFields.map((field) => (
                   <AccordionItem key={field.label} value={field.label} className="border-border/50">
@@ -372,9 +377,9 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </TabsContent>
 
         {/* Evolução */}
-        <TabsContent value="evolucao" className="mt-6">
-          <SheetCard title="Experiência" action={<span className="text-xs text-ink-muted">Ruleset {character.ruleset_version}</span>}>
-            <XpLedger entries={xpEntries ?? []} />
+        <TabsContent value="evolucao" data-sheet-tab="evolucao" className="mt-6">
+          <SheetCard framed={altar} icon={TrendingUp} title="Experiência" action={<span className="text-xs text-ink-muted">Ruleset {character.ruleset_version}</span>}>
+            <XpLedger showUnit={altar} entries={xpEntries ?? []} />
           </SheetCard>
         </TabsContent>
       </Tabs>
@@ -390,7 +395,54 @@ function PrivateBadge() {
   );
 }
 
+type SheetPower = Pick<Tables<"character_powers">, "id" | "discipline_id" | "custom_name" | "custom_summary" | "custom_level"> & {
+  reference_powers: Pick<Tables<"reference_powers">, "name" | "summary" | "level"> | null;
+};
+
+function DisciplineCollection({ disciplines, powers }: Pick<CharacterSheetData, "disciplines" | "powers">) {
+  // Um poder concedido pelo Conselho pode não ter uma linha de nível associada.
+  const ids = new Set([...disciplines.map(d => d.discipline_id), ...(powers ?? []).map(p => p.discipline_id)]);
+  if (!ids.size) return <Empty framed>{powers === null ? "Não foi possível consultar os poderes." : "Nenhuma disciplina registrada."}</Empty>;
+  return (
+    <>
+      {powers === null && <p role="status">Não foi possível consultar os poderes.</p>}
+      <div className="power-collection">
+        {[...ids].map(id => {
+          const discipline = disciplines.find(d => d.discipline_id === id);
+          const records = powers?.filter(p => p.discipline_id === id) ?? [];
+          return (
+            <SheetCard framed key={id} title={DISCIPLINE_LABELS[id] ?? id}>
+              {discipline && (
+                <div className="flex items-center justify-between gap-3">
+                  <span>Nível {discipline.value}</span>
+                  <DotRating value={discipline.value} />
+                </div>
+              )}
+              {discipline?.notes && <p className="mt-3 whitespace-pre-wrap text-ink-muted">{discipline.notes}</p>}
+              {records.map(power => {
+                const reference = power.reference_powers;
+                const level = power.custom_level ?? reference?.level;
+                const summary = power.custom_summary ?? reference?.summary;
+                return (
+                  <div key={power.id} className="power-record">
+                    <div className="flex justify-between gap-3">
+                      <span className="font-medium">{power.custom_name ?? reference?.name ?? "Poder registrado"}</span>
+                      {level != null && <small className="shrink-0">Nível {level}</small>}
+                    </div>
+                    {summary && <p className="mt-2 whitespace-pre-wrap text-ink-muted">{summary}</p>}
+                  </div>
+                );
+              })}
+            </SheetCard>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 function SheetCard({
+  icon: Icon,
   framed,
   title,
   children,
@@ -399,6 +451,7 @@ function SheetCard({
 }: {
   title: string;
   children: ReactNode;
+  icon?: typeof UserRound;
   framed?: boolean;
   isPrivate?: boolean;
   action?: ReactNode;
@@ -407,6 +460,7 @@ function SheetCard({
     <Card className={framed ? "silver-frame" : undefined}>
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2.5 text-xl font-normal">
+          {framed && Icon && <Icon size={17} aria-hidden />}
           {title}
           {isPrivate ? <PrivateBadge /> : null}
         </CardTitle>
@@ -426,11 +480,11 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-function Stat({ label, value, children }: { label: string; value: number; children?: ReactNode }) {
+function Stat({ icon: Icon, label, value, children }: { icon?: typeof UserRound; label: string; value: number; children?: ReactNode }) {
   return (
-    <Card>
+    <Card className={Icon ? "silver-frame condition-stat" : undefined}>
       <CardContent>
-        <p className="text-sm text-ink-muted">{label}</p>
+        <p className="text-sm text-ink-muted">{Icon && <Icon size={17} aria-hidden />}{label}</p>
         <div className="mt-3 flex items-center gap-3">
           <span className="font-display text-5xl leading-none text-foreground tabular">{value}</span>
           {children}
@@ -440,6 +494,7 @@ function Stat({ label, value, children }: { label: string; value: number; childr
   );
 }
 
-function Empty({ children }: { children: ReactNode }) {
+function Empty({ children, framed }: { children: ReactNode; framed?: boolean }) {
+  if (framed) return <div className="silver-frame sheet-empty"><div data-divider aria-hidden />{children}</div>;
   return <p className="rounded-sm border border-dashed border-border/70 px-6 py-12 text-center text-sm text-ink-muted">{children}</p>;
 }

@@ -21,6 +21,7 @@ export function DotRating({
       {Array.from({ length: max }, (_, i) => (
         <span
           key={i}
+          data-filled={i < value}
           aria-hidden="true"
           className={cn(
             "size-2.5 rounded-full border",
