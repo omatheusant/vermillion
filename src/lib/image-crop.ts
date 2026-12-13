@@ -11,7 +11,12 @@ export const PORTRAIT_ASPECT_RATIO = 3 / 4;
 export const PORTRAIT_MAX_WIDTH = 1536;
 export const PORTRAIT_MAX_HEIGHT = 2048;
 
-export async function cropAndResizeToPortrait(file: File): Promise<Blob> {
+export type PortraitFrame = { x: number; y: number; zoom: number };
+
+export async function cropAndResizeToPortrait(
+  file: File,
+  frame: PortraitFrame = { x: 50, y: 50, zoom: 1 },
+): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
 
   try {
@@ -24,8 +29,10 @@ export async function cropAndResizeToPortrait(file: File): Promise<Blob> {
     } else if (sourceRatio < PORTRAIT_ASPECT_RATIO) {
       cropHeight = Math.round(bitmap.width / PORTRAIT_ASPECT_RATIO);
     }
-    const cropX = Math.floor((bitmap.width - cropWidth) / 2);
-    const cropY = Math.floor((bitmap.height - cropHeight) / 2);
+    cropWidth /= frame.zoom;
+    cropHeight /= frame.zoom;
+    const cropX = Math.floor((bitmap.width - cropWidth) * frame.x / 100);
+    const cropY = Math.floor((bitmap.height - cropHeight) * frame.y / 100);
 
     const scale = Math.min(1, PORTRAIT_MAX_WIDTH / cropWidth, PORTRAIT_MAX_HEIGHT / cropHeight);
     const outputWidth = Math.max(1, Math.round(cropWidth * scale));

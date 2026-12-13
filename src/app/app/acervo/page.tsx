@@ -1,11 +1,14 @@
+import { Cinzel } from "next/font/google";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { APP_NAV } from "@/lib/site-nav";
-import { PageHeader } from "@/components/vermillion/page-header";
 import { LibraryShelf } from "@/components/vermillion/library-shelf";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { requireUser } from "@/lib/characters";
 import { getLibraryDocumentsByCategory, listLibraryDocuments } from "@/lib/library";
 import { LIBRARY_CATEGORIES, type LibraryCategorySlug } from "@/lib/library-categories";
+import "./acervo.css";
+
+const cinzel = Cinzel({ subsets: ["latin"], variable: "--acervo-title" });
 
 export const metadata = {
   title: "O Acervo",
@@ -15,30 +18,24 @@ export const metadata = {
 export default async function AcervoPage() {
   const { supabase } = await requireUser();
   const documents = await listLibraryDocuments(supabase);
-  const categorySlugs = Object.keys(LIBRARY_CATEGORIES) as LibraryCategorySlug[];
+  const themes = Object.keys(LIBRARY_CATEGORIES) as LibraryCategorySlug[];
+  const sections = themes.map((theme) => ({
+    theme,
+    books: getLibraryDocumentsByCategory(documents, theme).map(
+      ({ slug, title, subtitle, description, coverUrl, pageCount }) =>
+        ({ slug, title, subtitle, description, coverUrl, pageCount })
+    ),
+  }));
 
   return (
-    <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24">
-        <PageHeader
-          title="O Acervo"
-          description="Guias e materiais de apoio autorais do Vermillion, organizados por tema — leia direto aqui ou baixe o PDF."
-        />
-
-        <div className="flex flex-col gap-14">
-          {categorySlugs.map((slug) => {
-            const category = LIBRARY_CATEGORIES[slug];
-            return (
-              <LibraryShelf
-                key={slug}
-                label={category.label}
-                description={category.description}
-                icon={category.icon}
-                documents={getLibraryDocumentsByCategory(documents, slug)}
-              />
-            );
-          })}
-        </div>
+    <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
+      <div className={`acervo ${cinzel.variable}`}>
+        <header className="acervo-inner">
+          <h1>O Acervo</h1>
+          <p>Guias e materiais de apoio autorais do Vermillion, organizados por tema — leia direto aqui ou baixe o PDF.</p>
+          <div className="acervo-rule" aria-hidden="true"><span /></div>
+        </header>
+        <LibraryShelf sections={sections} />
       </div>
     </GothicShell>
   );

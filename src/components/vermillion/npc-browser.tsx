@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { NpcCarousel } from "./npc-carousel";
 import { NpcCard } from "@/components/vermillion/npc-card";
 import { NPC_GROUPS, NPC_GROUP_ORDER, type NpcGroup } from "@/lib/npc-groups";
 import type { NpcCard as NpcCardData } from "@/lib/npcs";
@@ -41,7 +42,7 @@ export function NpcBrowser({
 
   return (
     <div>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className={council ? "flex flex-col gap-3 lg:flex-row lg:items-center" : "npc-filters"}>
         <label className="relative flex-1 lg:max-w-sm">
           <span className="sr-only">Buscar por nome, cargo ou clã</span>
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" />
@@ -87,8 +88,8 @@ export function NpcBrowser({
           Nenhum NPC com esses filtros.
         </p>
       ) : (
-        <div className="mt-6 space-y-14">
-          {NPC_GROUP_ORDER.filter((g) => filtered.some((n) => n.group === g)).map((g) => (
+        <div className={council ? "mt-6 space-y-14" : "npc-groups"}>
+          {NPC_GROUP_ORDER.filter((g) => filtered.some((n) => n.group === g)).map((g) => council ? (
             <section key={g} aria-labelledby={`grupo-${g}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border/50 pb-3">
                 <h3 id={`grupo-${g}`} className="font-display text-2xl text-foreground">
@@ -101,11 +102,13 @@ export function NpcBrowser({
                   .filter((n) => n.group === g)
                   .map((n) => (
                     <li key={n.id} className="h-full">
-                      <NpcCard npc={n} href={`${hrefBase}/${council ? n.id : n.slug}`} showStatus={council} />
+                      <NpcCard npc={n} href={`${hrefBase}/${n.id}`} showStatus />
                     </li>
                   ))}
               </ul>
             </section>
+          ) : (
+            <NpcCarousel key={`${g}:${group}:${q}`} group={g} npcs={filtered.filter((npc) => npc.group === g)} hrefBase={hrefBase} />
           ))}
         </div>
       )}

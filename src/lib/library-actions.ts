@@ -133,6 +133,50 @@ export async function createLibraryDocumentAction(
   return { success: true };
 }
 
+export async function updateLibraryCoverAction(
+  documentId: string,
+  formData: FormData,
+): Promise<LibraryActionState> {
+  const { supabase } = await requireCouncilStaff();
+  const { data: doc } = await supabase.from("library_documents")
+    .select("id, slug, cover_storage_path")
+    .eq("id", documentId)
+    .maybeSingle();
+  if (!doc) return { error: "Documento não encontrado." };
+
+  const bucket = supabase.storage.from(LIBRARY_BUCKET);
+  const previous = doc.cover_storage_path;
+  let path: string | null = null;
+  if (formData.get("remove") !== "true") {
+    const file = formData.get("cover");
+    if (!(file instanceof File) || !file.size) return { error: "Escolha uma imagem." };
+    if (file.size > MAX_LIBRARY_COVER_BYTES) return { error: "A capa deve ter até 5 MB." };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const type = detectImageType(bytes);
+    if (!type) return { error: "Use uma imagem JPEG, PNG ou WebP." };
+
+    path = `${doc.id}/capa-${crypto.randomUUID()}.${type.extension}`;
+    const { error } = await bucket.upload(path, bytes, { contentType: type.mime, upsert: false });
+    if (error) return { error: "Falha ao enviar a nova capa." };
+  }
+
+  // Só substitui a versão que foi lida e preserva a capa anterior em caso de falha.
+  const update = supabase.from("library_documents")
+    .update({ cover_storage_path: path })
+    .eq("id", doc.id);
+  const guarded = previous ? update.eq("cover_storage_path", previous) : update.is("cover_storage_path", null);
+  const { data, error } = await guarded.select("id").maybeSingle();
+  if (error || !data) {
+    if (path) await bucket.remove([path]);
+    return { error: "Não foi possível atualizar a capa. Recarregue a página e tente novamente." };
+  }
+  if (previous) await bucket.remove([previous]);
+  revalidatePath("/app/acervo");
+  revalidatePath(`/app/acervo/${doc.slug}`);
+  revalidatePath("/app/conselho/acervo");
+  return { success: true };
+}
+
 export async function deleteLibraryDocumentAction(documentId: string): Promise<LibraryActionState> {
   const { supabase } = await requireCouncilStaff();
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { startReaderWind } from "@/lib/reader-wind";
 import { MousePointerClick, Volume1, Volume2, VolumeX } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
@@ -77,6 +79,7 @@ const clickGain = (v: number) => 0.2 + 0.6 * v;
  *   música, para quem quer silêncio sem perder o retorno do clique).
  */
 export function AmbientAudio() {
+  const pathname = usePathname();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
@@ -310,6 +313,12 @@ export function AmbientAudio() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [playing, rampTo]);
+
+  // O sopro entra no mesmo ganho da música, sem alterar a trilha ou os cliques.
+  useEffect(() => {
+    if (!playing || muted || !available || !/^\/app\/acervo\/[^/]+\/?$/.test(pathname)) return;
+    if (ctxRef.current && gainRef.current) return startReaderWind(ctxRef.current, gainRef.current);
+  }, [pathname, playing, muted, available]);
 
   // Fecha o painel ao clicar fora ou com Esc.
   useEffect(() => {
