@@ -1,4 +1,4 @@
-.codex-wiki:has(.codex-npcs) {
+.codex-wiki:has(.codex-npcs, .codex-locations) {
   width: min(84%, 73rem);
   font: 400 1rem/1.5 var(--dashboard-sans), sans-serif;
   color: white;
@@ -242,10 +242,10 @@
   }
 }
 @media (max-width: 1250px) {
-  .codex-wiki:has(.codex-npcs) { width: 94%; }
+  .codex-wiki:has(.codex-npcs, .codex-locations) { width: 94%; }
 }
 @media (max-width: 990px) {
-  .codex-wiki:has(.codex-npcs) {
+  .codex-wiki:has(.codex-npcs, .codex-locations) {
     width: 100%;
     &::before, &::after { display: none; }
   }

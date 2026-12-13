@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { LocationCard } from "@/components/vermillion/location-card";
+import { CodexCarousel } from "./codex-carousel";
+import { LocationCard, LocationSlide } from "@/components/vermillion/location-card";
 import { LOCATION_CATEGORIES, LOCATION_CATEGORY_ORDER, type LocationCategory } from "@/lib/location-categories";
 import type { LocationCard as LocationCardData } from "@/lib/locations";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,7 @@ export function LocationBrowser({
 
   return (
     <div>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className={council ? "flex flex-col gap-3 lg:flex-row lg:items-center" : "npc-filters"}>
         <label className="relative flex-1 lg:max-w-sm">
           <span className="sr-only">Buscar local, bairro ou responsável</span>
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" />
@@ -111,9 +112,9 @@ export function LocationBrowser({
       </div>
 
       {searching ? (
-        <SearchResults matches={matches} href={href} council={council} />
+        <SearchResults key={q} matches={matches} href={href} council={council} />
       ) : (
-        <CategoryPanel category={category} locations={visible.filter((l) => l.category === category)} href={href} council={council} />
+        <CategoryPanel key={category} category={category} locations={visible.filter((l) => l.category === category)} href={href} council={council} />
       )}
     </div>
   );
@@ -147,6 +148,9 @@ function CategoryPanel({
   return (
     <div role="tabpanel" className="mt-8">
       <p className="max-w-2xl text-sm text-ink-muted">{LOCATION_CATEGORIES[category].description}</p>
+      {!council && grouped && (
+        <CardGrid locations={sorted.filter((l) => !l.isAreaOverview)} href={href} council={false} />
+      )}
       {grouped ? (
         <div className="mt-8 space-y-16">
           {[...new Set(sorted.map((l) => l.area ?? "Outros"))].map((area) => {
@@ -176,7 +180,7 @@ function CategoryPanel({
                   {overview?.summary ? <p className="mt-2 line-clamp-3 max-w-3xl text-sm text-pretty text-ink-ivory/80">{overview.summary}</p> : null}
                   {council && overview?.status === "draft" ? <p className="mt-1 text-xs text-accent-crimson-bright">Apresentação da região em rascunho.</p> : null}
                 </div>
-                <CardGrid locations={places} href={href} council={council} />
+                {council && <CardGrid locations={places} href={href} council />}
               </section>
             );
           })}
@@ -211,6 +215,17 @@ function SearchResults({ matches, href, council }: { matches: LocationCardData[]
 }
 
 function CardGrid({ locations, href, council }: { locations: LocationCardData[]; href: (l: LocationCardData) => string; council: boolean }) {
+  if (!council) {
+    if (!locations.length) return null;
+    return (
+      <CodexCarousel compact label={LOCATION_CATEGORIES[locations[0].category].label}>
+        {locations.map((location) => (
+          <LocationSlide key={location.id} location={location} href={href(location)} />
+        ))}
+      </CodexCarousel>
+    );
+  }
+
   return (
     <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {locations.map((l) => (
