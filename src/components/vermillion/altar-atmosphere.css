@@ -1,0 +1,126 @@
+/* Uma única camada permanece montada enquanto o conteúdo das abas muda. */
+.altar-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.altar-mist {
+  position: sticky;
+  top: 0;
+  height: min(100svh, 100%);
+  overflow: clip;
+  pointer-events: none;
+  contain: strict;
+}
+.altar-mist > span {
+  position: absolute;
+  width: clamp(24rem, 46vw, 65rem);
+  aspect-ratio: 1152/670;
+}
+.altar-mist > span::before,
+.altar-mist > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/dashboard/altar-mist.webp") center / 100% 100% no-repeat;
+  opacity: 0.48;
+}
+.altar-mist > span::after {
+  background-image: url("/dashboard/altar-veil.webp");
+  opacity: 0.56;
+  inset: -10% -7%;
+  scale: -1 1;
+  rotate: -12deg;
+}
+.altar-haze-left {
+  left: -13%;
+  bottom: -14%;
+  rotate: 19deg;
+}
+.altar-haze-right {
+  right: -14%;
+  bottom: -15%;
+  scale: -1 0.82;
+  rotate: -7deg;
+}
+.altar-mist .altar-haze-base {
+  width: 116%;
+  left: -9%;
+  bottom: -6%;
+  height: 31%;
+  opacity: 0.55;
+}
+.altar-mist .altar-haze-edge {
+  width: min(72vh, 54vw);
+  left: 100%;
+  top: 62%;
+  transform: translate(-58%, -50%) rotate(-51deg);
+  opacity: 0.52;
+}
+.altar-mist .altar-haze-top {
+  width: min(80vh, 55vw);
+  left: 0;
+  top: 31%;
+  transform: translate(-43%, -50%) rotate(65deg);
+  opacity: 0.36;
+}
+@media (max-width: 760px) {
+  .altar-mist {
+    opacity: 0.68;
+  }
+  .altar-haze-left {
+    left: calc(5% - 10rem);
+  }
+  .altar-haze-right {
+    right: calc(4% - 10rem);
+  }
+  .altar-mist .altar-haze-edge,
+  .altar-mist .altar-haze-top {
+    width: 25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .altar-mist > span::before {
+    animation: altar-drift 24s ease-in-out infinite alternate;
+  }
+  .altar-mist > span::after {
+    animation: altar-curl 31s ease-in-out infinite alternate;
+  }
+  .altar-mist .altar-haze-right::before,
+  .altar-mist .altar-haze-top::after {
+    animation-delay: -15s;
+  }
+  .altar-mist .altar-haze-base::before,
+  .altar-mist .altar-haze-edge::after {
+    animation-delay: -9s;
+  }
+}
+@keyframes altar-drift {
+  0% {
+    transform: translate(-3%, 2%) skewY(4deg);
+    opacity: 0.43;
+  }
+  42% {
+    transform: translate(2%, -4%) skewY(-3deg) scale(1.08, 0.94);
+    opacity: 0.59;
+  }
+  100% {
+    transform: translate(6%, 1%) skewY(2deg) scale(1.04, 1.12);
+    opacity: 0.36;
+  }
+}
+@keyframes altar-curl {
+  0% {
+    transform: translate(4%, -4%) scale(1.1, 0.9);
+    opacity: 0.46;
+  }
+  60% {
+    transform: translate(-5%, 1%) skew(7deg, 4deg) scale(0.92, 1.15);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate(-2%, 5%) skew(-6deg, -5deg);
+    opacity: 0.53;
+  }
+}

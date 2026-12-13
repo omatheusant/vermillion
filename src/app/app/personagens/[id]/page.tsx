@@ -1,3 +1,4 @@
+import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { Cinzel } from "next/font/google";
 import { ArrowLeft } from "lucide-react";
 import { StatusBadge } from "@/components/vermillion/status-badge";
@@ -79,15 +80,7 @@ export default async function FichaVivaPage({
   return (
     <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <div className={`character-altar ${cinzel.variable}`}>
-        <div className="altar-atmosphere" aria-hidden="true">
-          <div className="altar-mist">
-            <span className="altar-haze-top" />
-            <span className="altar-haze-edge" />
-            <span className="altar-haze-left" />
-            <span className="altar-haze-right" />
-            <span className="altar-haze-base" />
-          </div>
-        </div>
+        <AltarAtmosphere />
         <div className="altar-meta">
           <Link href="/app" className="inline-flex items-center gap-2">
             <ArrowLeft size={15} aria-hidden /> Voltar ao início

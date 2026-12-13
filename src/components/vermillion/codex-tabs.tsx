@@ -24,6 +24,8 @@ export function CodexTabs() {
 
   // No celular a linha de abas rola: a aba atual nunca fica escondida.
   useEffect(() => {
+    // Na abertura por âncora, respeita a posição do clã solicitado.
+    if (pathname === "/codice" && window.location.hash) return;
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [pathname]);
 
