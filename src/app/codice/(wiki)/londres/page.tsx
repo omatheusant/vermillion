@@ -10,7 +10,7 @@ const cinzel = Cinzel({ subsets: ["latin"] });
 
 // A landing usa a mesma lore, mas a fotografia editorial é exclusiva do Códice.
 const pictures: Record<string, string> = {
-  "A Camarilla": "camarilla",
+  "A Camarilla": "camarilla-ankh",
   "Os Anarquistas": "anarchs",
   "O Sabá": "sabbat",
   "A Segunda Inquisição": "second-inquisition",
