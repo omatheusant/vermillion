@@ -564,36 +564,6 @@
   background: #3d000d;
   border-color: var(--silver);
 }
-.page-vignette:has(.character-altar) > footer {
-  background: #000;
-  border-color: #c0c0c040;
-  color: var(--silver);
-  font:
-    400 0.875rem/1.5 var(--dashboard-sans),
-    sans-serif;
-}
-.page-vignette:has(.character-altar) > footer > div {
-  padding-block: 1.6rem;
-  gap: 1.5rem;
-}
-.page-vignette:has(.character-altar) > footer > div + div {
-  padding-block: 0;
-}
-.page-vignette:has(.character-altar) > footer p {
-  font-family: inherit;
-  font-size: 0.8125rem;
-  color: var(--silver);
-  line-height: 1.6;
-}
-.page-vignette:has(.character-altar) > footer .marginalia {
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  font-weight: 500;
-}
-.page-vignette:has(.character-altar) > footer .gold-rule + p {
-  padding-block: 1.25rem;
-  font-size: 0.75rem;
-}
 @media (max-width: 1020px) {
   .character-altar [data-sheet-tab="atributos"],
   .character-altar [data-sheet-tab="pericias"] > .grid {

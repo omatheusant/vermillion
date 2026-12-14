@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Cinzel } from "next/font/google";
 import "../npcs/portraits.css";
 import "./locations.css";
 import { LocationBrowser } from "@/components/vermillion/location-browser";
 import { isLocationCategory } from "@/lib/location-categories";
 import { getPublishedLocations } from "@/lib/locations";
-
-const cinzel = Cinzel({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Locais",
@@ -20,7 +17,6 @@ export default async function LocaisPage({ searchParams }: { searchParams: Promi
 
   return (
     <section className="codex-locations" aria-labelledby="locais-titulo">
-      <style>{`.codex-wiki:has(.codex-locations) { --npc-title: ${cinzel.style.fontFamily}; }`}</style>
       <div className="npc-intro">
         <h2 id="locais-titulo">
           Locais

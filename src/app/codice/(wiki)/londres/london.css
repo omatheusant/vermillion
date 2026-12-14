@@ -1,9 +1,5 @@
 .codex-wiki:has(.codex-london) {
   --ornament-gold: #c0c0c0;
-  > [data-divider] { display: block; margin: .45rem 0; }
-  > header p { font-size: clamp(1rem, 1.25vw, 1.16rem); }
-  > nav a[aria-current] { font-weight: 600; }
-  > nav a[aria-current]::after { background: #ce1434; box-shadow: none; }
   &::after { top: var(--header-height); opacity: .8; }
 }
 

@@ -28,27 +28,12 @@
     mask-image: linear-gradient(to right, transparent, black 42%);
   }
 
-  > header { padding-block: 1.65rem .8rem; }
-  h1, h2 { font: 500 2rem/1.15 var(--npc-title), serif; letter-spacing: .015em; }
-  h1 {
-    text-transform: none;
-    font-size: clamp(2rem, 3vw, 2.95rem);
-    color: silver;
-    background: linear-gradient(white 20%, silver 62%, #fff);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  > header p, .npc-intro p, .npc-groups h3 + p {
+  h2 { font: 500 2rem/1.15 var(--npc-title), serif; letter-spacing: .015em; }
+  .npc-intro p, .npc-groups h3 + p {
     font: italic 400 1rem/1.5 var(--dashboard-italic), serif;
     color: #ddd;
   }
-  > header p { margin-top: .55rem; }
-  > [data-divider] { display: none; }
-  > nav ul { justify-content: center; gap: clamp(.25rem, 2vw, 2rem); }
-  > nav a { color: silver; font-size: .95rem; gap: .7rem; }
-  > nav a:is(:hover, [aria-current]) { color: white; }
-  > nav a::after { background: #ce1434; height: 3px; box-shadow: none; bottom: 0; }
-  > nav + div { padding-top: 1.45rem; }
+  > .pt-8 { padding-top: 1.45rem; }
 }
 
 .npc-intro {

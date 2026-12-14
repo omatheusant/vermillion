@@ -3,26 +3,40 @@
   background: #000;
   overflow: clip;
 }
+.codex-heading {
+  width: min(84%, 73rem);
+  font: 400 1rem/1.5 var(--dashboard-sans), sans-serif;
+  > header { padding-block: 1.65rem .8rem; }
+  h1 {
+    font: 500 clamp(2rem, 3vw, 2.95rem)/1.15 var(--npc-title), serif;
+    letter-spacing: .015em;
+    text-transform: none;
+    color: silver;
+    background: linear-gradient(white 20%, silver 62%, #fff);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  > header p {
+    margin-top: .55rem;
+    font: italic 400 1rem/1.5 var(--dashboard-italic), serif;
+    color: #ddd;
+  }
+  > nav ul { justify-content: center; gap: clamp(.25rem, 2vw, 2rem); }
+  > nav a { color: silver; font-size: .95rem; gap: .7rem; }
+  > nav a:is(:hover, [aria-current]) { color: white; }
+  > nav a::after { background: #ce1434; height: 3px; box-shadow: none; bottom: 0; }
+}
+@media (max-width: 1250px) {
+  .codex-heading { width: 94%; }
+}
+@media (max-width: 990px) {
+  .codex-heading { width: 100%; }
+}
 .codex-wiki:has(.codex-clans, .codex-condemned) {
   max-width: 1220px;
   width: 94%;
   color: #eee;
   font: 400 clamp(15px,1.02vw,17px)/1.5 var(--dashboard-sans),sans-serif;
-
-  > header { padding-block: clamp(24px,4vh,42px) 1rem; max-width: 43em; }
-  h1 {
-    font: 400 clamp(1.9rem,2.6vw,2.85rem)/1.2 var(--dashboard-sans),sans-serif;
-    text-transform: uppercase;
-    letter-spacing: .26em;
-    padding-left: .26em;
-  }
-  > header p { margin-top: .75em; color: #ddd; font-size: inherit; }
-  > [data-divider] { display: none; }
-  > nav ul { justify-content: center; gap: clamp(4px,2.6vw,46px); }
-  > nav a { color: #ddd; gap: .8em; padding: .85em 1em; }
-  > nav a:hover { color: white; }
-  > nav svg { width: 1.45em; height: 1.45em; color: silver; }
-  > nav a::after { background: #d31a39; height: 3px; bottom: 4px; box-shadow: none; }
 }
 @media (max-width: 700px) {
   .codex-wiki:has(.codex-clans, .codex-condemned) { width: 100%; }

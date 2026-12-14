@@ -1,3 +1,4 @@
+import "./site-footer.css";
 import { RouteFade } from "./page-transition";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -70,44 +71,39 @@ export async function GothicShell({
         {children}
       </main>
 
-      <footer className="relative border-t border-border/60 bg-surface-ebony/40">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div className="space-y-4">
-            <VermillionWordmark size="md" />
-            <p className="max-w-xs font-display text-lg leading-snug text-ink-muted">
-              Toda eternidade começa com um nome.
-            </p>
+      <footer className="site-footer">
+        <div className="footer-columns">
+          <div className="footer-brand">
+            <VermillionWordmark className="footer-heading" />
+            <p>Toda eternidade começa com um nome.</p>
           </div>
-          <nav aria-label="A crônica" className="space-y-3 text-sm">
-            <p className="marginalia">A crônica</p>
-            <ul className="space-y-2 text-ink-muted">
-              <li><Link href="/codice" className="link-gilded">O Códice</Link></li>
-              <li><Link href="/codice/condenados" className="link-gilded">Os Condenados</Link></li>
-              <li><Link href="/codice/londres" className="link-gilded">Londres 2027</Link></li>
-              <li><Link href="/lista-de-espera" className="link-gilded">Lista de espera</Link></li>
+          <nav aria-label="A crônica">
+            <p className="footer-heading">A crônica</p>
+            <ul>
+              <li><Link href="/codice">O Códice</Link></li>
+              <li><Link href="/codice/condenados">Os Condenados</Link></li>
+              <li><Link href="/codice/londres">Londres 2027</Link></li>
+              <li><Link href="/lista-de-espera">Lista de espera</Link></li>
             </ul>
           </nav>
-          <nav aria-label="Comunidade" className="space-y-3 text-sm">
-            <p className="marginalia">Mesa</p>
-            <ul className="space-y-2 text-ink-muted">
+          <nav aria-label="Comunidade">
+            <p className="footer-heading">Mesa</p>
+            <ul>
               <li>
-                <a href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer" className="link-gilded">
+                <a href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer">
                   Servidor no Discord
                 </a>
               </li>
-              <li><Link href="/entrar" className="link-gilded">Entrar</Link></li>
-              <li><Link href="/cadastro" className="link-gilded">Criar conta</Link></li>
+              <li><Link href="/entrar">Entrar</Link></li>
+              <li><Link href="/cadastro">Criar conta</Link></li>
             </ul>
           </nav>
         </div>
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="gold-rule" />
-          <p className="py-6 text-xs leading-relaxed text-ink-muted/80">
-            Vermillion é um projeto de fã, gratuito e não afiliado nem endossado pela Paradox Interactive.{" "}
-            <strong className="font-medium text-ink-muted">Vampire: The Masquerade®</strong> é marca registrada da
-            Paradox Interactive AB. Produzido sob o acordo Dark Pack.
-          </p>
-        </div>
+        <p className="footer-legal">
+          Vermillion é um projeto de fã, gratuito e não afiliado nem endossado pela Paradox Interactive.{" "}
+          <strong>Vampire: The Masquerade®</strong> é marca registrada da
+          Paradox Interactive AB. Produzido sob o acordo Dark Pack.
+        </p>
       </footer>
     </div>
   );
