@@ -1,5 +1,6 @@
 -- Contrato mínimo das tabelas já existentes, somente em memória.
 create role authenticated;
+create role service_role;
 create role anon;
 create schema auth;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;

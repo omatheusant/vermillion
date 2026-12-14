@@ -1,14 +1,11 @@
-import { Mailbox } from "../../mensagens/mailbox";
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ thread?: string; folder?: string }>;
-}) {
-  const { thread, folder } = await searchParams;
+import { Central, type Params } from "../../mensagens/central";
+import { requireCouncilStaff } from "@/lib/council";
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  const { role } = await requireCouncilStaff();
   return (
     <section className="stack council-tool">
       <h2>Comunicações narrativas</h2>
-      <Mailbox thread={thread} folder={folder} />
+      <Central params={await searchParams} admin={role === "admin"} />
     </section>
   );
 }

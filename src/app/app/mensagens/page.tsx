@@ -1,17 +1,19 @@
+import { Cinzel } from "next/font/google";
 import { NightPage, CharacterPicker } from "@/components/vermillion/night-shell";
 import { myCharacter } from "@/lib/night-server";
-import { Mailbox } from "./mailbox";
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ pc?: string; thread?: string; folder?: string }>;
-}) {
-  const { pc, thread, folder } = await searchParams;
-  const { current, characters } = await myCharacter(pc);
+import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
+import { Central, type Params } from "./central";
+const title = Cinzel({ subsets: ["latin"], variable: "--comm-title" });
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  const params = await searchParams;
+  const { current, characters } = await myCharacter(params.pc);
   return (
-    <NightPage title="Mensagens">
-      <CharacterPicker characters={characters} current={current} />
-      {current && <Mailbox pc={current.id} thread={thread} folder={folder} />}
+    <NightPage title="Comunicações">
+      <div className={"com-studio " + title.variable}>
+        <AltarAtmosphere />
+        {characters.length !== 1 && <CharacterPicker current={current} characters={characters} />}
+        {current && <Central params={params} pc={current.id} />}
+      </div>
     </NightPage>
   );
 }

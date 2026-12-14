@@ -7,7 +7,7 @@ import { dateText, type Directory, type Thread, type Letter, type Operators, typ
 import { changeNight } from "@/lib/night-actions";
 import { Face, useChange } from "@/components/vermillion/night-controls";
 
-function Delegation({ directory, operators }: { directory: Directory; operators: Operators }) {
+export function Delegation({ directory, operators }: { directory: Directory; operators: Operators }) {
   const [npc, setNpc] = useState(directory.npcs[0]?.id ?? "");
   const { save, pending, notice } = useChange();
   return (

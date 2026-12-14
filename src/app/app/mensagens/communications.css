@@ -1,0 +1,578 @@
+#conteudo:has(.com-studio) {
+  isolation: isolate;
+  background: #000 url(/dashboard/communications.webp) center top/100% 100% no-repeat fixed;
+  min-height: 100svh;
+}
+.folio:has(.com-studio) {
+  width: min(94%, 1160px);
+  padding-top: clamp(1rem, 3vw, 3rem);
+}
+.folio:has(.com-studio) > h1,
+.com h2:not(.EmojiPickerReact *) {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  justify-content: center;
+  font:
+    400 clamp(1.35rem, 2.25vw, 2.4rem) Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.folio:has(.com-studio) > h1:before,
+.folio:has(.com-studio) > h1:after,
+.com h2:not(.EmojiPickerReact *):after {
+  content: "";
+  height: 1px;
+  flex: 0 1 12rem;
+  background: linear-gradient(90deg, transparent, #ff2848);
+  filter: drop-shadow(0 0 4px red);
+}
+.folio:has(.com-studio) > h1:after,
+.com h2:not(.EmojiPickerReact *):after {
+  transform: rotate(180deg);
+}
+.folio:has(.com-studio) > [data-divider] {
+  max-width: 23rem;
+  margin: 0.6rem auto 1rem;
+}
+.com-studio .altar-atmosphere {
+  opacity: 0.54;
+}
+.com {
+  font:
+    400 0.95rem/1.5 var(--dashboard-sans),
+    sans-serif;
+  color: #fff6f2;
+  container-type: inline-size;
+}
+.com .cr,
+.com .channels,
+.com .letter,
+.com .entry,
+.com button:not(.EmojiPickerReact *) {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.com .cr {
+  flex-wrap: wrap;
+}
+.com .cr > span:not(.face),
+.com h2:not(.EmojiPickerReact *) {
+  flex: 1;
+}
+.com h2:not(.EmojiPickerReact *) {
+  font:
+    500 1.27rem var(--comm-title, Georgia),
+    serif;
+  justify-content: flex-start;
+  min-width: 8rem;
+}
+.com .channels {
+  justify-content: center;
+  gap: 0;
+  margin: 0 auto clamp(1.25rem, 2.4vw, 2.5rem);
+  max-width: 29rem;
+}
+.com button:not(.EmojiPickerReact *) {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: inherit;
+  padding: 0.45rem 0.6rem;
+  font-size: inherit;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.com .channels button,
+.com button.wine,
+.com .sendbox > button {
+  border: 1px solid #a18c87;
+  justify-content: center;
+  background: #080203c9;
+}
+.com .channels button {
+  flex: 1;
+  font-size: 1.18rem;
+  padding: 0.7rem;
+}
+.com button:is(:hover, [aria-pressed="true"]),
+.com button.wine,
+.com .fresh {
+  background: linear-gradient(135deg, #73001ac7, #200004bd);
+  border-color: #bd1834;
+}
+.com .channels button[aria-pressed="true"],
+.com button.new {
+  background:
+    radial-gradient(ellipse 50% 7px at bottom, #fff, #ff002d 13%, transparent),
+    linear-gradient(155deg, #70000b77, #180002);
+  border-color: #ea2540;
+  box-shadow:
+    inset 0 -6px 21px #ac001f66,
+    0 5px 20px #b100222d;
+}
+.com button.new {
+  width: 95%;
+  margin: 0.5rem auto 1.6rem;
+  padding: 0.7rem;
+}
+.com-grid {
+  display: grid;
+  grid-template-columns: minmax(14rem, 28%) minmax(0, 1fr);
+  gap: 1.1rem;
+}
+.com-grid.sms {
+  grid-template-columns: 34% minmax(0, 1fr);
+}
+.com .silver-frame {
+  min-width: 0;
+  border-color: #ac847c;
+  padding: clamp(1rem, 1.6vw, 1.7rem);
+  background:
+    radial-gradient(ellipse 42% 2px at top, #fff, #ff183f 10%, transparent),
+    radial-gradient(ellipse 35% 2px at bottom, #fc0031, transparent),
+    linear-gradient(152deg, #210005ed, #040102f5 54%, #170000e8);
+  box-shadow: 0 8px 40px #0009;
+  min-height: 26rem;
+}
+.com .com-grid > aside > button {
+  width: 100%;
+  padding: 0.65rem 1rem;
+}
+.com .com-grid > aside > button[aria-pressed="true"] {
+  border-left: 2px solid #ff183f;
+}
+.com .com-grid > aside b {
+  margin-left: auto;
+  border-radius: 2rem;
+  background: #a0001a;
+  padding: 0.08rem 0.48rem;
+}
+.com .letter {
+  border: 1px solid #57403e;
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.85rem;
+  gap: 0.2rem;
+  margin-top: 0.8rem;
+}
+.com .entry {
+  flex: 1;
+  text-align: left;
+  gap: 1rem;
+  max-width: 100%;
+  padding: 0.6rem 0.25rem;
+}
+.com .entry span:not(.face),
+.com .entry strong,
+.com .entry small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.com .entry span:not(.face) {
+  flex: 1;
+}
+.com .fresh:before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  background: #ff2044;
+  border-radius: 50%;
+  box-shadow: 0 0 9px crimson;
+}
+.com small {
+  display: block;
+  color: #d6c7c5;
+  font-size: 0.83em;
+}
+.com .face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid #bd3543;
+  font: 1.6rem Georgia;
+  background: linear-gradient(145deg, #70000e, #080405);
+}
+.com .letter .face {
+  width: 4.45rem;
+  height: 4.45rem;
+}
+.com svg:not(.EmojiPickerReact *) {
+  width: 1.32em;
+  height: 1.32em;
+  stroke-width: 1.5;
+}
+.com p,
+.com article {
+  margin: 1.15rem 0;
+  white-space: pre-wrap;
+}
+.com article {
+  border-top: 1px solid #7b4344;
+  padding: 1rem 0;
+}
+.com h3 {
+  font-size: 1.3rem;
+}
+.com .compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.com .compose textarea {
+  min-height: 9rem;
+}
+.com dialog {
+  margin: auto;
+  width: min(94vw, 30rem);
+  max-height: 88dvh;
+  overflow: auto;
+  color: white;
+  background: linear-gradient(155deg, #220004, #050405);
+  border: 1px solid #ac9189;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+.com dialog::backdrop {
+  background: #000b;
+}
+.com dialog > .cr:first-child {
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+.com .EmojiPickerReact {
+  --epr-bg-color: #080305;
+  --epr-category-label-bg-color: #150004;
+  --epr-highlight-color: #e30031;
+  --epr-hover-bg-color: #600015;
+}
+.com .epr-emoji-category[data-name="suggested"] {
+  display: none;
+}
+.com .quick {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.4rem auto;
+}
+.com .quick button,
+.com .reactbar button,
+.com .bubble button,
+.com .filters button {
+  padding: 0.22rem 0.32rem;
+}
+.com .sms > aside,
+.com .conversation {
+  height: clamp(27rem, 60svh, 47rem);
+}
+.com .sms > aside {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.com .sms > aside > input {
+  margin: 0.65rem 0;
+}
+.com .filters {
+  font-size: 0.75rem;
+  gap: 0;
+}
+.com .sms .entry {
+  border-bottom: 1px solid #533435;
+  gap: 0.5rem;
+}
+.com .sms .entry > small {
+  max-width: 4em;
+  white-space: normal;
+  text-align: right;
+}
+.com .empty {
+  display: grid;
+  place-items: center;
+  color: #d1bfbd;
+}
+.com .conversation,
+.com .timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.com .timeline {
+  flex: 1;
+  overflow: auto;
+  padding: 1.8rem 0.45rem 0.8rem;
+  scrollbar-color: #731225 #170206;
+  border-block: 1px solid #66373a;
+}
+.com .bubble {
+  align-self: flex-start;
+  max-width: 84%;
+  border: 1px solid #756d6e;
+  background: linear-gradient(#302d2d, #151515);
+  border-radius: 1rem 1rem 1rem 0.15rem;
+  padding: 0.55rem 0.9rem;
+  white-space: pre-wrap;
+  position: relative;
+}
+.com .mine {
+  align-self: flex-end;
+  border-color: #ce1e39;
+  background: linear-gradient(#64000f, #260009);
+  border-radius: 1rem 1rem 0.15rem 1rem;
+}
+.com .bubble small {
+  text-align: right;
+  font-size: 0.74rem;
+}
+.com .bubble .face {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+}
+.com .bubble .cr {
+  gap: 0.22rem;
+  font-size: 0.8rem;
+}
+.com .event {
+  align-self: center;
+}
+.com .reactbar {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  background: #180007;
+  border-radius: 1.2rem;
+  z-index: 3;
+  border: 1px solid #7f4445;
+}
+.com .mine .reactbar {
+  left: auto;
+  right: 0;
+}
+.com .bubble:is(:hover, :focus-within, .opened, :has(dialog[open])) .reactbar {
+  display: flex;
+}
+.com .sendbox textarea {
+  flex: 1;
+  min-width: 6rem;
+  min-height: 2.8rem;
+  max-height: 7rem;
+}
+.com video,
+.com a img {
+  max-height: 18rem;
+  max-width: 100%;
+  object-fit: contain;
+}
+.com-legacy {
+  display: block;
+  width: fit-content;
+  margin: 1rem auto;
+  color: #d8bfbb;
+  font-size: 0.87rem;
+}
+.com button.com-warn {
+  position: fixed;
+  bottom: 1rem;
+  z-index: 5;
+  background: #700010;
+}
+@container (max-width:810px) {
+  .com .com-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .com .silver-frame {
+    min-height: 0;
+    padding: 0.9rem;
+  }
+  .com .com-grid:not(.sms) > aside {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.83rem;
+  }
+  .com .com-grid > aside > button {
+    width: auto;
+    padding: 0.45rem;
+  }
+  .com button.new {
+    width: 100%;
+    margin: 0.3rem auto;
+  }
+  .com .sms.opened > aside,
+  .com .empty {
+    display: none;
+  }
+  .com .sms .entry {
+    width: 100%;
+  }
+  .com .sms > aside,
+  .com .conversation {
+    height: 70svh;
+  }
+  .com .letter {
+    padding: 0.25rem;
+  }
+  .com .letter .face {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+  .com .entry {
+    gap: 0.35rem;
+    font-size: 0.84rem;
+  }
+  .com .cr {
+    gap: 0.35rem;
+  }
+  .com .reactbar button {
+    padding: 0.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .com button:not(.EmojiPickerReact *) {
+    transition: none !important;
+  }
+}
+
+.folio:has(.com-studio) > h1,
+.com h2:not(.EmojiPickerReact *) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.com h2:not(.EmojiPickerReact *) {
+  font-size: 1.29rem;
+  min-width: max-content;
+}
+.com .sms > aside h2 {
+  font-size: 1.12rem;
+  letter-spacing: 0.05em;
+}
+.com .sms > aside h2:after {
+  display: none;
+}
+.com .sms > aside > .cr {
+  gap: 0.18rem;
+}
+.com .sms > aside > .cr > button {
+  font-size: 0.83rem;
+  padding: 0.35rem;
+}
+.com .sms .bubble small button {
+  padding: 0 0.32rem;
+}
+.com .sms .bubble small {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.com .sms .bubble .reactbar button {
+  font-size: 0.93rem;
+}
+.com .sms .bubble .reactbar {
+  white-space: normal;
+}
+@container (max-width:810px) {
+  .com h2:not(.EmojiPickerReact *) {
+    font-size: 1.02rem;
+    letter-spacing: 0.025em;
+  }
+  .com .sms > aside h2 {
+    font-size: 0.93rem;
+  }
+  .com .sms .sendbox {
+    gap: 0.18rem;
+  }
+  .com .sms .sendbox > button {
+    padding: 0.4rem;
+  }
+  .com .sms .sendbox textarea {
+    font-size: 1rem;
+  }
+  .com .sms .bubble .reactbar button {
+    padding: 0.06rem;
+  }
+}
+@media (max-width: 620px) {
+  .folio:has(.com-studio) > h1 {
+    font-size: 1.18rem;
+    gap: 0.6rem;
+  }
+}
+
+.com .EmojiPickerReact h2 {
+  font:
+    500 0.88rem var(--dashboard-sans),
+    sans-serif;
+  letter-spacing: 0;
+  color: #eedddc;
+}
+.com .EmojiPickerReact h2:after {
+  display: none;
+}
+.com .EmojiPickerReact button {
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+.com .EmojiPickerReact button:hover {
+  background: #550015;
+}
+@media (max-aspect-ratio: 6/5) {
+  #conteudo:has(.com-studio) {
+    background-size: cover;
+  }
+}
+
+@media (max-width: 810px) {
+  .folio:has(.com-studio) {
+    padding-bottom: 8rem;
+  }
+  .com .conversation {
+    scroll-margin-bottom: 6rem;
+  }
+}
+.com .room-name {
+  display: block !important;
+  flex: 1;
+  text-align: left;
+}
+.com .EmojiPickerReact input[type="text"],
+.com .EmojiPickerReact input[type="search"] {
+  padding-left: 2.5rem;
+}
+.com .EmojiPickerReact .epr-category-nav button {
+  background-color: transparent;
+}
+.com .EmojiPickerReact .epr-category-nav svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.com .EmojiPickerReact button {
+  border: none !important;
+}
+.com .conversation .quick button {
+  border: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .com .letter,
+  .com .bubble,
+  .com dialog[open] {
+    animation: comm-enter 0.22s ease-out both;
+  }
+  @keyframes comm-enter {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
+}
