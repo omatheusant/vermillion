@@ -27,7 +27,7 @@ export function AuditLogPanel({ events }: { events: AuditEventRow[] }) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="council-audit space-y-2">
       {events.map((event) => (
         <VelvetCard key={event.id} className="text-sm">
           <p className="text-foreground">

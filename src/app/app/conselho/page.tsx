@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Hourglass } from "lucide-react";
+import { ArrowRight, Hourglass, Users, ImageIcon } from "lucide-react";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { Button } from "@/components/ui/button";
 import { ReviewQueueList } from "@/components/vermillion/review-queue-list";
@@ -19,40 +19,34 @@ export default async function ConselhoVisaoGeralPage() {
       <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Visão Geral</h1>
       <p className="mt-2 text-sm text-ink-muted">{chronicle.name} — o que precisa da sua atenção esta noite.</p>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-[1.6fr_1fr_1fr]">
-        <VelvetCard ornate={overview.pendingReview > 0} elevated={overview.pendingReview === 0} className="flex flex-col justify-between">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-display text-5xl tabular-nums text-foreground">{overview.pendingReview}</p>
-              <p className="mt-1 text-sm text-ink-muted">
-                {overview.pendingReview === 1 ? "ficha aguardando avaliação" : "fichas aguardando avaliação"}
-              </p>
-            </div>
-            <Hourglass className="size-5 shrink-0 text-ornament-gold" aria-hidden="true" />
-          </div>
+      <div className="council-stats">
+        <VelvetCard>
+          <Hourglass aria-hidden="true" />
+          <p>{overview.pendingReview}</p>
+          <span>{overview.pendingReview === 1 ? "ficha aguardando avaliação" : "fichas aguardando avaliação"}</span>
           {overview.pendingReview > 0 ? (
-            <Button asChild className="mt-4 w-fit">
+            <Button asChild className="mt-2 w-fit">
               <Link href="/app/conselho/fila">
                 Revisar agora <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </Button>
           ) : (
-            <p className="mt-4 text-xs text-ink-muted">Tudo revisado por enquanto.</p>
+            <small>Tudo revisado por enquanto.</small>
           )}
         </VelvetCard>
-
         <VelvetCard>
-          <p className="font-display text-3xl tabular-nums text-foreground">{overview.activeCharacters}</p>
-          <p className="mt-1 text-xs text-ink-muted">personagens ativos</p>
+          <Users aria-hidden="true" />
+          <p>{overview.activeCharacters}</p>
+          <span>personagens ativos</span>
         </VelvetCard>
-
         <VelvetCard>
-          <p className="font-display text-3xl tabular-nums text-foreground">{overview.published}</p>
-          <p className="mt-1 text-xs text-ink-muted">publicados na galeria</p>
+          <ImageIcon aria-hidden="true" />
+          <p>{overview.published}</p>
+          <span>publicados na galeria</span>
         </VelvetCard>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="council-columns">
         <section>
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl text-foreground">Fila de avaliação</h2>
