@@ -1,4 +1,4 @@
-import { Caveat, Great_Vibes } from "next/font/google";
+import { readHandwriting } from "./handwriting";
 import { NightPage, CharacterPicker, Unavailable } from "@/components/vermillion/night-shell";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { myCharacter, queryNight } from "@/lib/night-server";
@@ -7,20 +7,22 @@ import { Journal } from "./journal";
 import type { Category } from "./categories";
 import "./diary.css";
 
-const ink = Caveat({ subsets: ["latin"], variable: "--diary-ink" });
-const script = Great_Vibes({ weight: "400", subsets: ["latin"], variable: "--diary-title" });
-
 export default async function Page({ searchParams }: { searchParams: Promise<{ pc?: string }> }) {
   const { current, characters, supabase } = await myCharacter((await searchParams).pc);
-  const [entries, groups] = current
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return <Unavailable />;
+  const [entries, groups, profile] = current
     ? await Promise.all([
         queryNight<Entry[]>("journal", "list", { pc: current.id }),
         supabase.rpc("vm_journal_categories", { op: "list", p: { pc: current.id } }),
+        supabase.from("profiles").select("preferences").eq("id", user.id).single(),
       ])
-    : [null, null];
+    : [null, null, null];
   return (
     <NightPage title="Anotações pessoais">
-      <div className={"diary " + ink.variable + " " + script.variable}>
+      <div className="diary">
         <AltarAtmosphere />
         {characters.length !== 1 && <CharacterPicker characters={characters} current={current} />}
         {current &&
@@ -29,6 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               key={current.id}
               pc={current.id}
               initial={entries}
+              handwriting={readHandwriting(profile?.data?.preferences, current.id)}
               categories={groups?.data as Category[] | null}
             />
           ) : (

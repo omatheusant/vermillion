@@ -4,6 +4,8 @@ import { Feather, BookOpen, Star, Search } from "lucide-react";
 import type { Entry } from "@/lib/night";
 import { changeNight } from "@/lib/night-actions";
 import { Categories, type Category } from "./categories";
+import { usePen } from "./pen";
+import type { Handwriting } from "./handwriting";
 import { Book } from "./book";
 import { searchText, sound } from "./ink";
 
@@ -11,11 +13,14 @@ export function Journal({
   pc,
   initial,
   categories,
+  handwriting,
 }: {
   pc: string;
   initial: Entry[];
   categories: Category[] | null;
+  handwriting: Handwriting;
 }) {
+  const pen = usePen(pc, handwriting);
   const [groups, setGroups] = useState(categories ?? []);
   const [filter, select] = useState<string | null>(null);
   const [favorites, onlyStars] = useState(false);
@@ -210,11 +215,16 @@ export function Journal({
           <small>{items.length ? "Nenhuma anotação encontrada." : "Seu diário está em branco."}</small>
         )}
       </aside>
-      <div className="diary-work">
+      <div className="diary-work" style={pen.style}>
+        {!current && <div className="diary-tools">{pen.button}</div>}
+        {pen.panel}
+        {pen.error}
         {current ? (
           <Book
             key={current.id}
             entry={current}
+            pen={pen.button}
+            handwriting={pen.value}
             groups={all}
             update={update}
             remove={remove}

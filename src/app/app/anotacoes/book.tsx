@@ -12,6 +12,7 @@ import {
   BookOpen,
   PenLine,
 } from "lucide-react";
+import type { Handwriting } from "./handwriting";
 import type { Entry } from "@/lib/night";
 import type { Category } from "./categories";
 import { Preview } from "./legacy";
@@ -31,6 +32,8 @@ export function Book({
   preview,
   toggle,
   groups,
+  pen,
+  handwriting,
   disabled,
 }: {
   entry: Entry;
@@ -40,6 +43,8 @@ export function Book({
   preview: boolean;
   toggle: () => void;
   groups: Category[];
+  pen: React.ReactNode;
+  handwriting: Handwriting;
   disabled: boolean;
 }) {
   const editor = useRef<HTMLDivElement>(null),
@@ -83,7 +88,10 @@ export function Book({
   useLayoutEffect(() => {
     const el = editor.current!;
     read(el, original, legacy.current!);
-    const observer = new ResizeObserver(() => display(0, false));
+    const observer = new ResizeObserver(() => {
+      const { unit } = measure();
+      display(Math.round(el.scrollLeft / unit), false);
+    });
     observer.observe(el);
     let live = true;
     document.fonts.ready.then(() => {
@@ -111,6 +119,21 @@ export function Book({
       document.removeEventListener("selectionchange", track);
     };
   }, [display, original]);
+  useLayoutEffect(() => {
+    const el = editor.current!;
+    const { unit } = measure();
+    let live = true;
+    const style = getComputedStyle(el);
+    document.fonts
+      .load(style.fontSize + " " + style.fontFamily, "Anotação")
+      .then(() => {
+        if (live) display(Math.round(el.scrollLeft / unit), false);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [handwriting.font, handwriting.size, display]);
   function persist() {
     const body = write(editor.current!);
     if (body.length > 100000) {
@@ -171,6 +194,7 @@ export function Book({
             <option key={g.name}>{g.name}</option>
           ))}
         </select>
+        {pen}
         {tools.map(([name, op, Icon]) => (
           <button
             key={name}
