@@ -170,6 +170,88 @@
   }
 }
 
+/* Deixe as flores saírem na vertical sem revelar o próximo cartão. */
+.codex-npcs .npc-window { overflow-y: visible; }
+.codex-npcs .npc-art { position: relative; }
+.npc-silver {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: .65rem;
+  box-shadow: 0 0 7px #ffe9ef25, inset 0 0 5px #fff1;
+  --metal: linear-gradient(90deg, #88848a, #fff 12%, #a69fa3 26%, #ffe0e0 40%, #fb9096 50%, #fff 68%, #928c91 84%, #eee);
+}
+.npc-edge {
+  position: absolute;
+  height: 1.5px;
+  background: var(--metal);
+  box-shadow: 0 0 4px #ffefed50;
+  &::before {
+    content: "";
+    position: absolute;
+    width: 24%;
+    height: 7px;
+    top: calc(50% - 3.5px);
+    left: 22%;
+    background: radial-gradient(ellipse, white 9%, #fff8f7cf 23%, transparent 69%);
+    filter: drop-shadow(0 0 3px #fff);
+  }
+}
+.npc-edge-top, .npc-edge-bottom {
+  inset-inline: 8%;
+  background: radial-gradient(ellipse at center, #fff 1%, #ff4556 12%, transparent 42%), var(--metal);
+  &::after {
+    content: "";
+    position: absolute;
+    width: clamp(16px, 10cqw, 25px);
+    aspect-ratio: 4/5;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: url(/dashboard/lis.svg) center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px black) drop-shadow(0 0 3px #ffdddd80);
+  }
+}
+.npc-edge-top { top: 0; }
+.npc-edge-bottom { bottom: 0; transform: rotate(180deg); }
+.npc-edge-left, .npc-edge-right {
+  inset-block: 5%;
+  width: 1.5px;
+  height: auto;
+  background: linear-gradient(#bbb, #fff 9%, #a89da1 27%, white 34%, #888 65%, #ffc8c8 89%, white);
+  &::before {
+    width: 6px;
+    height: 18%;
+    left: calc(50% - 3px);
+    top: 24%;
+  }
+}
+.npc-edge-left { left: 0; }
+.npc-edge-right { right: 0; }
+.npc-scroll {
+  position: absolute;
+  width: 13%;
+  color: #eee9e7;
+  filter: drop-shadow(0 1px 0 #564f54) drop-shadow(0 0 2px #fff3);
+}
+.npc-nw { left: -1.2%; top: -.8%; }
+.npc-ne { right: -1.2%; top: -.8%; transform: scaleX(-1); }
+.npc-sw { left: -1.2%; bottom: -.8%; transform: scaleY(-1); }
+.npc-se { right: -1.2%; bottom: -.8%; transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .npc-edge::before { animation: npc-glint 13s ease-in-out infinite alternate; }
+  .npc-edge-left::before, .npc-edge-right::before { animation-name: npc-glint-side; }
+  .npc-edge-right::before { animation-delay: -2s; }
+}
+@keyframes npc-glint {
+  0% { transform: translateX(-55%); opacity: .7; }
+  100% { transform: translateX(175%); opacity: 1; }
+}
+@keyframes npc-glint-side {
+  0% { transform: translateY(-95%); opacity: .6; }
+  100% { transform: translateY(270%); opacity: 1; }
+}
+
 .npc-art {
   display: block;
   color: white;
