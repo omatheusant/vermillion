@@ -1,5 +1,5 @@
 "use client";
-import { Search } from "lucide-react";
+import { LockKeyhole, Pencil, Search, Users, ContactRound } from "lucide-react";
 import { useId, useState } from "react";
 import { Face, useChange } from "@/components/vermillion/night-controls";
 import { relations, levels, trustLabel, type Bonds, type Peer } from "@/lib/night";
@@ -32,7 +32,7 @@ function PeerForm({ peer, pc }: { peer: Peer; pc: string }) {
   const [done, setDone] = useState(false);
   return (
     <form
-      className="stack"
+      className="stack bond-card"
       onChange={() => setDone(false)}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -50,7 +50,7 @@ function PeerForm({ peer, pc }: { peer: Peer; pc: string }) {
       }}
     >
       <div className="tools">
-        <Face photo={peer.photo} />
+        <Face photo={peer.photo} name={peer.name} />
         {peer.name}
       </div>
       <label>
@@ -81,8 +81,7 @@ function PeerForm({ peer, pc }: { peer: Peer; pc: string }) {
             type="button"
             disabled={pending}
             onClick={() => {
-              if (confirm("Excluir este vínculo pessoal?"))
-                void save("bonds.unlink", { pc, target: peer.id });
+              if (confirm("Excluir este vínculo pessoal?")) void save("bonds.unlink", { pc, target: peer.id });
             }}
           >
             Excluir
@@ -96,7 +95,9 @@ function PeerForm({ peer, pc }: { peer: Peer; pc: string }) {
 }
 const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-function NpcLookup({ npcs }: Pick<Bonds, "npcs">) {
+type Roles = { roles: Record<string, string | null> };
+
+function NpcLookup({ npcs, roles }: Pick<Bonds, "npcs"> & Roles) {
   const id = useId();
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -105,6 +106,7 @@ function NpcLookup({ npcs }: Pick<Bonds, "npcs">) {
   const query = normalize(search);
   const matches = query ? npcs.filter((n) => normalize(n.name).includes(query)) : [];
   const selected = npcs.find((n) => n.id === selectedId);
+  const visible = selected ? [selected] : query ? matches : npcs;
   function choose(n: Bonds["npcs"][number]) {
     setSearch(n.name);
     setSelectedId(n.id);
@@ -184,62 +186,99 @@ function NpcLookup({ npcs }: Pick<Bonds, "npcs">) {
           </p>
         )}
       </div>
-      {!npcs.length && !query && <p className="muted">Nenhum vínculo registrado pelo Conselho.</p>}
-      {selected && (
-        <div className="stack items-center" aria-live="polite">
-          {selected.photo && (
-            <div className="npc-portrait w-44 max-w-full">
-              <Face photo={selected.photo} />
+      <p className="bond-hint">
+        {!npcs.length
+          ? "Nenhum vínculo registrado pelo Conselho."
+          : "Consulte a confiança registrada pelo Conselho."}
+      </p>
+      <div className="bond-list" aria-live="polite">
+        {visible.map((npc) => (
+          <article key={npc.id} className="bond-card bond-npc">
+            <div className="bond-person">
+              <Face photo={npc.photo} name={npc.name} />
+              <div>
+                <h3>{npc.name}</h3>
+                {roles[npc.id] && <p>{roles[npc.id]}</p>}
+              </div>
             </div>
-          )}
-          <h3 className="text-center">{selected.name}</h3>
-          {selected.score == null ? (
-            <p className="muted">Ainda não há vínculo registrado com este NPC.</p>
-          ) : (
-            <Scale score={selected.score} />
-          )}
-        </div>
-      )}
+            {npc.score == null ? (
+              <p className="muted">Ainda não há vínculo registrado com este NPC.</p>
+            ) : (
+              <Scale score={npc.score} />
+            )}
+          </article>
+        ))}
+      </div>
     </>
   );
 }
 
-export function Relationships({ data, pc }: { data: Bonds; pc: string }) {
+export function Relationships({ data, pc, roles }: { data: Bonds; pc: string } & Roles) {
   const [peer, setPeer] = useState("");
+  const linked = data.players.filter((p) => p.kind);
   const target = data.players.find((c) => c.id === peer);
   return (
-    <div className="split">
-      <section className="panel silver-frame stack">
-        <h2>Vínculos com NPCs</h2>
-        <NpcLookup npcs={data.npcs} />
+    <>
+      <div className="split">
+        <section className="panel silver-frame stack">
+          <h2>Vínculos com NPCs</h2>
+          <NpcLookup npcs={data.npcs} roles={roles} />
+        </section>
+        <section className="panel silver-frame stack">
+          <h2>Vínculos com jogadores</h2>
+          <p className="bond-hint">
+            Somente você vê estas relações. O outro personagem não recebe um vínculo automático.
+          </p>
+          <select aria-label="Personagem jogador" value={peer} onChange={(e) => setPeer(e.target.value)}>
+            <option value="">Escolha um personagem</option>
+            {data.players.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          {target && <PeerForm peer={target} pc={pc} key={target.id + String(target.kind)} />}
+          {linked
+            .filter((p) => p.id !== peer)
+            .map((p) => (
+              <article key={p.id} className="bond-card">
+                <div className="bond-person">
+                  <Face photo={p.photo} name={p.name} />
+                  <div>
+                    <h3>{p.name}</h3>
+                    <span className="bond-kind">{p.custom || p.kind}</span>
+                  </div>
+                  <span className="bond-private">
+                    <LockKeyhole size={13} aria-hidden /> Privado
+                  </span>
+                </div>
+                <div className="bond-note">
+                  <p className="whitespace-pre-wrap">{p.note}</p>
+                  <button aria-label={`Editar vínculo com ${p.name}`} onClick={() => setPeer(p.id)}>
+                    <Pencil size={14} aria-hidden /> Editar
+                  </button>
+                </div>
+              </article>
+            ))}
+        </section>
+      </div>
+      <section className="bond-summary">
+        <h2>Resumo dos vínculos</h2>
+        <dl>
+          <div>
+            <dt>
+              <Users aria-hidden /> Vínculos com NPCs
+            </dt>
+            <dd>{data.npcs.filter((n) => n.score != null).length}</dd>
+          </div>
+          <div>
+            <dt>
+              <ContactRound aria-hidden /> Vínculos com jogadores
+            </dt>
+            <dd>{linked.length}</dd>
+          </div>
+        </dl>
       </section>
-      <section className="panel silver-frame stack">
-        <h2>Vínculos com jogadores</h2>
-        <p className="muted">
-          Somente você vê estas relações. O outro personagem não recebe um vínculo automático.
-        </p>
-        <select aria-label="Personagem jogador" value={peer} onChange={(e) => setPeer(e.target.value)}>
-          <option value="">Escolha um personagem</option>
-          {data.players.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        {target && <PeerForm peer={target} pc={pc} key={target.id + String(target.kind)} />}
-        {data.players
-          .filter((p) => p.kind)
-          .map((p) => (
-            <div key={p.id} className="ruled stack">
-              <div className="tools">
-                <Face photo={p.photo} />
-                <button onClick={() => setPeer(p.id)}>{p.name} · Editar</button>
-              </div>
-              <strong>{p.custom || p.kind}</strong>
-              <p className="whitespace-pre-wrap">{p.note}</p>
-            </div>
-          ))}
-      </section>
-    </div>
+    </>
   );
 }
