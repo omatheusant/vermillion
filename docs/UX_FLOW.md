@@ -30,6 +30,8 @@ draft --(submeter)--> submitted --(aprovar)--> approved --(publicar)--> publishe
 qualquer estado não-archived --(arquivar, ADR 0006)--> archived  [terminal, sem volta]
 ```
 
+> **2026-12-14:** aprovar já publica — `approve_character` leva de `submitted` direto a `published` + `visibility = 'public'` na mesma transação. O estado `approved` só existe em fichas legadas (botão "Publicar" mantido para elas).
+
 - `draft → submitted`: só o dono, só quando `validateCharacterForSubmission` (domínio) passa sem pendências bloqueantes.
 - `submitted → approved` / `submitted → changes_requested`: só staff, via RPC (ADR 0007), sempre com `review_events` + (se aprovado) `character_revisions` snapshot.
 - `changes_requested → submitted`: só o dono, reenvio após ajustar.

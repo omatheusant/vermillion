@@ -18,8 +18,7 @@ export default async function CondenadosPage() {
           Os Condenados
         </h2>
         <p className="mt-2 text-pretty text-[#c0c0c0]">
-          Personagens publicados pelos próprios jogadores e aprovados pelo Conselho. Aqui aparece só o que cada um
-          decidiu revelar.
+          Personagens aprovados pelo Conselho. Aqui aparece só o que cada jogador decidiu revelar.
         </p>
       </div>
       <PublicGalleryGrid characters={characters} />

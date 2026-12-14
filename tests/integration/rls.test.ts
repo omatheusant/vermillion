@@ -110,18 +110,15 @@ describe("RLS — characters e character_details", () => {
     expect(error).not.toBeNull();
   });
 
-  it("fluxo legítimo: dono submete, narrador aprova e publica; aí sim vira público", async () => {
+  it("fluxo legítimo: dono submete, narrador aprova e a aprovação já publica", async () => {
     const submit = await playerA.client.rpc("submit_character_for_review", { p_character_id: characterId });
     expect(submit.error).toBeNull();
 
     const approve = await storyteller.client.rpc("approve_character", { p_character_id: characterId });
     expect(approve.error).toBeNull();
-    expect(approve.data?.status).toBe("approved");
-
-    const publish = await playerA.client.rpc("publish_character", { p_character_id: characterId });
-    expect(publish.error).toBeNull();
-    expect(publish.data?.status).toBe("published");
-    expect(publish.data?.visibility).toBe("public");
+    expect(approve.data?.status).toBe("published");
+    expect(approve.data?.visibility).toBe("public");
+    expect(approve.data?.slug).toBeTruthy();
 
     const visitorView = await anonClient()
       .from("public_characters")

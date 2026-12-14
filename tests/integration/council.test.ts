@@ -147,8 +147,7 @@ describe("Conselho — ADR 0008 e config de crônica", () => {
   });
 
   it("fluxo completo até publicado: personagem aparece em public_characters com owner_id, sem campos privados", async () => {
-    await playerA.client.rpc("publish_character", { p_character_id: characterId });
-
+    // A aprovação (teste anterior) já publica — não existe passo manual.
     const visitor = anonClient();
     const { data, error } = await visitor.from("public_characters").select("*").eq("id", characterId).maybeSingle();
 

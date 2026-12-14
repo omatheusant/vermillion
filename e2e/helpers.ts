@@ -243,14 +243,10 @@ export async function seedPublishedCharacter(
   const { data: approved, error: approveError } = await narratorClient.rpc("approve_character", {
     p_character_id: characterId,
   });
-  if (approveError || !approved) throw new Error(`approve_character: ${approveError?.message}`);
+  // approve_character já publica (status published + visibility public + slug).
+  if (approveError || !approved || !approved.slug) throw new Error(`approve_character: ${approveError?.message}`);
 
-  const { data: published, error: publishError } = await playerClient.rpc("publish_character", {
-    p_character_id: characterId,
-  });
-  if (publishError || !published || !published.slug) throw new Error(`publish_character: ${publishError?.message}`);
-
-  return { characterId, slug: published.slug };
+  return { characterId, slug: approved.slug };
 }
 
 export { adminClient };

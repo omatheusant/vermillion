@@ -143,10 +143,10 @@ test.describe("Jornadas críticas", () => {
     await expect(narratorPage.getByRole("list").getByText("Aprovado")).toBeVisible();
     await narratorContext.close();
 
-    // Dono publica.
+    // Aprovação já publica (decisão de 2026-12-14) — dono só vê o link público.
     await page.goto("/app/personagens");
-    await page.getByText("Lucrécia Valmont").click();
-    await page.getByRole("button", { name: "Publicar" }).click();
+    await page.getByText("Lucrécia Valmont").first().click();
+    await expect(page.getByRole("button", { name: "Publicar" })).toHaveCount(0);
     await expect(page.getByText(/Público em/)).toBeVisible();
 
     const slugText = await page.locator("text=/condenados\\//").textContent();
