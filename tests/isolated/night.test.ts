@@ -156,6 +156,33 @@ describe("Isolamento da crônica", () => {
   });
 });
 
+describe("Categorias do diário", () => {
+  it("organiza categorias privadas sem apagar o texto e protege revisões antigas", async () => {
+    const data = {
+      pc,
+      id: uid(153),
+      title: "Noite",
+      body: "Memória",
+      category: "Sonhos",
+      pinned: true,
+      revision: 0,
+    };
+    const category = (op: string, extra = {}) => call(a, "journal_categories." + op, { pc, ...extra });
+    await category("create", { name: "Sonhos", icon: "Moon" });
+    await category("create", { name: "Planos", icon: "Star" });
+    await call(a, "journal.save", data);
+    for (const user of [admin, b, narrator])
+      await expect(call(user, "journal_categories.list", { pc })).rejects.toThrow();
+    expect(await category("up", { original: "Planos" })).toMatchObject([{ name: "Planos" }, { name: "Sonhos" }]);
+    await category("rename", { original: "Sonhos", name: "Ecos", icon: "Feather" });
+    expect(await call(a, "journal.list", { pc })).toMatchObject([{ category: "Ecos", revision: 2 }]);
+    await expect(call(a, "journal.save", { ...data, revision: 1 })).rejects.toThrow();
+    await category("delete", { original: "Ecos" });
+    expect(await call(a, "journal.list", { pc })).toMatchObject([{ category: "", pinned: true, body: "Memória" }]);
+    expect(await category("list")).toEqual([{ name: "Planos", icon: "Star" }]);
+  });
+});
+
 describe("Central por identidade", () => {
   const player = "p:" + pc,
     second = "p:" + other,
