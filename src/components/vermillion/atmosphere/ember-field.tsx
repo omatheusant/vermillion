@@ -20,7 +20,7 @@ interface Ember {
  * Brasas subindo — Canvas 2D puro, sem biblioteca. Só roda enquanto o
  * elemento está visível na tela e a aba está ativa (IntersectionObserver
  * + visibilitychange); sob `prefers-reduced-motion` nem monta.
- * Cores só da paleta: carmesim vivo e ouro antigo.
+ * Cores só da paleta: vermelho vivo e prata (`--ornament-gold` vale prata).
  */
 export function EmberField({ density = 1, className }: { density?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);

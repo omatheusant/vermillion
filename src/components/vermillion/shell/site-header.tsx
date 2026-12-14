@@ -44,7 +44,7 @@ export function SiteHeader({
   return (
     <header
       className={cn(
-        "site-mast fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
+        "site-mast fixed inset-x-0 top-0 z-50 border-b [view-transition-name:site-header] transition-[background-color,border-color,backdrop-filter] duration-300",
         scrolled
           ? "border-border/70 bg-background/85 backdrop-blur-md"
           : "border-transparent bg-gradient-to-b from-background/80 to-transparent",

@@ -1,3 +1,9 @@
+> **HISTÓRICO — identidade aposentada.** Este plano descreve a identidade anterior (ouro `#B79A72`,
+> marfim, Cormorant Garamond/Manrope), substituída em dezembro de 2026 pelo
+> **"Relicário de Prata e Sangue"**. Não use como referência para telas novas: a fonte normativa é
+> [`DESIGN.md`](../../DESIGN.md) e as regras de implementação estão em
+> [`docs/DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md). Mantido apenas como registro de decisões.
+
 # Plano de refinamento visual — Vermillion
 
 Status: **implementado** (autorizado pelo usuário) — os 5 passos da seção 7 foram aplicados; ver "Registro de implementação" ao final deste documento para o que foi feito, o que divergiu do plano original e por quê. DNA completo em [`vermillion-design-dna.json`](./vermillion-design-dna.json); medições brutas de cor em [`measurements/`](./measurements/).

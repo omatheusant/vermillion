@@ -3,6 +3,7 @@ import { Bodoni_Moda, Montserrat } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AmbientAudio } from "@/components/vermillion/ambient-audio";
 import { AnimatedCursor } from "@/components/vermillion/animated-cursor";
+import { RouteReveal } from "@/components/vermillion/route-reveal";
 import "./globals.css";
 import "./app/dashboard.css";
 import "./chronicle.css";
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        <TooltipProvider delayDuration={200}>
+          <RouteReveal>{children}</RouteReveal>
+        </TooltipProvider>
         <AmbientAudio />
         <AnimatedCursor />
       </body>

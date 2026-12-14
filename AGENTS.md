@@ -7,3 +7,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Identidade visual
+
+Antes de criar ou alterar qualquer tela, leia [`DESIGN.md`](./DESIGN.md) (fonte normativa da identidade
+"Relicário de Prata e Sangue": tokens, tipografia, formas, Do's/Don'ts) e
+[`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md) (contraste medido, acessibilidade, movimento).
+A identidade antiga (ouro, marfim, Cormorant/Manrope) está aposentada — nunca reintroduzir.
+A transição entre páginas já é global (`RouteReveal` no layout raiz); rotas novas não criam a sua.

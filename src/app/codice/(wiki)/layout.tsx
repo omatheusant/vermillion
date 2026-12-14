@@ -8,7 +8,7 @@ const cinzel = Cinzel({ subsets: ["latin"], variable: "--npc-title" });
 
 function CodexHeader() {
   return (
-    <div className={`codex-heading mx-auto max-w-6xl px-4 sm:px-6 ${cinzel.variable}`}>
+    <div className={`codex-heading vt-persist-codex mx-auto max-w-6xl px-4 sm:px-6 ${cinzel.variable}`}>
       <header className="max-w-2xl mx-auto text-center">
         <h1>O Códice</h1>
         <p className="text-pretty">

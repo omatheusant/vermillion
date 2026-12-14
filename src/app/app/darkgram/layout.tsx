@@ -45,7 +45,7 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
       <AltarAtmosphere />
       <NetworkProvider key={ctx.active?.id} requested={requested?.map((r) => r.recipient) ?? []}>
         <div className="darkgram mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 md:pb-20">
-          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
+          <header className="vt-persist-darkgram flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
             <div className="dg-brand">
               <Link href="/app/darkgram">
                 <Image src="/darkgram.webp" alt="Darkgram" width={640} height={180} unoptimized priority />

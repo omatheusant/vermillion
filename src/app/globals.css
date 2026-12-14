@@ -6,7 +6,7 @@
 
 /*
   Vermillion não tem alternância clara/escura: a identidade do produto é
-  sempre o arquivo noturno descrito em docs/DESIGN_SYSTEM.md. Os tokens
+  sempre o relicário noturno descrito em DESIGN.md (raiz do projeto). Os tokens
   abaixo são a ÚNICA paleta — "dark" existe só para compatibilidade com
   componentes shadcn que verificam a classe, não como tema alternativo.
 */
@@ -290,8 +290,8 @@
 }
 
 /* ------------------------------------------------------------------
-   Acabamento global — passagem "arquivo de elite" (11/12/2026).
-   Nenhuma cor nova: tudo deriva dos 8 tokens via color-mix.
+   Acabamento global (11/12/2026). Tudo deriva dos tokens de :root via
+   color-mix — identidade em DESIGN.md ("Relicário de Prata e Sangue").
 ------------------------------------------------------------------- */
 
 html {
@@ -324,7 +324,8 @@ h3 {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Filete de ouro que esmaece nas pontas — divisor horizontal fino. */
+/* Filete de prata que esmaece nas pontas — divisor horizontal fino
+   (`--ornament-gold` é nome legado: vale prata, ver DESIGN.md). */
 .gold-rule {
   height: 1px;
   background: linear-gradient(
@@ -356,7 +357,7 @@ h3 {
   margin-top: 1.1em;
 }
 
-/* Link editorial: sublinhado dourado que cresce no hover. */
+/* Link editorial: sublinhado prateado que cresce no hover. */
 .link-gilded {
   background-image: linear-gradient(var(--ornament-gold), var(--ornament-gold));
   background-size: 0% 1px;
@@ -527,4 +528,146 @@ h3 {
   body:has([data-darkgram-nav]) [data-ambient-audio] {
     bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
+}
+
+/* ------------------------------------------------------------------
+   Revelação cinematográfica entre páginas (RouteReveal, DESIGN.md ›
+   Components › Route Reveal). A cena que sai se apaga como vela —
+   escurece, perde a cor e desfoca, rápido; a que chega emerge do
+   escuro: foco primeiro, luz em seguida, e o carmesim satura por
+   último. Só filter/opacity/translate em snapshots — nada de layout.
+------------------------------------------------------------------- */
+
+:root {
+  --vt-exit: 180ms;
+  --vt-enter: 480ms;
+  /* A cena nova só acende quando a antiga já está quase no preto:
+     atravessa a escuridão sem dupla exposição. */
+  --vt-overlap: 130ms;
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-extinguish: cubic-bezier(0.4, 0, 1, 1);
+  background: var(--bg-obsidian);
+}
+
+/* O resto da página (fundo preto, música, cursor) troca sem animar:
+   nada de flash claro entre as cenas. Cliques atravessam a camada. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Componentes persistentes: o novo quadro já está vivo e no lugar. */
+::view-transition-group(site-header),
+::view-transition-group(ambient-audio) {
+  animation: none;
+  z-index: 2;
+}
+::view-transition-old(site-header),
+::view-transition-old(ambient-audio) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(ambient-audio) {
+  animation: none;
+}
+
+/* Páginas têm alturas diferentes: sem "morph" de tamanho, a cena nova
+   já nasce no formato final. */
+::view-transition-group(.vt-reveal) {
+  animation: none;
+}
+::view-transition-old(.vt-reveal) {
+  animation: vt-extinguish var(--vt-exit) var(--ease-extinguish) both;
+}
+::view-transition-new(.vt-reveal) {
+  animation: vt-emerge var(--vt-enter) var(--ease-reveal) var(--vt-overlap) both;
+}
+
+@keyframes vt-extinguish {
+  to {
+    opacity: 0;
+    filter: brightness(0.25) saturate(0.3) blur(3px);
+  }
+}
+@keyframes vt-emerge {
+  /* Cada trecho tem sua curva: o 1º desacelera (foco e luz chegam), o 2º
+     começa parado e só termina de devolver o brilho e o carmesim — sem um
+     segundo "arranque" no meio. */
+  from {
+    opacity: 0;
+    filter: brightness(0.3) saturate(0.15) blur(6px);
+    translate: 0 10px;
+    animation-timing-function: var(--ease-reveal);
+  }
+  45% {
+    opacity: 1;
+    filter: brightness(0.8) saturate(0.5) blur(1px);
+    translate: 0 1px;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+  }
+}
+
+/* Cascos persistentes de seção (cabeçalho do Códice com as abas, topo do
+   Darkgram, menu do Conselho): quando existem nas duas páginas ficam
+   parados e vivos; quando a navegação entra ou sai da seção, acompanham
+   a cena. */
+.vt-persist-codex { view-transition-name: codex-masthead; view-transition-class: vt-persist; }
+.vt-persist-darkgram { view-transition-name: darkgram-masthead; view-transition-class: vt-persist; }
+.vt-persist-council { view-transition-name: council-rail; view-transition-class: vt-persist; }
+::view-transition-group(.vt-persist) {
+  animation: none;
+}
+::view-transition-old(.vt-persist) {
+  display: none;
+}
+::view-transition-new(.vt-persist) {
+  animation: none;
+}
+::view-transition-old(.vt-persist):only-child {
+  display: block;
+  animation: vt-extinguish var(--vt-exit) var(--ease-extinguish) both;
+}
+::view-transition-new(.vt-persist):only-child {
+  animation: vt-emerge var(--vt-enter) var(--ease-reveal) var(--vt-overlap) both;
+}
+
+/* Durante a transição o cursor animado fica sob a captura da página;
+   o cursor estático nativo assume e segue o mouse sem congelar. */
+:root.animated-cursor:active-view-transition,
+:root.animated-cursor:active-view-transition * {
+  cursor: url("/cursors/vermillion-cursor-static.png") 1 1, auto !important;
+}
+
+/* Movimento reduzido: só uma troca curta de opacidade, sem desfoque,
+   deslocamento ou dessaturação. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.vt-reveal) {
+    animation: vt-fade-out 120ms linear both;
+  }
+  ::view-transition-new(.vt-reveal),
+  ::view-transition-new(.vt-persist):only-child {
+    animation: vt-fade-in 160ms linear 100ms both;
+  }
+  ::view-transition-old(.vt-persist):only-child {
+    animation: vt-fade-out 120ms linear both;
+  }
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
 }

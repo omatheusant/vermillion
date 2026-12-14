@@ -1,88 +1,122 @@
 # Design System — Vermillion
 
-Nota de processo: as skills `frontend-design`, `web-design-guidelines` e `ui-ux-pro-max` estão listadas como disponíveis neste ambiente, mas falharam ao ser invocadas (`Unknown skill`) nas tentativas feitas durante este planejamento. As decisões abaixo são autorais, fundamentadas diretamente na seção "Direção estética obrigatória" do documento mestre e em cálculo real de contraste WCAG (script Python, não estimativa visual).
-
-Direção: **gótico contemporâneo de luxo** — arquivo confidencial de uma sociedade secreta, não um SaaS vermelho. Referências de humor: biblioteca aristocrática fechada ao público, dossiê selado a cera, vitral visto à noite, prata envelhecida sobre veludo escuro.
+> **Fonte normativa: [`DESIGN.md`](../DESIGN.md) na raiz do projeto.** Lá estão a direção
+> ("Relicário de Prata e Sangue"), os tokens, a tipografia, as formas e os Do's/Don'ts. Este
+> documento guarda as **regras de implementação** que o código cita por seção (§1–§8): contraste
+> medido, acessibilidade, movimento e notas de componentes. A numeração das seções foi mantida
+> para não quebrar as referências nos comentários do código.
+>
+> **Identidade atual (dezembro de 2026):** preto absoluto, prata em filete e filigrana,
+> vermelho-sangue raro, Montserrat + Bodoni Moda itálico (+ Cinzel nos títulos de arquivo),
+> fotografia noturna de Londres em tom carmesim.
+> A identidade anterior (ouro `#B79A72`, marfim, Cormorant Garamond/Manrope, "dossiê de papel")
+> está **aposentada**. Os registros dela ficam em [`docs/design/`](./design/), só como histórico.
 
 ## 1. Cor
 
-| Token | Hex | Papel | Contraste medido |
+Tokens em `src/app/globals.css` (`:root`). O painel do jogador (`.player-home`) sobrescreve
+alguns em `src/app/app/dashboard.css`. Contraste WCAG calculado por script (fórmula de luminância
+relativa), não estimado no olho:
+
+| Token CSS | Valor | Papel | Contraste sobre `#000` |
 |---|---|---|---|
-| `--bg-obsidian` | `#0B0A0C` | Fundo profundo, base de toda a aplicação | — |
-| `--surface-ebony` | `#171016` | Superfície primária (cards, painéis) | — |
-| `--surface-wine` | `#21161D` | Superfície elevada (modais, popovers, hover) | — |
-| `--ink-ivory` | `#E6DDD1` | Texto principal | 14.7:1 sobre obsidian, 13.9:1 sobre ebony — AA confortável |
-| `--ink-muted` | `#AE9DA2` | Texto secundário, metadados, legendas | 7.7:1 / 7.3:1 — AA |
-| `--ornament-gold` | `#B79A72` | Bordas, filetes, ícones de ornamento, foco visível | 7.4:1 / 7.0:1 — AA, seguro como linha/ícone |
-| `--accent-crimson-deep` | `#941D36` | **Preenchimento** de botão primário, selo de cera, barras de progresso, destaque de superfície — nunca como texto sobre fundo escuro | 2.3:1 sobre obsidian — **falha AA como texto**; sempre com `--ink-ivory` por cima (6.3:1, AA) |
-| `--accent-crimson-bright` | `#D6445C` | Texto de link, ícone ativo, foco de estado de erro/alerta sobre fundo escuro | 4.55:1 sobre obsidian — AA (texto normal, no limite — evitar tamanho < 16px) |
+| `--bg-obsidian` / `--background` | `#000` | Campo de tudo | — |
+| `--surface-ebony` | `#0d0d0d` | Campo de formulário, superfície plana | — |
+| `--surface-wine` | `#3d000d` | Superfície elevada, popover, degradê interno | — |
+| `--ink-ivory` / `--foreground` | `#fff` | Texto principal | 21:1 |
+| `--ink-muted` | `#a6a6a6` | Texto secundário | 8,63:1 |
+| `--silver` (= `--ornament-gold`, `--ring`) | `#c0c0c0` | Filetes, bordas, foco, flor-de-lis | 11,54:1 |
+| `--accent-crimson-deep` (= `--primary`) | `#780014` | **Preenchimento** de botão primário e barras | 1,81:1, **nunca como texto** |
+| `--red` | `#cf3549` | Acento vivo: página atual, ênfase, ícones | 4,26:1, **só texto ≥ 24px, ícone ou linha** |
+| `--red` em `.player-home` | `#ec2337` | Acento vivo do Início | 4,86:1, AA em texto normal |
+| `--accent-crimson-bright` (= `--destructive`) | `#d85868` | Erro e alerta em texto | 5,52:1, AA |
 
-**Regra de moderação do carmesim**: no máximo um elemento de destaque carmesim por "dossiê" (card/tela) além de botões primários — selo, barra de progresso ativa, ou badge de status, nunca os três ao mesmo tempo na mesma composição. O resto da hierarquia é resolvido com ouro antigo (linha/ornamento) e contraste tonal entre as três superfícies escuras, não com mais vermelho.
+Texto branco sobre `#780014` tem 11,61:1, e sobre o hover `#50000d` tem 15,59:1.
 
-Estados: foco visível sempre com `outline` de 2px `--ornament-gold` + offset, nunca só mudança de cor (também vale para quem não distingue vermelho/verde). Erro de formulário usa ícone + `--accent-crimson-bright` + texto, nunca só a cor da borda.
+**Nomes legados:** `--ornament-gold*` e as utilidades `*-ornament-gold` **são prata**. O nome
+ficou por compatibilidade com os componentes shadcn e com o código já escrito. Não existe mais ouro
+na paleta.
+
+**Moderação do vermelho** ("A Regra do Sangue Raro", DESIGN.md › Colors): fora o botão
+primário, no máximo um acento vermelho por bloco.
+
+**Estados:** foco visível sempre com contorno de 2px branco/prata e offset, nunca só troca de
+cor. Erro de formulário usa ícone, `--accent-crimson-bright`, texto e `aria-invalid`, nunca só a
+cor da borda.
 
 ## 2. Tipografia
 
-- **Cormorant Garamond** — títulos (`h1`–`h3`), números grandes de atributo/estatística, nome do personagem no cabeçalho da Ficha Viva. Pesos 500/600, nunca abaixo de 20px (serifa fina ilegível em corpo pequeno).
-- **Manrope** — UI, formulários, labels, corpo de texto, tabelas, botões. Peso 400 corpo / 600 labels e botões.
-- **Cinzel** — somente insígnias pequenas (brasão de clã, selo, badge de status, "VERMILLION" no wordmark). Nunca em parágrafo ou label de formulário.
+Carregadas via `next/font` (self-hosted). As duas primeiras vêm de `src/app/layout.tsx`:
 
-Escala (rem, base 16px):
+- **Montserrat** (`--dashboard-sans`, também `--font-sans`/`--font-display`): toda a interface,
+  títulos de seção em caixa-alta espaçada e corpo de texto.
+- **Bodoni Moda itálico** (`--dashboard-italic`): voz da crônica. Frases de abertura, citações,
+  `.narrative`, `blockquote`, `.font-display.italic`.
+- **Cinzel**: só títulos de arquivo, importada pela própria página (Códice, Acervo, ficha, NPCs,
+  Locais, Comunicações).
 
-| Nível | Tamanho | Fonte | Uso |
-|---|---|---|---|
-| Display | 3.5rem / 1.05 | Cormorant Garamond 600 | Hero da landing |
-| H1 | 2.5rem / 1.1 | Cormorant Garamond 600 | Título de página |
-| H2 | 1.875rem / 1.15 | Cormorant Garamond 500 | Seção / nome do personagem |
-| H3 | 1.375rem / 1.2 | Cormorant Garamond 500 | Subseção, título de card |
-| Stat | 2.25rem / 1 | Cormorant Garamond 600 | Número de atributo/track |
-| Body | 1rem / 1.6 | Manrope 400 | Corpo, formulário |
-| Small | 0.875rem / 1.5 | Manrope 400 | Metadados, legendas |
-| Badge/Insígnia | 0.75rem / 1, letter-spacing 0.08em, uppercase | Cinzel 500 | Status, brasão |
-
-Fontes carregadas via `next/font` (self-hosted, sem CDN externo) — crítico para "elementos críticos carregam rapidamente" e para não depender de terceiro em runtime.
+Escalas e papéis em DESIGN.md › Typography. Variáveis de escala em `dashboard.css`: `--label`,
+`--control-size`, `--section-size`, `--section-spacing`.
 
 ## 3. Espaço, borda e ornamento
 
-- Escala de espaçamento: 4, 8, 12, 16, 24, 32, 48, 64px (Tailwind `spacing` custom alinhado a isso).
-- Cards ("dossiês"): borda 1px `--ornament-gold` a 40% de opacidade, canto levemente quadrado (`rounded-sm`, 4–6px — nunca cartão com `rounded-2xl` estilo app consumer), sombra sutil interna no topo simulando papel, não sombra drop externa genérica.
-- `LoreDivider`: regra fina com um ornamento SVG geométrico original no centro (losango ou selo simplificado), nunca um `<hr>` cru nem clip-art de terceiro.
-- `WaxSeal`: SVG geométrico próprio (círculo irregular + monograma "V"), usado para confirmação/aprovação — nunca em excesso (reservado para momentos de peso: aprovação, publicação, selo de autenticidade do personagem).
+- **Moldura de relicário** `.silver-frame`: borda de 1px `#aaa`, raio `0.9rem`, filigrana de
+  canto por `border-image: url("/dashboard/corner.svg") 30`. É a forma padrão de painel.
+- **Divisor** `[data-divider]` (com `/dashboard/lis.svg`) para separar seções. O antigo
+  `LoreDivider` continua válido onde já existe.
+- **`WaxSeal`** e **`OrnateFrame`** ficam reservados a momentos de peso (aprovação, publicação,
+  dossiê de clã), nunca como decoração recorrente.
+- Larguras: `.folio` `min(92%, 1040px)`, cabeçalho `min(90%, 1200px)`.
 
-## 4. Tratamento de "dossiê confidencial" sem virar pastiche
+## 4. Tratamento de arquivo sem virar pastiche
 
-- Metadados do personagem (clã, status, idade aparente) em uma faixa superior do card com Cinzel só no rótulo de status (ex.: "APROVADO"), o resto em Manrope.
-- Uma única "etiqueta" de canto (ex.: carimbo de status) por card — evitar empilhar selos, fitas e textura de papel ao mesmo tempo; a sugestão de arquivo é dada por **tipografia + borda + um detalhe**, não por textura de fundo pesada que prejudica contraste e peso de página.
-- Nunca usar papel/textura de fundo *atrás do texto* — texturas (se usadas) ficam só em elementos decorativos isolados (cabeçalho da landing, fundo do `WaxSeal`), nunca atrás de corpo de texto ou formulário, para não comprometer o contraste calculado acima.
-- Retratos de personagem: moldura fina dourada, máscara de recorte levemente vinhetada (CSS `mask-image`/gradiente), sem frame ornamentado pesado que compita com o conteúdo.
+- Uma etiqueta de status por cartão (`StatusBadge` pendurada na borda), nunca selos empilhados.
+- Nunca textura ou fotografia animada atrás de corpo de texto sem véu escuro. A atmosfera fica em
+  `PageBackdrop`, `BloodMist`, `NightAir`, `EmberField` e `FogDrift`, sempre atrás do conteúdo.
+- Retratos: retângulo 4:5 com filigrana de canto. Brasões em medalhão oval de prata.
 
 ## 5. Movimento
 
-- Duração 180–420ms, `ease-out` para entrada, `ease-in` para saída. Biblioteca: Motion (Framer Motion).
-- Padrões: fade+translateY(8px) na entrada de seção; foco de item selecionado com leve escala (1.0→1.02) e brilho de borda dourada; selo de aprovação com um único "carimbo" (escala 0.8→1 com leve overshoot) na conclusão de aprovação/publicação.
-- `prefers-reduced-motion: reduce` remove todo transform/opacity de entrada não essencial (mantém apenas mudanças de estado instantâneas); implementado via hook único `useReducedMotion` central, não checagem espalhada.
-- Proibido: scroll-jacking, splash screen, vídeo de fundo.
-- Parallax (regra revisada a pedido explícito do usuário — Fase de refinamento visual): no máximo **1 camada por seção**, nunca na própria tipografia/conteúdo de leitura — só em pano de fundo decorativo (`ParallaxLayer`, `src/components/vermillion/parallax-layer.tsx`). Implementado com `scroll`/`resize` + `requestAnimationFrame` (sem loop contínuo ocioso), desliga por completo sob `prefers-reduced-motion`. Continua proibido empilhar mais de uma camada de parallax na mesma seção.
+- Curvas em `:root`: `--ease-out` (entrada), `--ease-in-out` (deslocamento), `--ease-drawer`,
+  `--ease-reveal` e `--ease-extinguish` (transição de página).
+- Estados e componentes: 150–420ms. Controles pressionáveis escalam para 0,97.
+- **Transição entre páginas** (`RouteReveal`, layout raiz): a cena antiga se apaga em 180ms e a
+  nova emerge do escuro em 480ms, depois de 130ms (foco, luz e por fim o carmesim). Cabeçalho
+  (`view-transition-name: site-header`), áudio (`ambient-audio`) e cursor ficam fora da captura.
+  Só anima quando o pathname muda. Voltar/avançar e o 2º passo de redirects usam um caminho de
+  reserva só com opacidade. **Rotas novas não precisam (e não devem) criar transição própria.**
+- `prefers-reduced-motion: reduce`: a regra global de `globals.css` reduz animações e transições
+  a ~0. A transição de página vira uma troca de opacidade curta. Atmosfera (`EmberField`,
+  `FogDrift`, névoa, parallax) não monta ou fica estática. O hook central é `useReducedMotion`
+  (`src/hooks/use-reduced-motion.ts`); não espalhe checagens de `matchMedia`.
+- Proibido: scroll-jacking, splash screen, vídeo de fundo, mais de uma camada de parallax por
+  seção.
 
 ## 6. Componentes — notas de implementação
 
-Lista completa de componentes no documento mestre. Notas específicas:
-- `DotsInput`: navegável por teclado (setas ajustam valor, Home/End vão ao mínimo/máximo), `role="slider"` ou `spinbutton` com `aria-valuenow/min/max`, nunca depende só de clique em alvo pequeno.
-- `StatusBadge`: mapeia estado → texto + ícone + cor, nunca só cor (ver regra de foco/erro acima).
-- `CharacterCard`/`CharacterRoster`: grid responsivo mobile-first (1 coluna → 2 → 3), skeleton com a mesma geometria do card real (não um retângulo cinza genérico).
+- `DotsInput`: navegável por teclado (setas, Home/End), `role="slider"` com
+  `aria-valuenow/min/max`.
+- `StatusBadge`: estado sempre por texto + ícone + cor, nunca só cor.
+- `CharacterCard`/`CharacterRoster`: grade mobile-first (1 → 2 → 3 colunas). O skeleton
+  (`PageSkeleton`) tem a mesma geometria do cartão real.
+- `GothicShell`: casco de toda página (cabeçalho, fundo e rodapé legal Dark Pack). Não crie
+  layouts paralelos.
 
-## 7. Tokens Tailwind (referência de implementação, Fase B)
+## 7. Tokens Tailwind
 
-Mapeamento direto dos tokens da seção 1 para `tailwind.config.ts` (`theme.extend.colors`) e CSS vars em `globals.css`, para permitir both uso utilitário (`bg-surface-ebony`) e troca futura de tema sem reescrever componentes.
+Tailwind v4 CSS-first: tudo em `globals.css` (`@theme inline` + `:root`), sem
+`tailwind.config.ts`. Utilidades como `bg-surface-ebony`, `text-ink-muted`,
+`border-ornament-gold` (prata) e `bg-primary` (sangue) mapeiam para os tokens da §1.
 
-## 8. Revisão de identidade escura (11/12/2026 — decisões do usuário)
+## 8. Histórico de identidade
 
-Uma passada com blackletter (Grenze Gotisch), respingos de sangue e brilho vermelho nos títulos foi ao ar e **revertida a pedido do usuário** no mesmo dia ("exagerado"). O que ficou:
-
-- **Títulos**: Cormorant Garamond, sem contorno nem sombra (classe `.title-display`), na mesma escala do Conselho (`text-4xl md:text-5xl`; landing até `md:text-6xl`). Sem rótulos acima dos títulos.
-- **Papel rasgado** (`TornEdge`) e **seções banhadas em carmesim** (`ParallaxSection overlay="crimson"`) na landing — o único efeito novo aprovado. Texto sobre carmesim é marfim; botão primário ali vira marfim com texto obsidiana.
-- **Parallax** na landing (`HeroParallax`, `ParallaxSection`; imagens em `public/sections/`).
-- **Plano de fundo por página** (`PageBackdrop` + `src/lib/page-backdrops.ts`; imagens em `public/backgrounds/`), com véu mais leve nas vitrines e mais denso nas telas de trabalho (área logada, wizard, Conselho). Camadas de fallback: página → grupo → `geral` → fundo escuro.
-- **Brasas e névoa** (`EmberField`, `FogDrift`) no hero, no convite do Discord e no painel de autenticação; não montam sob `prefers-reduced-motion`.
-- **Música ambiente** (`AmbientAudio`, `public/audio/ambiente.mp3`): começa no primeiro gesto do visitante, com controle de volume e mudo persistidos neste navegador.
-- **Movimento**: curvas `--ease-out`/`--ease-in-out`; controles pressionáveis escalam para 0.97 no clique.
+- **Nov/2026 (Fase B):** "gótico contemporâneo de luxo", com ouro antigo, marfim, Cormorant
+  Garamond, Manrope e Cinzel. **Aposentada.**
+- **11/12/2026:** passagem com blackletter, respingos de sangue e brilho vermelho nos títulos,
+  **revertida no mesmo dia** por ser exagerada. Não reintroduzir.
+- **Dez/2026:** redesign do painel do jogador (fotografia, morcegos, névoa vermelha) que se
+  expandiu para todo o site e virou a identidade atual, o **Relicário de Prata e Sangue**
+  (DESIGN.md).
+- Registros antigos: [`design/redesign-plan.md`](./design/redesign-plan.md) e
+  [`design/vermillion-design-dna.json`](./design/vermillion-design-dna.json), apenas como
+  histórico.

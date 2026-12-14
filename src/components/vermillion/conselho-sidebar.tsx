@@ -74,7 +74,7 @@ export function ConselhoSidebar({ pendingCount, admin }: { pendingCount: number;
     if (link.top < box.top || link.bottom > box.bottom) nav.scrollTop += link.top - box.top - 8;
   }, [pathname]);
   return (
-    <nav className="council-nav silver-frame" aria-label="Navegação do Conselho">
+    <nav className="council-nav silver-frame vt-persist-council" aria-label="Navegação do Conselho">
       <div className="council-seal">
         Conselho
         <small>Painel dos narradores</small>

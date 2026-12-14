@@ -12,7 +12,7 @@ Especificação completa: `VERMILLION_PROMPT_CLAUDE_CODE.md`. Planejamento: `doc
 - **Nunca confiar em `role` vindo do client/`user_metadata`**: papel de narrador/admin só via `chronicle_memberships` (RLS).
 - **Nunca** expor Pilares, notas privadas ou qualquer `character_details` privado em payload público, OpenGraph, busca ou Storage aberto.
 - **Zero monetização**: sem pagamento, anúncio, paywall.
-- Direção visual: gótico contemporâneo de luxo (ver seção "Direção estética obrigatória" do documento mestre) — nunca um painel SaaS genérico.
+- Direção visual: **"Relicário de Prata e Sangue"** — preto absoluto, prata em filete/filigrana, vermelho-sangue raro, Montserrat + Bodoni Moda itálico, fotografia noturna de Londres. Fonte normativa: `DESIGN.md` (raiz); regras de implementação em `docs/DESIGN_SYSTEM.md`. A identidade antiga (ouro, Cormorant/Manrope) está aposentada — nunca reintroduzir; nunca um painel SaaS genérico.
 
 ## Comandos (a partir da Fase B)
 

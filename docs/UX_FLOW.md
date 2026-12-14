@@ -1,6 +1,6 @@
 # Fluxo de UX — Vermillion
 
-Base: seção "Experiências e rotas" e "Wizard O Abraço" do documento mestre. Este documento detalha estados, transições e o que cada tela mostra/esconde — a direção visual (tokens, tipografia, componentes) está em `docs/DESIGN_SYSTEM.md` (Fase B).
+Base: seção "Experiências e rotas" e "Wizard O Abraço" do documento mestre. Este documento detalha estados, transições e o que cada tela mostra/esconde — a direção visual (tokens, tipografia, componentes) está em `DESIGN.md` (raiz) e as regras de implementação em `docs/DESIGN_SYSTEM.md`.
 
 ## 1. Mapa de rotas
 

@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T05:01:58.917081+00:00",
+  "title": "Design System: Vermillion",
+  "extensions": {
+    "colorMeta": {
+      "void-black": {
+        "role": "neutral",
+        "displayName": "Vazio",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#000000",
+          "#050505",
+          "#0a0a0a",
+          "#0d0d0d",
+          "#141414",
+          "#1c1c1c",
+          "#262626",
+          "#333333"
+        ]
+      },
+      "onyx-surface": {
+        "role": "neutral",
+        "displayName": "Ônix",
+        "canonical": "#0d0d0d",
+        "tonalRamp": [
+          "#050505",
+          "#0a0a0a",
+          "#0d0d0d",
+          "#141414",
+          "#1f1f1f",
+          "#2e2e2e",
+          "#404040",
+          "#555555"
+        ]
+      },
+      "wine-shadow": {
+        "role": "tertiary",
+        "displayName": "Sombra de vinho",
+        "canonical": "#3d000d",
+        "tonalRamp": [
+          "#140004",
+          "#1f0006",
+          "#2a0009",
+          "#3d000d",
+          "#50000d",
+          "#6a0a1c",
+          "#8a2a3a",
+          "#b06070"
+        ]
+      },
+      "ember-hover": {
+        "role": "tertiary",
+        "displayName": "Brasa",
+        "canonical": "#50000d",
+        "tonalRamp": [
+          "#1f0006",
+          "#2e0008",
+          "#3d000d",
+          "#50000d",
+          "#660012",
+          "#7d1022",
+          "#a03a4a",
+          "#c8707c"
+        ]
+      },
+      "blood": {
+        "role": "primary",
+        "displayName": "Sangue",
+        "canonical": "#780014",
+        "tonalRamp": [
+          "#240006",
+          "#3d000d",
+          "#50000d",
+          "#780014",
+          "#94162c",
+          "#b02a40",
+          "#cf5a6a",
+          "#e8a0aa"
+        ]
+      },
+      "vermillion-red": {
+        "role": "primary",
+        "displayName": "Vermelho Vermillion",
+        "canonical": "#cf3549",
+        "tonalRamp": [
+          "#4a0d16",
+          "#701624",
+          "#9a2133",
+          "#cf3549",
+          "#dc5a6b",
+          "#e57f8c",
+          "#eea6af",
+          "#f7d2d7"
+        ]
+      },
+      "vermillion-red-home": {
+        "role": "primary",
+        "displayName": "Vermelho do Início",
+        "canonical": "#ec2337",
+        "tonalRamp": [
+          "#520a12",
+          "#7d111c",
+          "#b01a29",
+          "#ec2337",
+          "#f04d5d",
+          "#f47884",
+          "#f8a5ad",
+          "#fcd2d6"
+        ]
+      },
+      "wound-pink": {
+        "role": "tertiary",
+        "displayName": "Ferida",
+        "canonical": "#d85868",
+        "tonalRamp": [
+          "#4d1820",
+          "#732532",
+          "#a33a4a",
+          "#d85868",
+          "#e07886",
+          "#e898a3",
+          "#f0bac1",
+          "#f8dde0"
+        ]
+      },
+      "silver": {
+        "role": "secondary",
+        "displayName": "Prata",
+        "canonical": "#c0c0c0",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#666666",
+          "#888888",
+          "#a6a6a6",
+          "#c0c0c0",
+          "#dcdcdc",
+          "#f2f2f2"
+        ]
+      },
+      "silver-frame": {
+        "role": "secondary",
+        "displayName": "Prata de moldura",
+        "canonical": "#aaaaaa",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#666666",
+          "#888888",
+          "#aaaaaa",
+          "#c0c0c0",
+          "#dcdcdc",
+          "#f2f2f2"
+        ]
+      },
+      "ash-grey": {
+        "role": "neutral",
+        "displayName": "Cinza-cinza",
+        "canonical": "#a6a6a6",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#666666",
+          "#888888",
+          "#a6a6a6",
+          "#c0c0c0",
+          "#dcdcdc",
+          "#f2f2f2"
+        ]
+      },
+      "iron-grey": {
+        "role": "neutral",
+        "displayName": "Ferro",
+        "canonical": "#666666",
+        "tonalRamp": [
+          "#1c1c1c",
+          "#2e2e2e",
+          "#444444",
+          "#666666",
+          "#888888",
+          "#a6a6a6",
+          "#c8c8c8",
+          "#ebebeb"
+        ]
+      },
+      "bone-white": {
+        "role": "neutral",
+        "displayName": "Osso",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#8c8c8c",
+          "#a6a6a6",
+          "#bfbfbf",
+          "#d4d4d4",
+          "#e6e6e6",
+          "#f2f2f2",
+          "#fafafa",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display / Voz",
+        "purpose": "Frases de abertura e boas-vindas em Bodoni Moda itálico."
+      },
+      "engraved": {
+        "displayName": "Gravado",
+        "purpose": "Títulos de páginas de arquivo e dossiês em Cinzel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de seção em Montserrat caixa-alta espaçada."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Texto de interface e formulário."
+      },
+      "narrative": {
+        "displayName": "Narrativa",
+        "purpose": "Citações, Leis da Noite, legendas e estados vazios com voz."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Navegação, botões, insígnias e cabeçalhos de métrica."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cta-glow",
+        "value": "0 6px 20px -4px color-mix(in oklab, #d85868 70%, transparent)",
+        "purpose": "Hover do botão primário: o sangue acende."
+      },
+      {
+        "name": "card-lift",
+        "value": "0 10px 28px -16px color-mix(in oklab, #780014 65%, transparent)",
+        "purpose": "Hover de cartão clicável, com translateY(-2px)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-reveal",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrada confiante: a cena emerge do escuro (Route Reveal)."
+      },
+      {
+        "name": "ease-extinguish",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Saída rápida: a cena se apaga como vela."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Entradas de componentes e estados."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Deslocamentos na tela."
+      },
+      {
+        "name": "vt-exit",
+        "value": "180ms",
+        "purpose": "Duração da saída de página."
+      },
+      {
+        "name": "vt-enter",
+        "value": "480ms (após 130ms)",
+        "purpose": "Duração da entrada de página."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "CTA de peso: iniciar o Abraço, entrar na noite.",
+      "html": "<button class=\"ds-btn-primary\">INICIAR O ABRAÇO</button>",
+      "css": ".ds-btn-primary{background:#780014;color:#fff;border:0;border-radius:4px;padding:.75rem 1.5rem;font:500 .8rem/1 Montserrat,sans-serif;letter-spacing:.14em;cursor:pointer;transition:background-color .2s ease-out,box-shadow .2s ease-out}.ds-btn-primary:hover{background:color-mix(in oklab,#780014,#d85868 22%);box-shadow:0 6px 20px -4px color-mix(in oklab,#d85868 70%,transparent)}.ds-btn-primary:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária e botão de conta do cabeçalho.",
+      "html": "<button class=\"ds-btn-outline\">EXPLORAR O UNIVERSO</button>",
+      "css": ".ds-btn-outline{background:#000b;color:#fff;border:1px solid #888;border-radius:.35rem;padding:.55rem .85rem;font:400 .8rem/1 Montserrat,sans-serif;letter-spacing:.025em;cursor:pointer;transition:background-color .2s,border-color .2s}.ds-btn-outline:hover{background:#50000d;border-color:#c0c0c0}.ds-btn-outline:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de formulário com rótulo em caixa-alta.",
+      "html": "<label class=\"ds-field\"><span>EMAIL</span><input placeholder=\"voce@exemplo.com\"></label>",
+      "css": ".ds-field{display:grid;gap:.4rem;font:500 .7rem/1 Montserrat,sans-serif;letter-spacing:.1em;color:#a6a6a6}.ds-field input{background:#0d0d0d;color:#fff;border:1px solid #666;border-radius:.35rem;padding:.6rem .75rem;font:400 .9rem/1.4 Montserrat,sans-serif;letter-spacing:0}.ds-field input::placeholder{color:#a6a6a6}.ds-field input:focus-visible{outline:none;border-color:#c0c0c0;box-shadow:0 0 0 3px #c0c0c040}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Navegação do cabeçalho com sublinhado vermelho na página atual.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\">INÍCIO</a><a>MEU GRIMÓRIO</a><a>DARKGRAM</a><a>O CÓDICE</a></nav>",
+      "css": ".ds-nav{display:flex;gap:1.8rem;background:#000;padding:1rem 1.5rem;font:500 .8rem/1 Montserrat,sans-serif;text-transform:uppercase;color:#fff}.ds-nav a{padding:.3rem 0;background:linear-gradient(#cf3549,#cf3549) left bottom/0 3px no-repeat;transition:background-size .3s cubic-bezier(.23,1,.32,1);cursor:pointer}.ds-nav a:hover,.ds-nav a[aria-current]{background-size:100% 3px}"
+    },
+    {
+      "name": "Silver Frame",
+      "kind": "card",
+      "refersTo": "silver-frame",
+      "description": "Moldura de relicário: a forma assinatura.",
+      "html": "<div class=\"ds-frame\"><p class=\"ds-frame-k\">VAGA PARA PERSONAGEM</p><p class=\"ds-frame-v\">0 <small>de 1</small></p></div>",
+      "css": ".ds-frame{position:relative;max-width:18rem;border:1px solid #aaa;border-radius:.9rem;background:linear-gradient(145deg,#180005cc,#000 45%,#0d0d0d);padding:1.25rem 1.5rem;color:#fff;font:400 .9rem/1.5 Montserrat,sans-serif}.ds-frame::after{content:\"\";position:absolute;inset:-1px;border-radius:.9rem;pointer-events:none;box-shadow:inset 0 1px 0 #cf354966,inset 0 -1px 0 #cf354933}.ds-frame-k{margin:0;text-transform:uppercase;letter-spacing:.025em;font-size:.8rem}.ds-frame-v{margin:.4rem 0 0;font-size:2.4rem;font-weight:450;line-height:1.1}.ds-frame-v small{font-size:.9rem}"
+    },
+    {
+      "name": "Fleur-de-lis Divider",
+      "kind": "custom",
+      "refersTo": "divider",
+      "description": "Fecho do relicário: separa capítulos.",
+      "html": "<div class=\"ds-divider\"><svg width=\"18\" height=\"26\" viewBox=\"0 0 18 26\" aria-hidden=\"true\"><path d=\"M9 1c-2 3-3 6-1 9-3-2-6-1-7 2 2-1 4 0 5 2H3v1h4c-1 3-2 6-1 9 1-2 2-3 3-4 1 1 2 2 3 4 1-3 0-6-1-9h4v-1h-3c1-2 3-3 5-2-1-3-4-4-7-2 2-3 1-6-1-9z\" fill=\"#c0c0c0\"/></svg></div>",
+      "css": ".ds-divider{display:flex;align-items:center;gap:1.2rem;width:22rem;background:#000;padding:1rem}.ds-divider::before,.ds-divider::after{content:\"\";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c0c0c0 40%,#fff)}.ds-divider::after{transform:scaleX(-1)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Estado da ficha: texto + ícone, nunca só cor.",
+      "html": "<span class=\"ds-badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>APROVADO</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:.45rem;background:#000;color:#fff;border:1px solid #c0c0c0;border-radius:4px;padding:.35rem .6rem;font:500 .72rem/1 Montserrat,sans-serif;letter-spacing:.04em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Relicário de Prata e Sangue",
+    "overview": "Cada tela do Vermillion é um relicário: uma joia gótica em prata trabalhada que guarda algo precioso (uma fotografia noturna de Londres, a ficha de um personagem, um trecho da crônica) sobre um fundo de preto absoluto. A prata é a ourivesaria: filetes finos, cantos em filigrana e a flor-de-lis que separa as seções. O sangue é a única cor viva. Aparece pouco e de propósito: numa palavra em itálico, no sublinhado da página atual, numa barra de progresso ou na névoa que sobe do rodapé da cena. O resto é escuridão, e é ela que dá o luxo. O tom é de cinema noturno, não de painel. As páginas abrem sobre fotografias escuras tingidas de carmesim (rostos, Big Ben, arcadas góticas, fumaça vermelha), cobertas por véus de degradê preto que deixam o texto legível. A interface é a moldura e o letreiro do filme: caixa-alta espaçada em Montserrat para tudo o que se opera, Bodoni Moda itálico para tudo o que se lê como voz da crônica. A densidade é baixa nas vitrines (Início, Códice, perfis públicos) e média nas telas de trabalho (Conselho, criação de personagem, Comunicações), mas a moldura de prata e o preto valem para as duas. Rejeições confirmadas: painel SaaS genérico, gradiente colorido, vidro fosco decorativo, cantos muito arredondados de app de consumo, ouro e marfim (identidade antiga), blackletter e respingos de sangue gráficos (testados e recusados por serem exagerados), textura de papel atrás do texto.",
+    "keyCharacteristics": [
+      "Preto absoluto (`#000`) como campo, nunca cinza-escuro \"de tema escuro\".",
+      "Prata em filete de 1px e filigrana de canto (`/dashboard/corner.svg`), nunca bloco cheio.",
+      "Flor-de-lis (`/dashboard/lis.svg`) entre filetes prateados como divisor de seção.",
+      "Vermelho raro e vivo: no máximo um acento por bloco, fora botões primários.",
+      "Fotografia noturna em tom carmesim como atmosfera de página, sob véu preto.",
+      "Dupla tipográfica: Montserrat caixa-alta espaçada (interface) + Bodoni Moda itálico (voz).",
+      "Névoa vermelha, brasas e morcegos como atmosfera lenta; nunca disputam atenção com o texto."
+    ],
+    "rules": [
+      {
+        "name": "A Regra do Sangue Raro",
+        "body": "Fora o botão primário, cada bloco (cartão, painel, cena) tem no máximo um acento vermelho: o sublinhado ativo, *ou* a palavra em itálico, *ou* a barra de progresso, *ou* o brilho da moldura. Se dois acentos disputam o mesmo bloco, um deles vira prata.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Preto Absoluto",
+        "body": "O campo é `#000`. Superfícies se distinguem por moldura de prata e degradê interno de vinho, não por cinzas claros. Uma tela que \"acinzenta\" perdeu a identidade.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Prata em Filete",
+        "body": "Prata é linha (1px), filigrana de canto ou glifo. Nunca preenchimento de botão, nunca fundo de bloco, nunca texto em negrito chamativo.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra das Duas Vozes",
+        "body": "Se a frase é operada (botão, rótulo, menu, campo), é Montserrat. Se a frase é lida como a crônica falando, é Bodoni Moda itálico. Nunca o contrário, e nunca uma terceira fonte de corpo.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Peso Leve",
+        "body": "Títulos ficam em peso 400–500. Hierarquia vem de tamanho, caixa-alta e espaçamento, não de negrito pesado. Números de métrica podem crescer (`2.48em`, peso 450).",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Luz Interna",
+        "body": "Um bloco elevado brilha por dentro (degradê de vinho, filete vermelho difuso), nunca flutua com sombra cinza. Sombra só aparece como resposta a hover.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar `#000` como campo e moldura de prata de 1px com filigrana de canto para agrupar.",
+      "**Do** separar seções com o divisor de flor-de-lis e centralizar títulos de página.",
+      "**Do** escrever títulos de seção em Montserrat caixa-alta com tracking de `0.025–0.065em`, e frases de voz em Bodoni Moda itálico.",
+      "**Do** reservar o vermelho para um acento por bloco: página atual, palavra de ênfase, barra de estado ou CTA.",
+      "**Do** usar vermelho Vermillion (`#cf3549`) só em texto ≥ 24px, ícones e linhas; para texto de erro pequeno use ferida (`#d85868`).",
+      "**Do** dar a toda rota nova uma arte de fundo (ou o fallback `geral`) sob véu preto.",
+      "**Do** manter foco visível branco de 2px com offset em todo controle.",
+      "**Do** registrar arte nova em `public/` com fotografia noturna em tom carmesim, nunca ilustração plana ou ícone colorido."
+    ],
+    "donts": [
+      "**Don't** reintroduzir ouro, marfim, Cormorant Garamond, Manrope ou textura de papel: são a identidade antiga.",
+      "**Don't** usar cinza-escuro como fundo de página, gradiente colorido em texto ou vidro fosco decorativo.",
+      "**Don't** usar sangue (`#780014`) como cor de texto sobre preto (1,8:1).",
+      "**Don't** empilhar mais de um acento vermelho no mesmo cartão, nem vermelho em texto corrido.",
+      "**Don't** usar blackletter, respingos de sangue gráficos ou brilho vermelho em títulos (testados em 11/12/2026 e recusados como exagerados).",
+      "**Don't** arredondar cartões além de `0.9rem` nem usar sombras cinzas projetadas.",
+      "**Don't** colocar atmosfera animada (névoa, brasas, morcegos) atrás de corpo de texto sem véu, nem deixá-la animar sob `prefers-reduced-motion`.",
+      "**Don't** criar transições de página próprias em rotas novas: o `RouteReveal` do layout raiz já cobre todas.",
+      "**Don't** usar kicker/eyebrow acima de títulos nem numeração decorativa de seções."
+    ]
+  }
+}

@@ -9,7 +9,7 @@ const SIZES = {
   xl: "size-28 text-4xl sm:size-36 sm:text-5xl",
 } as const;
 
-/** Avatar redondo com anel dourado; sem imagem, a inicial em Cormorant. */
+/** Avatar redondo com anel prateado; sem imagem, a inicial na fonte de display. */
 export function DarkgramAvatar({
   profile,
   size = "sm",
