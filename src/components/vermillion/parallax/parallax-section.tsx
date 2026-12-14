@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useScrollProgress } from "@/components/vermillion/parallax/use-scroll-progress";
+import { publicAssetExists } from "@/lib/public-assets";
 
 const OVERLAY = {
   /** Texto curto e grande por cima — deixa a imagem respirar. */
@@ -51,9 +52,11 @@ export function ParallaxSection({
 
   const accent = tone === "crimson" ? "var(--accent-crimson-deep)" : "var(--surface-wine)";
   const fallback = `radial-gradient(ellipse 60% 55% at 50% 40%, color-mix(in oklab, ${accent} 30%, transparent), transparent 72%), var(--bg-obsidian)`;
+  const hasImage = publicAssetExists(image);
+  const hasMobile = publicAssetExists(imageMobile);
   const style = {
-    "--bg-desktop": image ? `url("${image}"), ${fallback}` : fallback,
-    "--bg-mobile": imageMobile ? `url("${imageMobile}"), ${fallback}` : image ? `url("${image}"), ${fallback}` : fallback,
+    "--bg-desktop": hasImage ? `url("${image}"), ${fallback}` : fallback,
+    "--bg-mobile": hasMobile ? `url("${imageMobile}"), ${fallback}` : hasImage ? `url("${image}"), ${fallback}` : fallback,
   } as CSSProperties;
 
   return (

@@ -6,6 +6,7 @@ import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
 import { FogDrift } from "@/components/vermillion/atmosphere/fog-drift";
 import { useScrollProgress } from "@/components/vermillion/parallax/use-scroll-progress";
+import { publicAssetExists } from "@/lib/public-assets";
 
 /**
  * Hero em camadas de profundidade, guiadas por `--scroll-y` (pixels
@@ -71,7 +72,7 @@ export function HeroParallax({
       />
 
       {/* 3. Primeiro plano próximo (opcional) */}
-      {foreground ? (
+      {publicAssetExists(foreground) ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 -bottom-[6%] h-full bg-cover bg-bottom bg-no-repeat will-change-transform"

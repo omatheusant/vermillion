@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestUser } from "@/lib/supabase/server";
 
 const linkClass =
   "inline-flex h-9 items-center rounded-sm border px-4 font-badge text-[0.7rem] uppercase tracking-[0.14em] transition-colors";
@@ -10,10 +10,7 @@ const linkClass =
  * a galeria pública sem caminho de volta).
  */
 export async function PublicActions() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getRequestUser();
 
   if (user) {
     return (

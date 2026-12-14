@@ -23,7 +23,14 @@ export const metadata = { title: { default: "Darkgram", template: "%s · Darkgra
 export default async function DarkgramLayout({ children }: { children: ReactNode }) {
   const ctx = await getDarkgramContext();
   if (!ctx) notFound();
-  const { error: schemaError } = await ctx.supabase.from("social_profiles").select("is_private").limit(1);
+  // Três leituras independentes em paralelo (antes, em fila).
+  const [{ error: schemaError }, { data: requested }, unread] = await Promise.all([
+    ctx.supabase.from("social_profiles").select("is_private").limit(1),
+    ctx.active
+      ? ctx.supabase.from("social_requests").select("recipient").eq("requester", ctx.active.id)
+      : Promise.resolve({ data: [] as { recipient: string }[] }),
+    getUnreadCount(ctx),
+  ]);
   if (schemaError)
     return (
       <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
@@ -35,10 +42,6 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
       </GothicShell>
     );
   const canPost = !!ctx.active && !ctx.active.memorial;
-  const { data: requested } = ctx.active
-    ? await ctx.supabase.from("social_requests").select("recipient").eq("requester", ctx.active.id)
-    : { data: [] };
-  const unread = await getUnreadCount(ctx);
 
   return (
     <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>

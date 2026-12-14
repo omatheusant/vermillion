@@ -1,10 +1,10 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 /** Nome do perfil e URL assinada do avatar (60s) para o painel. */
 export async function getDashboardProfile() {
-  const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createClient(), getRequestUser()]);
+  const userData = { user };
   if (!userData.user) return null;
 
   const { data: profile } = await supabase

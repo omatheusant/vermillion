@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
 
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+  : "*.supabase.co";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Retratos de NPC, capas de locais e artes de clã vêm do Storage
+  // público do Supabase em tamanho original (até ~2,5MB cada). Passando
+  // pelo otimizador do Next, cada um sai redimensionado para o tamanho em
+  // que aparece na tela, em WebP. Só o bucket público: mídia privada
+  // (Darkgram, correspondência) continua nas rotas autenticadas.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
+    qualities: [75, 85],
+    // As URLs do Storage carregam ?v=<versão>: trocar a arte gera outra URL.
+    minimumCacheTTL: 2678400,
+  },
   // Cache Components desligado por ora: a maior parte das rotas (/app/**)
   // é dados por usuário autenticado (Fase C+), então forçar contornos de
   // Suspense/"use cache" agora seria prematuro. Revisitar quando os

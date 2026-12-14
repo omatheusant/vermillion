@@ -39,7 +39,7 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
       <Link href={href} className="npc-art">
         <span className="npc-photo">
           {portrait ? (
-            <Image src={portrait} alt="" fill unoptimized />
+            <Image src={portrait} alt="" fill quality={85} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 25vw" />
           ) : (
             <span className="npc-initial" aria-hidden="true">{npc.name.charAt(0)}</span>
           )}

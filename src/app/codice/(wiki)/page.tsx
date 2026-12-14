@@ -46,6 +46,7 @@ function ClanDossier({ clan, portrait }: { clan: CodexClan; portrait?: string })
           ratio="3 / 4"
           monogram={clan.name.charAt(0)}
           frame={false}
+          displayWidth={192}
           className="rounded-full border-0"
         />
       </div>

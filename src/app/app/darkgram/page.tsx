@@ -15,7 +15,9 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
   const { antes } = await searchParams;
   const before = antes && !Number.isNaN(Date.parse(antes)) ? antes : undefined;
 
-  const [{ posts, nextCursor, following }, everyone, followedIds, storyGroups] = await Promise.all([
+  // Tudo independente entre si: uma rodada só (antes, as contagens do
+  // perfil vinham em fila depois do feed).
+  const [{ posts, nextCursor, following }, everyone, followedIds, storyGroups, stats, postCount] = await Promise.all([
     getFeed(ctx, before),
     searchProfiles(ctx, ""),
     ctx.active
@@ -26,9 +28,11 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
           .then((r) => new Set((r.data ?? []).map((f) => f.followed_id)))
       : Promise.resolve(new Set<string>()),
     before ? Promise.resolve([]) : getStoryGroups(ctx),
+    ctx.active ? getProfileCounts(ctx, ctx.active.id) : Promise.resolve(null),
+    ctx.active
+      ? ctx.supabase.rpc("dg_post_count", { author: ctx.active.id }).then((r) => r.data)
+      : Promise.resolve(null),
   ]);
-  const stats = ctx.active ? await getProfileCounts(ctx, ctx.active.id) : null;
-  const postCount = ctx.active ? (await ctx.supabase.rpc("dg_post_count", { author: ctx.active.id })).data : null;
   const suggestions = everyone.filter((p) => p.id !== ctx.active?.id && !followedIds.has(p.id) && !p.memorial).slice(0, 6);
   const canInteract = !!ctx.active && !ctx.active.memorial;
 

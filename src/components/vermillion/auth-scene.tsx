@@ -1,7 +1,22 @@
 import type { ReactNode } from "react";
+import { getImageProps } from "next/image";
 import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
 import { FogDrift } from "@/components/vermillion/atmosphere/fog-drift";
+import { publicAssetExists } from "@/lib/public-assets";
+
+/**
+ * Foto do hero pelo otimizador do Next (a mesma que a landing já usa):
+ * o original tem 1,3MB; 1x/2x cobrem o painel sem perder nitidez.
+ */
+const HERO_LAYER = (() => {
+  const { srcSet } = getImageProps({ src: "/hero.webp", alt: "", width: 1920, height: 1080, quality: 85 }).props;
+  const candidates = (srcSet ?? "").split(", ").map((c) => {
+    const [url, density] = c.split(" ");
+    return `url("${url}") ${density}`;
+  });
+  return candidates.length ? `image-set(${candidates.join(", ")})` : `url("/hero.webp")`;
+})();
 
 /**
  * Cena das telas de entrada (login, cadastro, senha, lista de espera):
@@ -29,7 +44,12 @@ export function AuthScene({
       <div aria-hidden="true" className="relative hidden overflow-hidden border-r border-border/60 lg:block">
         <div
           className="absolute inset-0 bg-cover bg-[position:88%_center] bg-no-repeat"
-          style={{ backgroundImage: `url("/backgrounds/${image}.webp"), url("/hero.webp")` }}
+          style={{
+            backgroundImage: [
+              ...(publicAssetExists(`/backgrounds/${image}.webp`) ? [`url("/backgrounds/${image}.webp")`] : []),
+              HERO_LAYER,
+            ].join(", "),
+          }}
         />
         <div
           className="absolute inset-0"

@@ -11,7 +11,7 @@ export function LocationSlide({ location, href }: { location: LocationCardData; 
     <Link href={href} className="location-view" prefetch={false}>
       <div className="location-cover">
         {location.coverUrl ? (
-          <Image src={location.coverUrl} alt="" fill unoptimized />
+          <Image src={location.coverUrl} alt="" fill quality={85} sizes="(max-width: 768px) 100vw, 50vw" />
         ) : (
           <span aria-hidden>{location.name.charAt(0)}</span>
         )}

@@ -43,7 +43,8 @@ export function PlaceGallery({ photos, name }: { photos: string[]; name: string 
             <a href={photos[selected]} target="_blank" rel="noreferrer"
               aria-label={`Abrir fotografia ${selected + 1} de ${name} em nova aba`}>
               {photos.map((src, index) => (
-                <Image key={src} src={src} alt={index === selected ? name : ""} fill unoptimized
+                <Image key={src} src={src} alt={index === selected ? name : ""} fill quality={85}
+                  sizes="(max-width: 1050px) 100vw, 45vw"
                   loading={index === 0 ? "eager" : "lazy"} data-active={index === selected} />
               ))}
             </a>
@@ -68,7 +69,7 @@ export function PlaceGallery({ photos, name }: { photos: string[]; name: string 
               <button type="button" key={src} aria-pressed={index === selected}
                 aria-label={`Mostrar fotografia ${index + 1} de ${photos.length}`}
                 onClick={() => setSelected(index)}>
-                <Image src={src} alt="" fill unoptimized />
+                <Image src={src} alt="" fill quality={85} sizes="160px" />
               </button>
             ))}
           </div>

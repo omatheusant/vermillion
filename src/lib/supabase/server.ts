@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
@@ -34,3 +35,16 @@ export async function createClient(darkgramProfile?: string, review = false) {
     },
   });
 }
+
+/**
+ * Usuário da requisição atual, validado uma única vez no Supabase Auth.
+ * `getUser()` é uma ida e volta de rede (~200ms); antes, uma mesma página
+ * chamava de 2 a 4 vezes (requireUser, GothicShell, PublicActions,
+ * Darkgram). O `cache` do React deduplica dentro de um render do servidor;
+ * em Server Actions e Route Handlers ele apenas executa normalmente.
+ */
+export const getRequestUser = cache(async () => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  return error ? null : data.user;
+});

@@ -3,6 +3,7 @@ import { readHandwriting } from "./handwriting";
 import { NightPage, CharacterPicker, Unavailable } from "@/components/vermillion/night-shell";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { myCharacter, queryNight } from "@/lib/night-server";
+import { getRequestUser } from "@/lib/supabase/server";
 import type { Entry } from "@/lib/night";
 import { Journal } from "./journal";
 import type { Category } from "./categories";
@@ -10,9 +11,7 @@ import "./diary.css";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ pc?: string }> }) {
   const { current, characters, supabase } = await myCharacter((await searchParams).pc);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getRequestUser();
   if (!user) return <Unavailable />;
   const [entries, groups, profile, visibility] = current
     ? await Promise.all([

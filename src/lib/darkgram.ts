@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { DEFAULT_CHRONICLE_SLUG } from "@/lib/characters";
 import { npcImageUrl } from "@/lib/npc-groups";
 import {
@@ -116,28 +116,30 @@ export interface DarkgramContext {
 }
 
 export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null> => {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createClient(), getRequestUser()]);
+  const auth = { user };
   if (!auth.user) return null;
 
-  const { data: chronicle } = await supabase.from("chronicles").select("id").eq("slug", DEFAULT_CHRONICLE_SLUG).maybeSingle();
-  if (!chronicle) return null;
-
-  const { data: membership } = await supabase
-    .from("chronicle_memberships")
-    .select("role")
-    .eq("chronicle_id", chronicle.id)
-    .eq("user_id", auth.user.id)
-    .maybeSingle();
+  // Vínculo (com o id da crônica, via join pelo slug) e personagens do
+  // usuário em paralelo — antes eram três consultas em fila.
+  const [{ data: membership }, { data: myCharacterRows }] = await Promise.all([
+    supabase
+      .from("chronicle_memberships")
+      .select("role, chronicle_id, chronicles!inner(slug)")
+      .eq("chronicles.slug", DEFAULT_CHRONICLE_SLUG)
+      .eq("user_id", auth.user.id)
+      .maybeSingle(),
+    supabase
+      .from("characters")
+      .select("id, name, status, chronicle_id, chronicles!inner(slug)")
+      .eq("chronicles.slug", DEFAULT_CHRONICLE_SLUG)
+      .eq("owner_id", auth.user.id)
+      .in("status", ["approved", "published"]),
+  ]);
   if (!membership) return null;
+  const chronicle = { id: membership.chronicle_id };
   const isStaff = membership.role === "storyteller" || membership.role === "admin";
-
-  const { data: myCharacters } = await supabase
-    .from("characters")
-    .select("id, name, status")
-    .eq("owner_id", auth.user.id)
-    .eq("chronicle_id", chronicle.id)
-    .in("status", ["approved", "published"]);
+  const myCharacters = (myCharacterRows ?? []).map(({ id, name, status }) => ({ id, name, status }));
   const activeCharacterIds = (myCharacters ?? []).map((c) => c.id);
 
   const [characterProfiles, npcProfiles] = await Promise.all([

@@ -35,17 +35,22 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getUser();
+  // getClaims refresca a sessão expirada (como getUser) e valida a
+  // assinatura do JWT localmente com a chave pública (ES256, JWKS em
+  // cache) — sem uma ida e volta ao Supabase Auth em toda requisição. A
+  // checagem forte de sessão continua no servidor (getRequestUser).
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = !!data?.claims?.sub;
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
 
-  if (isProtected && !data.user) {
+  if (isProtected && !signedIn) {
     const redirectUrl = new URL("/entrar", request.url);
     redirectUrl.searchParams.set("redirecionar_para", request.nextUrl.pathname);
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (request.nextUrl.pathname === "/" && data.user) {
+  if (request.nextUrl.pathname === "/" && signedIn) {
     return NextResponse.redirect(new URL("/app/personagens", request.url));
   }
 

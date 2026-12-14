@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { backdropUrl, resolveBackdrop } from "@/lib/page-backdrops";
+import { publicAssetExists } from "@/lib/public-assets";
 
 const VEIL = {
   showcase:
@@ -26,7 +27,15 @@ export function PageBackdrop() {
     <div aria-hidden="true" data-page-backdrop className="pointer-events-none fixed inset-0 -z-10">
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: backdrop.layers.map((n) => `url("${backdropUrl(n)}")`).join(", ") }}
+        style={{
+          // Só camadas cujo arquivo existe: arte ausente não vira um 404.
+          backgroundImage:
+            backdrop.layers
+              .map(backdropUrl)
+              .filter(publicAssetExists)
+              .map((u) => `url("${u}")`)
+              .join(", ") || undefined,
+        }}
       />
       <div className="absolute inset-0" style={{ background: VEIL[backdrop.tone] }} />
     </div>

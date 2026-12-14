@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { getCharacterPortraitSignedUrls } from "@/lib/portrait";
 import type { CharacterLineage, CharacterStatus, CharacterSummary } from "@/types/character";
 
@@ -7,12 +7,11 @@ export const DEFAULT_CHRONICLE_SLUG = "vermillion";
 
 /** Lança se não autenticado — só chamar em rotas já protegidas pelo middleware. */
 export async function requireUser() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
+  const [supabase, user] = await Promise.all([createClient(), getRequestUser()]);
+  if (!user) {
     throw new Error("Usuário não autenticado.");
   }
-  return { supabase, user: data.user };
+  return { supabase, user };
 }
 
 export async function getDefaultChronicleId(supabase: Awaited<ReturnType<typeof createClient>>) {

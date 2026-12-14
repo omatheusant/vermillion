@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import { getImageProps } from "next/image";
+import { publicAssetExists } from "@/lib/public-assets";
 import { cn } from "@/lib/utils";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 
@@ -17,6 +19,7 @@ export function FeatureImage({
   imageClassName,
   position = "center",
   hoverSrc,
+  displayWidth,
   children,
 }: {
   src: string;
@@ -34,8 +37,16 @@ export function FeatureImage({
    * classe `group` (ex.: a versão vampírica de um NPC).
    */
   hoverSrc?: string | null;
+  /**
+   * Largura (px CSS) em que a arte aparece. Quando informada, a imagem
+   * passa pelo otimizador do Next (redimensionada para ~2x essa largura,
+   * em WebP) em vez de baixar o original — use em listas longas.
+   */
+  displayWidth?: number;
   children?: ReactNode;
 }) {
+  const art = optimize(src, displayWidth);
+  const hoverArt = hoverSrc ? optimize(hoverSrc, displayWidth) : null;
   return (
     <div
       className={cn(
@@ -67,13 +78,13 @@ export function FeatureImage({
           "absolute inset-0 bg-cover bg-no-repeat transition-transform duration-700 [transition-timing-function:var(--ease-out)]",
           imageClassName
         )}
-        style={{ backgroundImage: src ? `url("${src}")` : undefined, backgroundPosition: position }}
+        style={{ backgroundImage: art ? `url("${art}")` : undefined, backgroundPosition: position }}
       />
-      {hoverSrc ? (
+      {hoverArt ? (
         <div
           aria-hidden="true"
           className="absolute inset-0 scale-[1.06] bg-cover bg-no-repeat opacity-0 blur-[3px] transition-[opacity,transform,filter] duration-500 [transition-timing-function:var(--ease-out)] group-hover:scale-100 group-hover:opacity-100 group-hover:blur-none group-focus-visible:scale-100 group-focus-visible:opacity-100 group-focus-visible:blur-none group-focus-within:scale-100 group-focus-within:opacity-100 group-focus-within:blur-none motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-opacity motion-reduce:duration-200"
-          style={{ backgroundImage: `url("${hoverSrc}")`, backgroundPosition: position }}
+          style={{ backgroundImage: `url("${hoverArt}")`, backgroundPosition: position }}
         />
       ) : null}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/70 to-transparent" />
@@ -81,4 +92,12 @@ export function FeatureImage({
       {children ? <div className="relative h-full">{children}</div> : null}
     </div>
   );
+}
+
+/** URL do otimizador de imagens do Next para a largura pedida (2x). */
+function optimize(src: string, displayWidth?: number) {
+  // Arte opcional ainda não adicionada: placeholder sem pedir um 404.
+  if (!publicAssetExists(src)) return "";
+  if (!displayWidth) return src;
+  return getImageProps({ src, alt: "", width: displayWidth, height: displayWidth, quality: 85 }).props.src;
 }

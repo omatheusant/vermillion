@@ -54,12 +54,12 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
                 aria-label={alternate ? `Retrato de ${npc.name}. Passe o mouse ou toque para ver a face vampírica.` : undefined}
               >
                 {portrait ? (
-                  <Image src={portrait} alt={`Retrato de ${npc.name}`} fill unoptimized loading="eager" />
+                  <Image src={portrait} alt={`Retrato de ${npc.name}`} fill quality={85} sizes="(max-width: 1050px) 100vw, 45vw" loading="eager" />
                 ) : (
                   <span aria-hidden>{npc.name.charAt(0)}</span>
                 )}
                 {alternate && (
-                  <Image className="npc-alternate" src={alternate} alt={`Face vampírica de ${npc.name}`} fill unoptimized />
+                  <Image className="npc-alternate" src={alternate} alt={`Face vampírica de ${npc.name}`} fill quality={85} sizes="(max-width: 1050px) 100vw, 45vw" />
                 )}
                 <div className="portrait-light" aria-hidden />
               </div>
@@ -71,7 +71,7 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
                 {npc.galleryUrls.map((url, i) => (
                   <li key={url}>
                     <a href={url} target="_blank" rel="noreferrer" aria-label={`Abrir imagem ${i + 2} de ${npc.name}`}>
-                      <Image src={url} alt="" width={160} height={160} unoptimized />
+                      <Image src={url} alt="" width={160} height={160} quality={85} />
                     </a>
                   </li>
                 ))}

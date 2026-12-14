@@ -44,17 +44,12 @@ export async function requireCouncilStaff() {
 export const isCouncilStaff = cache(async (): Promise<boolean> => {
   try {
     const { supabase, user } = await requireUser();
-    const { data: chronicle } = await supabase
-      .from("chronicles")
-      .select("id")
-      .eq("slug", DEFAULT_CHRONICLE_SLUG)
-      .maybeSingle();
-    if (!chronicle) return false;
-
+    // Uma consulta só (join pelo slug) em vez de crônica → vínculo em
+    // fila: roda no topo de toda página logada.
     const { data: membership } = await supabase
       .from("chronicle_memberships")
-      .select("role")
-      .eq("chronicle_id", chronicle.id)
+      .select("role, chronicles!inner(slug)")
+      .eq("chronicles.slug", DEFAULT_CHRONICLE_SLUG)
       .eq("user_id", user.id)
       .maybeSingle();
     return membership?.role === "storyteller" || membership?.role === "admin";

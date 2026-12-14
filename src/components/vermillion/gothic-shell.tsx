@@ -7,7 +7,7 @@ import { PageBackdrop } from "@/components/vermillion/page-backdrop";
 import { PublicActions } from "@/components/vermillion/shell/public-actions";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { APP_NAV, DISCORD_INVITE_URL, PUBLIC_NAV, type SiteNavItem } from "@/lib/site-nav";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestUser } from "@/lib/supabase/server";
 
 export type GothicShellNavItem = SiteNavItem;
 
@@ -43,10 +43,7 @@ export async function GothicShell({
   let resolvedHome = homeHref;
 
   if (!navItems && !bare) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getRequestUser();
     if (user) {
       resolvedNav = APP_NAV;
       resolvedActions = actions ?? <AccountActions />;
