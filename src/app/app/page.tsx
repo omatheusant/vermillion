@@ -1,9 +1,9 @@
-import { CommunicationBadge } from "./mensagens/badge";
+import { CommunicationLink } from "./mensagens/badge";
 import { queryNight } from "@/lib/night-server";
 import { Whispers } from "./whispers";
 import { Laws } from "./laws";
 import Link from "next/link";
-import { ChevronRight, ExternalLink, Mail, NotebookPen, UsersRound } from "lucide-react";
+import { ChevronRight, ExternalLink, NotebookPen, UsersRound } from "lucide-react";
 import { APP_NAV, DISCORD_INVITE_URL } from "@/lib/site-nav";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { CharacterRoster } from "@/components/vermillion/character-roster";
@@ -44,7 +44,6 @@ function PersonalPanel({ unread, pcs }: { unread: number; pcs: string[] }) {
   const items = [
     { title: "Vínculos", href: "/app/vinculos", Icon: UsersRound },
     { title: "Anotações pessoais", href: "/app/anotacoes", Icon: NotebookPen },
-    { title: "Mensagens", href: "/app/mensagens", Icon: Mail },
   ];
 
   return (
@@ -55,11 +54,11 @@ function PersonalPanel({ unread, pcs }: { unread: number; pcs: string[] }) {
             <Link href={href}>
               <Icon aria-hidden />
               {title}
-              {href === "/app/mensagens" && <CommunicationBadge initial={unread} pcs={pcs} />}
               <ChevronRight aria-hidden />
             </Link>
           </li>
         ))}
+        <li><CommunicationLink initial={unread} pcs={pcs} /></li>
       </ul>
     </aside>
   );

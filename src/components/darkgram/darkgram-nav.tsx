@@ -12,7 +12,7 @@ export function DarkgramNav({ profileHref, canPost }: { profileHref: string | nu
     { href: "/app/darkgram", label: "Feed", icon: Home, active: pathname === "/app/darkgram" },
     { href: "/app/darkgram/explorar", label: "Explorar", icon: Compass, active: pathname.startsWith("/app/darkgram/explorar") },
     ...(canPost
-      ? [{ href: "/app/darkgram/novo", label: "Novo post", icon: PlusSquare, active: pathname.startsWith("/app/darkgram/novo") }]
+      ? [{ href: "/app/darkgram/novo", label: "Nova postagem", icon: PlusSquare, active: pathname.startsWith("/app/darkgram/novo") }]
       : []),
     {
       href: profileHref ?? "/app/darkgram/perfil",

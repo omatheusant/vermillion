@@ -107,6 +107,30 @@ describe("Isolamento da crônica", () => {
     await call(a, "bonds.unlink", data);
     expect(JSON.stringify(await call(a, "bonds.list", { pc }))).not.toContain("Confidente");
   });
+  it("diário público exige autorização do dono e personagem publicado", async () => {
+    const task = "journal_visibility.";
+    const id = uid(995);
+    await call(a, "journal.save", { pc, id, title: "Dia", body: "Texto", pinned: true, category: "", revision: 0 });
+    expect(await call("", task + "read", { pc })).toBeNull();
+    await expect(call(admin, task + "publish", { pc })).rejects.toThrow();
+    await call(a, task + "publish", { pc });
+    await db.exec("set role anon");
+    expect(await call("", task + "read", { pc })).toEqual([
+      { title: "Dia", body: "Texto", created: expect.any(String) },
+    ]);
+    await db.exec("set role authenticated");
+    expect(await call(b, task + "read", { pc: other })).toBeNull();
+    await db.exec("reset role");
+    await db.query("update characters set visibility='private' where id=$1", [pc]);
+    await db.exec("set role authenticated");
+    expect(await call(b, task + "read", { pc })).toBeNull();
+    await db.exec("reset role");
+    await db.query("update characters set visibility='public' where id=$1", [pc]);
+    await db.exec("set role authenticated");
+    await call(a, task + "hide", { pc });
+    expect(await call(b, task + "read", { pc })).toBeNull();
+    await call(a, "journal.delete", { pc, id, revision: 1 });
+  });
   it("o diário não tem exceção para staff nem sobrescreve revisões", async () => {
     const data = { id: note, pc, title: "", category: "", body: "Texto", pinned: true, revision: 0 };
     await call(a, "journal.save", data);
@@ -153,6 +177,33 @@ describe("Isolamento da crônica", () => {
   it("limita o envio por autor", async () => {
     for (let i = 0; i < 24; i++) await call(outsider, "mail.send", { pc: third, target: pc, body: "Olá" });
     await expect(call(outsider, "mail.send", { pc: third, target: pc, body: "Excesso" })).rejects.toThrow();
+  });
+});
+
+describe("Categorias do diário", () => {
+  it("organiza categorias privadas sem apagar o texto e protege revisões antigas", async () => {
+    const data = {
+      pc,
+      id: uid(153),
+      title: "Noite",
+      body: "Memória",
+      category: "Sonhos",
+      pinned: true,
+      revision: 0,
+    };
+    const category = (op: string, extra = {}) => call(a, "journal_categories." + op, { pc, ...extra });
+    await category("create", { name: "Sonhos", icon: "Moon" });
+    await category("create", { name: "Planos", icon: "Star" });
+    await call(a, "journal.save", data);
+    for (const user of [admin, b, narrator])
+      await expect(call(user, "journal_categories.list", { pc })).rejects.toThrow();
+    expect(await category("up", { original: "Planos" })).toMatchObject([{ name: "Planos" }, { name: "Sonhos" }]);
+    await category("rename", { original: "Sonhos", name: "Ecos", icon: "Feather" });
+    expect(await call(a, "journal.list", { pc })).toMatchObject([{ category: "Ecos", revision: 2 }]);
+    await expect(call(a, "journal.save", { ...data, revision: 1 })).rejects.toThrow();
+    await category("delete", { original: "Ecos" });
+    expect(await call(a, "journal.list", { pc })).toMatchObject([{ category: "", pinned: true, body: "Memória" }]);
+    expect(await category("list")).toEqual([{ name: "Planos", icon: "Star" }]);
   });
 });
 

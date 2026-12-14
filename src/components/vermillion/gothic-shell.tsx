@@ -1,3 +1,4 @@
+import { RouteFade } from "./page-transition";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { VermillionWordmark } from "@/components/vermillion/vermillion-wordmark";
@@ -65,6 +66,7 @@ export async function GothicShell({
       <SiteHeader navItems={resolvedNav} actions={resolvedActions} homeHref={resolvedHome} />
 
       <main id="conteudo" className="relative flex-1 pt-[var(--header-height)]">
+        <RouteFade />
         {children}
       </main>
 

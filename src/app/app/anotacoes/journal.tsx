@@ -1,68 +1,40 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bold, Italic, Underline, Heading, List, Quote, Minus } from "lucide-react";
-import { dateText, type Entry } from "@/lib/night";
+import { Feather, BookOpen, Star, Search } from "lucide-react";
+import type { Entry } from "@/lib/night";
 import { changeNight } from "@/lib/night-actions";
+import { Categories, type Category } from "./categories";
+import { usePen } from "./pen";
+import type { Handwriting } from "./handwriting";
+import { DiaryVisibility, type Visibility } from "./visibility";
+import { Book } from "./book";
+import { searchText, sound } from "./ink";
 
-function inline(line: string) {
-  return line.split(/(\*\*[^*]+\*\*|_[^_]+_|\+\+[^+]+\+\+)/g).map((s, i) => {
-    if (i % 2 === 0) return s;
-    if (s.startsWith("**")) return <strong key={i}>{s.slice(2, -2)}</strong>;
-    if (s.startsWith("++")) return <u key={i}>{s.slice(2, -2)}</u>;
-    return <em key={i}>{s.slice(1, -1)}</em>;
-  });
-}
-// Todo o conteúdo é texto escapado pelo React, sem HTML ou URLs executáveis.
-export function Preview({ body }: { body: string }) {
-  return (
-    <article className="whitespace-pre-wrap leading-7 min-h-72">
-      {body.split("\n").map((line, i) => {
-        if (line === "---") return <hr key={i} className="my-4" />;
-        if (line.startsWith("# "))
-          return (
-            <h3 key={i} className="text-xl my-3">
-              {inline(line.slice(2))}
-            </h3>
-          );
-        if (line.startsWith("- "))
-          return (
-            <ul key={i} className="list-disc pl-5">
-              <li>{inline(line.slice(2))}</li>
-            </ul>
-          );
-        if (line.startsWith("> "))
-          return (
-            <blockquote key={i} className="border-l pl-4">
-              {inline(line.slice(2))}
-            </blockquote>
-          );
-        return (
-          <p key={i}>
-            {inline(line) || null}
-            {!line && <br />}
-          </p>
-        );
-      })}
-    </article>
-  );
-}
-const marks = [
-  ["Negrito", Bold, "**", "**"],
-  ["Itálico", Italic, "_", "_"],
-  ["Sublinhado", Underline, "++", "++"],
-  ["Título", Heading, "# ", ""],
-  ["Lista", List, "- ", ""],
-  ["Citação", Quote, "> ", ""],
-  ["Divisória", Minus, "\n---\n", ""],
-] as const;
-export function Journal({ pc, initial }: { pc: string; initial: Entry[] }) {
+export function Journal({
+  pc,
+  visibility,
+  initial,
+  categories,
+  handwriting,
+}: {
+  pc: string;
+  visibility: Visibility | null;
+  initial: Entry[];
+  categories: Category[] | null;
+  handwriting: Handwriting;
+}) {
+  const pen = usePen(pc, handwriting);
+  const [groups, setGroups] = useState(categories ?? []);
+  const [filter, select] = useState<string | null>(null);
+  const [favorites, onlyStars] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [items, setItems] = useState(initial);
   const [active, setActive] = useState(initial[0]?.id);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"created_at" | "updated_at">("updated_at");
-  const [preview, setPreview] = useState(false);
+
   const [state, setState] = useState<"saved" | "dirty" | "saving" | "error" | "deleting">("saved");
-  const text = useRef<HTMLTextAreaElement>(null);
+
   const current = items.find((x) => x.id === active);
   const dirty = useRef<Entry | null>(null);
   const running = useRef(false);
@@ -120,15 +92,17 @@ export function Journal({ pc, initial }: { pc: string; initial: Entry[] }) {
       id: crypto.randomUUID(),
       title: "",
       body: "",
-      category: "",
+      category: filter ?? "",
       pinned: false,
       created_at: now,
       updated_at: now,
       revision: 0,
     };
+    sound(true);
     setActive(entry.id);
     setPreview(false);
     setSearch("");
+    onlyStars(false);
     update(entry);
   }
   async function remove() {
@@ -139,6 +113,7 @@ export function Journal({ pc, initial }: { pc: string; initial: Entry[] }) {
         throw Error();
       const next = items.filter((e) => e.id !== active);
       setItems(next);
+      setPreview(false);
       setActive(next[0]?.id);
     } catch {
       alert("Não foi possível excluir. Atualize a página.");
@@ -146,137 +121,142 @@ export function Journal({ pc, initial }: { pc: string; initial: Entry[] }) {
       setState("saved");
     }
   }
-  function insert(before: string, after: string) {
-    const editor = text.current;
-    if (!editor || !current) return;
-    const { selectionStart: start, selectionEnd: end, value } = editor;
-    const prefix = !after && start > 0 && value[start - 1] !== "\n" ? "\n" + before : before;
-    editor.setRangeText(prefix + value.slice(start, end) + after, start, end);
-    editor.focus();
-    editor.setSelectionRange(start + prefix.length, end + prefix.length);
-    update({ ...current, body: editor.value });
-  }
+  const counts = new Map<string, number>();
+  for (const item of items) if (item.category) counts.set(item.category, 1 + (counts.get(item.category) ?? 0));
+  const all = [
+    ...groups,
+    ...Array.from(counts.keys())
+      .filter((n) => !groups.some((g) => g.name === n))
+      .map((name) => ({ name, icon: "Feather" })),
+  ];
   const visible = items
-    .filter((x) => [x.title, x.body, x.category].join(" ").toLowerCase().includes(search.toLowerCase()))
+    .filter(
+      (e) =>
+        (!favorites || e.pinned) &&
+        (!filter || e.category === filter) &&
+        (!search ||
+          [e.title, e.category, searchText(e.body)].join(" ").toLowerCase().includes(search.toLowerCase())),
+    )
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b[sort].localeCompare(a[sort]));
+  function changed(groups: Category[], from: string, to: string) {
+    setGroups(groups);
+    if (from && from !== to) {
+      setItems((list) =>
+        list.map((e) => (e.category === from ? { ...e, category: to, revision: e.revision + 1 } : e)),
+      );
+      if (filter === from) select(to || null);
+    }
+  }
+  function filterBy(name: string | null, stars = false) {
+    select(name);
+    onlyStars(stars);
+  }
   return (
-    <div className="split reader">
-      <aside className="stack panel silver-frame">
-        <button type="button" disabled={busy} onClick={create}>
-          Nova anotação
+    <div className="diary-desk">
+      <aside className="silver-frame">
+        <button className="diary-new" disabled={busy} onClick={create}>
+          <Feather /> Nova anotação
         </button>
-        <input
-          placeholder="Pesquisar no diário"
-          aria-label="Pesquisar no diário"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <DiaryVisibility key={pc} pc={pc} initial={visibility} />
+        <label className="diary-search">
+          <Search />
+          <input
+            aria-label="Pesquisar no diário"
+            placeholder="Pesquisar no diário"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <h2>Categorias</h2>
+        <button aria-pressed={!filter && !favorites} onClick={() => filterBy(null)}>
+          <BookOpen />
+          Todas as anotações<small>({items.length})</small>
+        </button>
+        <button aria-pressed={favorites} onClick={() => filterBy(null, true)}>
+          <Star />
+          Favoritas<small>({items.filter((e) => e.pinned).length})</small>
+        </button>
+        <fieldset disabled={busy}>
+          <Categories
+            pc={pc}
+            available={categories !== null}
+            groups={all}
+            counts={counts}
+            active={filter}
+            select={filterBy}
+            changed={changed}
+          />
+        </fieldset>
+        <h2>Minhas anotações</h2>
         <select
-          aria-label="Ordenar por data"
           value={sort}
+          aria-label="Ordenar por data"
           onChange={(e) => setSort(e.target.value === "created_at" ? "created_at" : "updated_at")}
         >
           <option value="updated_at">Últimas alterações</option>
-          <option value="created_at">Criação mais recente</option>
+          <option value="created_at">Data de criação</option>
         </select>
-        <div className="stack max-h-80 overflow-y-auto">
-          {visible.map((e) => (
-            <button
-              className="text-left"
-              key={e.id}
-              disabled={busy}
-              aria-pressed={active === e.id}
-              onClick={() => {
-                setActive(e.id);
-                setPreview(false);
-              }}
-            >
-              {e.pinned ? "◆ " : ""}
-              {e.title || e.body.slice(0, 45) || "Sem título"}
-              <small className="block mt-1">
-                {e.category} · {dateText(e[sort])}
-              </small>
-            </button>
-          ))}
-        </div>
+        {visible.map((e) => (
+          <button
+            key={e.id}
+            className="diary-entry"
+            aria-pressed={active === e.id}
+            disabled={busy && active !== e.id}
+            onClick={() => {
+              if (active !== e.id) sound(true);
+              setActive(e.id);
+              setPreview(false);
+            }}
+          >
+            <span>
+              {e.title || "Sem título"}
+              <time>{new Date(e.created_at).toLocaleDateString("pt-BR", { dateStyle: "long" })}</time>
+            </span>
+            <Star fill={e.pinned ? "currentColor" : "none"} />
+          </button>
+        ))}
+        {!visible.length && (
+          <small>{items.length ? "Nenhuma anotação encontrada." : "Seu diário está em branco."}</small>
+        )}
       </aside>
-      {current ? (
-        <section
-          className="stack silver-frame panel"
-          key={current.id}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) void flush();
-          }}
-        >
-          <fieldset className="stack" disabled={state === "deleting"}>
-            <input
-              aria-label="Título opcional"
-              placeholder="Título opcional"
-              maxLength={160}
-              value={current.title}
-              onChange={(e) => update({ ...current, title: e.target.value })}
-            />
-            <input
-              aria-label="Categoria opcional"
-              placeholder="Categoria opcional"
-              list="categories"
-              maxLength={80}
-              value={current.category}
-              onChange={(e) => update({ ...current, category: e.target.value })}
-            />
-            <datalist id="categories">
-              {Array.from(new Set(items.map((x) => x.category).filter(Boolean))).map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </datalist>
-            <div className="tools">
-              {!preview &&
-                marks.map(([name, Icon, a, b]) => (
-                  <button key={name} aria-label={name} title={name} onClick={() => insert(a, b)}>
-                    <Icon size={15} />
-                  </button>
-                ))}
-              <button onClick={() => setPreview(!preview)}>{preview ? "Escrever" : "Visualizar"}</button>
-            </div>
-            {preview ? (
-              <Preview body={current.body} />
-            ) : (
-              <textarea
-                ref={text}
-                aria-label="Texto da anotação"
-                placeholder="Escreva livremente…"
-                rows={14}
-                maxLength={100000}
-                value={current.body}
-                onChange={(e) => update({ ...current, body: e.target.value })}
-              />
-            )}
-            <div className="tools">
-              <button
-                aria-pressed={current.pinned}
-                onClick={() => update({ ...current, pinned: !current.pinned })}
-              >
-                {current.pinned ? "Desafixar" : "Fixar"}
-              </button>
-              <button disabled={busy} onClick={remove}>
-                Excluir
-              </button>
-              <span role="status" className="muted">
-                {state === "error"
-                  ? "Falha ou versão desatualizada. Copie o texto antes de recarregar."
-                  : state === "saved"
-                    ? "Salvo"
-                    : state === "deleting"
-                      ? "Excluindo…"
-                      : "Salvando…"}
-              </span>
-              {state === "error" && <button onClick={() => void flush()}>Tentar novamente</button>}
-            </div>
-          </fieldset>
-        </section>
-      ) : (
-        <p className="narrative text-xl">Abra uma anotação ou comece seu diário.</p>
-      )}
+      <div className="diary-work" style={pen.style}>
+        {!current && <div className="diary-tools">{pen.button}</div>}
+        {pen.panel}
+        {pen.error}
+        {current ? (
+          <Book
+            key={current.id}
+            entry={current}
+            pen={pen.button}
+            handwriting={pen.value}
+            groups={all}
+            update={update}
+            remove={remove}
+            busy={busy}
+            disabled={state === "deleting"}
+            preview={preview}
+            toggle={() => setPreview(!preview)}
+          />
+        ) : (
+          <div className="diary-book">
+            <button className="diary-start" onClick={create}>
+              Começar a escrever…
+            </button>
+          </div>
+        )}
+        {current && (
+          <div className="diary-save" role="status">
+            {state === "error"
+              ? "Não foi possível salvar. Confira a conexão ou copie o texto antes de recarregar."
+              : state === "saved"
+                ? "Salvo"
+                : state === "deleting"
+                  ? "Excluindo…"
+                  : "Salvando…"}
+            {state === "error" && <button onClick={() => void flush()}>Tentar novamente</button>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

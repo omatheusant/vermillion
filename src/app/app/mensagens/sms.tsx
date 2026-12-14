@@ -418,7 +418,7 @@ export function Sms({ s }: { s: Session }) {
         <div className="cr">
           <h2>Conversas</h2>
           <button aria-label="Nova mensagem" title="Nova mensagem" onClick={() => show("Nova mensagem")}>
-            <SquarePen />
+            <SquarePen /> Nova mensagem
           </button>
           <button onClick={() => show("Novo grupo")}>Novo grupo</button>
         </div>

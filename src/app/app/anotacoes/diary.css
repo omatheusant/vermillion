@@ -1,0 +1,473 @@
+#conteudo:has(.diary-desk) {
+  isolation: isolate;
+  background: #000;
+}
+.folio:has(.diary-desk) {
+  width: min(95%, 1360px);
+  padding: clamp(1.4rem, 3vw, 3rem) 0 2.3rem;
+}
+.folio:has(.diary-desk) > h1 {
+  font:
+    400 clamp(1.16rem, 1.5vw, 1.6rem) Georgia,
+    serif;
+  letter-spacing: 0.18em;
+}
+.folio:has(.diary-desk) > [data-divider] {
+  margin: 0.7rem auto 0.25rem;
+  width: 83%;
+}
+.diary .altar-atmosphere {
+  opacity: 0.82;
+}
+.diary-desk {
+  display: grid;
+  grid-template-columns: clamp(15.6rem, 23%, 19rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.diary-desk aside {
+  min-width: 0;
+  margin-top: 3.25rem;
+  background: linear-gradient(150deg, #260507cc, #060304ed 45%, #1d0507db);
+  border-color: #927776;
+  padding: 1.15rem 1.25rem;
+  max-height: max(32rem, 40vw);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #731428 #110104;
+  color: #f6ede6;
+  font-size: 0.87rem;
+}
+.diary-desk svg {
+  width: 1.03rem;
+  height: 1.03rem;
+  flex: none;
+  stroke-width: 1.5;
+}
+.folio .diary-desk button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.42rem;
+  border: 1px solid #91827d;
+  border-radius: 0.32rem;
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+  line-height: 1.2;
+  background: #06020366;
+}
+.diary-desk :is(input, select) {
+  font: inherit;
+}
+.diary-desk .diary-search {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin: 0.75rem 0;
+}
+.diary-search svg {
+  position: absolute;
+  left: 0.65rem;
+}
+.folio .diary-desk :is(.diary-search input, select, form input) {
+  background: #0c0909b3;
+  font-size: 0.78rem;
+  padding: 0.45rem;
+  border-color: #725957;
+}
+.folio .diary-desk .diary-search input {
+  padding-left: 2.1rem;
+}
+.diary-desk aside h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font:
+    400 0.85rem Georgia,
+    serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 1.1rem 0 0.64rem;
+}
+.diary-desk aside h2:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #a8988a, transparent);
+}
+.diary-desk :is(fieldset, form) {
+  min-width: 0;
+}
+.diary-category,
+.diary-desk form > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.diary-category > button:first-child {
+  flex: 1;
+}
+.folio .diary-desk aside button {
+  background: transparent;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+.folio .diary-desk :is(aside > button, .diary-category > button:first-child) {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.folio .diary-desk aside button.diary-new {
+  justify-content: center;
+  font:
+    1.04rem Georgia,
+    serif;
+  min-height: 2.65rem;
+}
+.folio .diary-desk button:is(.diary-new, [aria-pressed="true"], :enabled:hover) {
+  border-color: #bd3344;
+  background: linear-gradient(105deg, #540009b8, #180207c2);
+  box-shadow: inset 0 0 0.9rem #a900162b;
+}
+.diary-desk button small,
+.diary-entry svg {
+  margin-left: auto;
+}
+.diary-desk aside small {
+  color: #dfccc8;
+}
+.diary-desk .diary-entry span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folio .diary-desk aside .diary-entry {
+  margin-top: 0.42rem;
+  padding: 0.45rem 0.7rem;
+  border-color: #624a46;
+  font:
+    1rem Georgia,
+    serif;
+}
+.diary-entry time {
+  display: block;
+  font: 400 0.67rem var(--dashboard-sans);
+  margin-top: 0.22rem;
+  color: #e2cecb;
+}
+.diary-desk .diary-add {
+  font-style: italic;
+}
+.diary-work {
+  container-type: inline-size;
+  min-width: 0;
+  position: relative;
+}
+.diary-tools,
+.diary-turn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.4rem 3%;
+  min-height: 3.25rem;
+  font-size: 0.78rem;
+}
+.folio .diary-tools select {
+  width: auto;
+  max-width: 36%;
+  margin-right: auto;
+}
+.diary-turn {
+  justify-content: center;
+  min-height: 2.75rem;
+}
+.diary-save {
+  font-size: 0.77rem;
+  text-align: right;
+  color: #d5c6c3;
+  padding: 0 3%;
+}
+.diary-book {
+  width: 100%;
+  aspect-ratio: 1706/922;
+  position: relative;
+  background: url(/dashboard/diario.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 19px #000b);
+  color: #36190f;
+  --step: calc(clamp(22px, 3.08cqw, 34px) * var(--ink-scale));
+  --width: 78%;
+  --gap: 14cqw;
+  --offset: 11%;
+  --top: 25%;
+  --depth: 32cqw;
+}
+.folio .diary-book input,
+.folio .diary-book .diary-start {
+  position: absolute;
+  left: 14%;
+  top: 12%;
+  width: 32%;
+  padding: 0 0.35rem;
+  font:
+    400 clamp(27px, 4.45cqw, 50px)/1.48 var(--diary-title),
+    cursive;
+  text-overflow: ellipsis;
+  color: var(--ink-color);
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-bottom: 1px solid #62251066;
+  border-radius: 0;
+}
+.folio .diary-book .diary-start {
+  top: 37%;
+  font-size: 3.3cqw;
+}
+.diary-book time {
+  position: absolute;
+  top: 12%;
+  right: 15%;
+  font:
+    500 clamp(15px, 2.25cqw, 25px) var(--diary-ink),
+    cursive;
+}
+.diary-book input::placeholder {
+  color: #57352999;
+}
+.diary-ink,
+.diary-lines {
+  position: absolute;
+  left: var(--offset);
+  top: var(--top);
+  width: var(--width);
+  height: var(--depth);
+  height: round(down, var(--depth), var(--step));
+}
+.diary-lines {
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--step) - 1px),
+    #7d422e38 calc(var(--step) - 1px) var(--step)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(50% - var(--gap) / 2),
+    transparent calc(50% - var(--gap) / 2) calc(50% + var(--gap) / 2),
+    #000 calc(50% + var(--gap) / 2)
+  );
+}
+.diary-ink {
+  column-count: 2;
+  column-gap: var(--gap);
+  column-fill: auto;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  caret-color: #470900;
+  font:
+    500 calc(clamp(18px, 2.46cqw, 28px) * var(--ink-scale))/var(--step) var(--writing),
+    cursive;
+  color: var(--ink-color);
+  orphans: 1;
+  widows: 1;
+}
+.diary-ink :is(p, div, ul, ol, li, h3, blockquote) {
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.diary-ink :is(h3, b, strong) {
+  font-weight: 700;
+}
+.diary-ink blockquote {
+  padding-left: 0.6em;
+  border-left: 2px solid #613a26;
+}
+.diary-ink ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.diary-ink img {
+  display: block;
+  height: calc(4 * var(--step));
+  max-width: 100%;
+  object-fit: contain;
+  break-inside: avoid;
+}
+.diary-ink [data-turn] {
+  break-before: column;
+  height: 0;
+}
+.diary-book ::selection {
+  background: #a3383040;
+  color: #2b0804;
+}
+.folio .diary-book :focus-visible {
+  outline: 1px dotted #57130680;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diary-book {
+    animation: diary-open 0.38s ease-out;
+  }
+  @keyframes diary-open {
+    from {
+      transform: perspective(900px) rotateY(-6deg);
+      opacity: 0.45;
+    }
+  }
+}
+@media (max-width: 1050px) {
+  .diary-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diary-desk aside {
+    margin-top: 1rem;
+    max-height: 14rem;
+    padding: 1rem;
+  }
+  .diary-work {
+    grid-row: 1;
+  }
+}
+@container (max-width:680px) {
+  .diary-book {
+    aspect-ratio: 853/922;
+    background-position: left center;
+    background-size: 200% 100%;
+    --step: calc(clamp(23px, 6.25cqw, 34px) * var(--ink-scale));
+    --width: 68%;
+    --gap: 0px;
+    --offset: 22%;
+    --top: 27%;
+    --depth: 60cqw;
+  }
+  .diary-ink {
+    column-count: 1;
+    font-size: calc(clamp(19px, 5cqw, 27px) * var(--ink-scale));
+  }
+  .diary-lines {
+    mask-image: none;
+  }
+  .folio .diary-book input,
+  .folio .diary-book .diary-start {
+    width: 65%;
+    left: 26%;
+    top: 13%;
+    font-size: 8.3cqw;
+  }
+  .folio .diary-book .diary-start {
+    top: 35%;
+    font-size: 7cqw;
+  }
+  .diary-book time {
+    top: 7%;
+    right: 10%;
+    font-size: 4.4cqw;
+  }
+  .diary-tools {
+    justify-content: center;
+    gap: 0.3rem;
+  }
+  .folio .diary-tools select {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.folio .diary-tools button[aria-expanded="true"] {
+  background: #570019;
+  border-color: #c26d74;
+}
+.diary-work .diary-pen {
+  position: absolute;
+  z-index: 4;
+  right: 3%;
+  top: 3.2rem;
+  width: min(94%, 21rem);
+  max-height: 75svh;
+  overflow: auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.2rem;
+  background: linear-gradient(140deg, #29050c, #0b0305 55%, #210107);
+  border-color: #947474;
+  box-shadow: 0 12px 34px #000b;
+  font-size: 0.82rem;
+}
+.diary-pen > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.diary-pen strong {
+  font:
+    1.16rem Georgia,
+    serif;
+}
+.diary-pen p {
+  background: linear-gradient(115deg, #edd2ae, #f6e4ca, #e5c5a1);
+  color: var(--ink-color);
+  border-radius: 0.3rem;
+  padding: 0.7rem 0.9rem;
+  font:
+    500 calc(1.35rem * var(--ink-scale))/1.38 var(--writing),
+    cursive;
+}
+.folio .diary-pen input[type="range"] {
+  accent-color: #b31838;
+  padding: 0;
+  cursor: pointer;
+}
+.diary-pen fieldset {
+  display: flex;
+  gap: 0.65rem;
+}
+.diary-pen legend {
+  margin-bottom: 0.45rem;
+}
+.folio .diary-pen fieldset button {
+  border-radius: 50%;
+  border: 1px solid #ad9393;
+  background-image: none;
+}
+.folio .diary-pen fieldset button[aria-pressed="true"] {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
+@container (max-width:680px) {
+  .diary-work .diary-pen {
+    top: 5rem;
+  }
+}
+
+.folio .diary-desk button.diary-customize {
+  background: linear-gradient(#650b1a, #34050e);
+  border-color: #ca6e65;
+  color: #fff0db;
+}
+.diary-leaf {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  inset: 5% 6% 6% 50%;
+  transform-origin: left center;
+  opacity: 0;
+  border-radius: 2% 5% 4% 1%;
+  background: linear-gradient(90deg,#33120466,transparent 21%,#fff2cf33 80%,#48201133),
+    url(/dashboard/diario.webp) 88% center / 235% 114%;
+  box-shadow: 6px 6px 20px #230c0977;
+}
+@container (max-width:680px) {
+  .diary-leaf { left: 13%; transform-origin: left; }
+  .diary-book { overflow: clip; }
+}
