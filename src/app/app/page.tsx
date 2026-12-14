@@ -1,3 +1,4 @@
+import { CommunicationBadge } from "./mensagens/badge";
 import { queryNight } from "@/lib/night-server";
 import { Whispers } from "./whispers";
 import { Laws } from "./laws";
@@ -39,7 +40,7 @@ function SheetCard({ character }: { character: CharacterSummary }) {
   );
 }
 
-function PersonalPanel({ unread }: { unread: number }) {
+function PersonalPanel({ unread, pcs }: { unread: number; pcs: string[] }) {
   const items = [
     { title: "Vínculos", href: "/app/vinculos", Icon: UsersRound },
     { title: "Anotações pessoais", href: "/app/anotacoes", Icon: NotebookPen },
@@ -54,11 +55,7 @@ function PersonalPanel({ unread }: { unread: number }) {
             <Link href={href}>
               <Icon aria-hidden />
               {title}
-              {href === "/app/mensagens" && unread > 0 && (
-                <span className="rounded-full bg-primary px-2 text-sm" aria-label={unread + " não lidas"}>
-                  {unread}
-                </span>
-              )}
+              {href === "/app/mensagens" && <CommunicationBadge initial={unread} pcs={pcs} />}
               <ChevronRight aria-hidden />
             </Link>
           </li>
@@ -129,7 +126,7 @@ export default async function DashboardPage() {
                   <CharacterRoster characters={characters} />
                 )}
               </div>
-              <PersonalPanel unread={unread} />
+              <PersonalPanel unread={unread} pcs={characters.map((c) => c.id)} />
             </div>
           </section>
         </div>

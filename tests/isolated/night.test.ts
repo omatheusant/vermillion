@@ -39,16 +39,12 @@ beforeAll(async () => {
     [other, b],
     [third, outsider],
   ])
-    await db.query("insert into characters values($1,$2,$3,$4,'published','public')", [
-      id,
-      realm,
-      user,
-      id.slice(-2),
-    ]);
-  await db.query(
-    "insert into npcs values($1,$2,'Visível','published','foto.webp'),($3,$2,'Oculto','draft',null)",
-    [npc, realm, secret],
-  );
+    await db.query("insert into characters values($1,$2,$3,$4,'published','public')", [id, realm, user, id.slice(-2)]);
+  await db.query("insert into npcs values($1,$2,'Visível','published','foto.webp'),($3,$2,'Oculto','draft',null)", [
+    npc,
+    realm,
+    secret,
+  ]);
   await db.exec("set role authenticated");
 }, 30000);
 afterAll(async () => {
@@ -152,12 +148,136 @@ describe("Isolamento da crônica", () => {
     await expect(call(narrator, "mail.history", { team: true, thread })).rejects.toThrow();
     const direct = await call(narrator, "mail.send", { team: true, target: pc, body: "Convite" });
     await call(a, "mail.send", { pc, thread: direct, body: "Confirmado" });
-    expect(await call(narrator, "mail.inbox", { team: true })).toMatchObject([
-      { mode: "OOC", preview: "Confirmado" },
-    ]);
+    expect(await call(narrator, "mail.inbox", { team: true })).toMatchObject([{ mode: "OOC", preview: "Confirmado" }]);
   });
   it("limita o envio por autor", async () => {
     for (let i = 0; i < 24; i++) await call(outsider, "mail.send", { pc: third, target: pc, body: "Olá" });
     await expect(call(outsider, "mail.send", { pc: third, target: pc, body: "Excesso" })).rejects.toThrow();
+  });
+});
+
+describe("Central por identidade", () => {
+  const player = "p:" + pc,
+    second = "p:" + other,
+    extra = "p:" + third,
+    face = "n:" + npc;
+  const api = (user: string, actor: string, op: string, p: Record<string, unknown> = {}) =>
+    call(user, "communications." + op, { actor, ...p });
+  const pa = (op: string, p = {}) => api(a, player, op, p);
+  const pb = (op: string, p = {}) => api(b, second, op, p);
+  const npcOp = (op: string, p = {}) => api(admin, face, op, p);
+  it("isola rascunhos, caixas, encaminhamentos e respostas", async () => {
+    const msg = { subject: "Assunto", body: "**Teste**", to: [second, extra] };
+    const draft = await pa("draft", msg);
+    expect(await pb("list")).toMatchObject({ drafts: [] });
+    const thread = await pa("email", { ...msg, draft });
+    expect(await pa("list")).toMatchObject({ drafts: [] });
+    const [letter] = (await pb("history", { thread })) as { seq: number }[];
+    await pb("archive", { id: letter.seq, value: true });
+    await pb("star", { id: letter.seq, value: true });
+    expect(await pa("history", { thread })).toMatchObject([{ archived: false, starred: false }]);
+    await pb("email", { ...msg, to: [player], reply: letter.seq });
+    expect(await pa("history", { thread })).toHaveLength(2);
+    expect(await api(outsider, extra, "history", { thread })).toHaveLength(1);
+    const forward = await pb("email", { ...msg, to: [extra] });
+    expect(forward).not.toBe(thread);
+    expect(await pa("history", { thread: forward })).toEqual([]);
+    await expect(api(b, player, "list")).rejects.toThrow();
+    await expect(api(a, face, "sms", { body: "oi", to: [second] })).rejects.toThrow();
+    expect(JSON.stringify(await pa("directory"))).not.toContain(secret);
+  });
+  it("registra leitura, digitação, respostas, reações e exclusão", async () => {
+    const room = await pa("sms", { to: [second], body: "oi" });
+    const [m] = (await pb("history", { room })) as { seq: number }[];
+    const id = m.seq;
+    await pb("typing", { room, value: true });
+    expect(JSON.stringify(await pa("list"))).toContain('"typing":true');
+    await pb("read", { room, id });
+    await pb("reaction", { room, id, body: "❤️" });
+    expect(await pa("history", { room })).toMatchObject([{ receipt: true, reactions: [{ person: second }] }]);
+    await pb("reaction", { room, id, body: "❤️" });
+    await pb("sms", { room, reply: id, body: "🦇" });
+    expect(await pa("history", { room })).toMatchObject([{ reactions: [] }, { reply: id }]);
+    await expect(pb("edit", { room, id, body: "forjado" })).rejects.toThrow();
+    await pa("edit", { room, id, body: "mudou" });
+    await pa("delete", { room, id });
+    expect(await pb("history", { room })).toMatchObject([{ removed: true, body: "" }, { body: "🦇" }]);
+  });
+  it("protege grupos e convites de NPC, mídias, pesquisa, pins e reentrada", async () => {
+    const room = await pa("group", { title: "Isolado", to: [second, face] });
+    const file = uid(80);
+    await db.exec(
+      "reset role;insert into public.vm_mail_files(id,account,person,mime,filename) values('" +
+        file +
+        "','" +
+        a +
+        "','" +
+        player +
+        "','image/webp','foto');set role authenticated",
+    );
+    await pa("sms", { room, body: "anterior", files: [file] });
+    const id = ((await pa("history", { room })) as { seq: number }[])[1].seq;
+    await pa("pin", { room, id, value: true });
+    await expect(pa("add", { room, target: second })).rejects.toThrow();
+    await pb("accept", { room });
+    expect(await pb("history", { room, filter: "pins" })).toEqual([]);
+    await expect(pb("file", { file })).rejects.toThrow();
+    await expect(pb("reaction", { room, id, body: "🔥" })).rejects.toThrow();
+    await expect(pb("promote", { room, target: second, value: true })).rejects.toThrow();
+    expect(await npcOp("history", { room })).toEqual([]);
+    await npcOp("accept", { room });
+    await npcOp("sms", { room, body: "boas" });
+    expect(JSON.stringify(await pb("history", { room }))).not.toContain(admin);
+    await pa("promote", { room, target: second, value: true });
+    await pb("remove", { room, target: face });
+    await pb("leave", { room });
+    await pa("sms", { room, body: "depois" });
+    expect(await npcOp("history", { room })).toEqual([]);
+    await pa("add", { room, target: second });
+    await pb("accept", { room });
+    expect(await pb("history", { room })).toHaveLength(1);
+  });
+
+  it("valida permissões do grupo, recusas, menções, bloqueios e silenciamento", async () => {
+    const room = await pa("group", { title: "Teste de regras", to: [second, face] });
+    await npcOp("reject", { room });
+    await expect(npcOp("accept", { room })).rejects.toThrow();
+    await pb("accept", { room });
+    await expect(pb("configure", { room, title: "Não permitido" })).rejects.toThrow();
+    await pa("configure", { room, title: "Alterado", locked: true, open_edit: true, open_add: true });
+    await pb("configure", { room, title: "Novo título", locked: false });
+    await expect(pb("sms", { room, body: "Tentativa" })).rejects.toThrow();
+    await pb("add", { room, target: face });
+    await pa("sms", { room, body: "@08 reunião" });
+    const before = (await pb("counts")) as { alerts: number };
+    expect(before.alerts).toBeGreaterThan(0);
+    await pb("mute", { room, value: true });
+    await pb("archiveRoom", { room, value: true });
+    const quiet = await pb("counts");
+    await pa("sms", { room, body: "@08 outra reunião" });
+    expect(await pb("counts")).toEqual(quiet);
+    await expect(pa("leave", { room })).rejects.toThrow();
+    await pa("remove", { room, target: second });
+    await expect(pb("typing", { room, value: true })).rejects.toThrow();
+    await expect(pb("sms", { room, body: "Sem acesso" })).rejects.toThrow();
+  });
+  it("restringe sinais de atualização, contas alternativas e identidades narrativas", async () => {
+    const identities = (await call(admin, "communications.identities")) as { id: string }[];
+    expect(identities.some((i) => i.id === face)).toBe(true);
+    const speaker = identities.find((i) => i.id.startsWith("s:"))!.id;
+    await api(admin, speaker, "email", { subject: "Circular", body: "Comunicado", to: [player, second] });
+    await expect(api(a, speaker, "list")).rejects.toThrow();
+    await expect(api(a, player.toUpperCase(), "list")).rejects.toThrow();
+    await expect(api(a, player, "audit")).rejects.toThrow();
+    expect(await api(admin, speaker, "audit")).toEqual(expect.any(Array));
+    await db.query("select set_config('test.actor',$1,false)", [a]);
+    expect((await db.query("select person from public.vm_comm_updates")).rows).toEqual([{ person: player }]);
+    await expect(db.query("select * from public.vm_mail_files")).rejects.toThrow();
+    await db.exec(
+      "reset role;update characters set owner_id='" + a + "' where id='" + other + "';set role authenticated",
+    );
+    const thread = await pa("email", { subject: "Individual", body: "Privado", to: [extra] });
+    expect(await api(a, second, "history", { thread })).toEqual([]);
+    expect(await api(a, second, "list", { search: "Individual" })).toMatchObject({ mail: [] });
   });
 });
