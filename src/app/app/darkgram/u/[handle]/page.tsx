@@ -1,3 +1,4 @@
+import { compactCount } from "@/components/darkgram/compact-count";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -53,8 +54,8 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
           <dl className="mt-5 flex justify-center gap-3 text-sm sm:gap-8 sm:justify-start">
             {[
               ["posts", data.postCount],
-              ["seguidores", followerCount],
-              ["seguindo", followingCount],
+              ["seguidores", compactCount(followerCount)],
+              ["seguindo", compactCount(followingCount)],
             ].map(([label, value]) => (
               <div key={label} className="flex flex-col gap-1.5 sm:flex-row">
                 <dt className="sr-only">{label}</dt>

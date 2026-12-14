@@ -1,3 +1,4 @@
+import { compactCount } from "@/components/darkgram/compact-count";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,8 +86,8 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
               <div className="dg-stats">
                 {[
                   ["Posts", postCount],
-                  ["Seguidores", stats.realFollowers],
-                  ["Seguindo", stats.realFollowing],
+                  ["Seguidores", compactCount(stats.followers)],
+                  ["Seguindo", compactCount(stats.following)],
                 ].map(([label, n]) => (
                   <span key={label}>
                     {n}

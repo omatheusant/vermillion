@@ -56,7 +56,7 @@ export function NpcCountsForm({
         <FormField label="Seguidores" htmlFor={`${id}-followers`}>
           <input
             id={`${id}-followers`}
-            type="number"
+            type="text"
             inputMode="numeric"
             min={0}
             max={MAX_EXTRA_COUNT}
@@ -71,7 +71,7 @@ export function NpcCountsForm({
         <FormField label="Seguindo" htmlFor={`${id}-following`}>
           <input
             id={`${id}-following`}
-            type="number"
+            type="text"
             inputMode="numeric"
             min={0}
             max={MAX_EXTRA_COUNT}

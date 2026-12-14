@@ -100,7 +100,7 @@ export function sound(turn = false) {
     last = performance.now();
     const ctx = (context ??= new AudioContext());
     if (ctx.state === "suspended") void ctx.resume().catch(() => {});
-    const length = turn ? 0.32 : 0.065;
+    const length = turn ? 0.54 : 0.065;
     const source = ctx.createBufferSource(),
       filter = ctx.createBiquadFilter(),
       gain = ctx.createGain();
@@ -112,7 +112,16 @@ export function sound(turn = false) {
     filter.type = "bandpass";
     filter.frequency.value = turn ? 900 : 3100 + Math.random() * 1100;
     filter.frequency.exponentialRampToValueAtTime(turn ? 3000 : 1800, ctx.currentTime + length);
-    gain.gain.value = (prefs.volume ?? 0.35) * (turn ? 0.22 : 0.075);
+    gain.gain.value = (prefs.volume ?? 0.35) * (turn ? 0.42 : 0.075);
+    if (turn) {
+      const now = ctx.currentTime;
+      const peak = gain.gain.value;
+      gain.gain.setValueAtTime(peak, now);
+      gain.gain.linearRampToValueAtTime(peak * 0.23, now + 0.21);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.38);
+      filter.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
+      filter.frequency.exponentialRampToValueAtTime(620, now + 0.4);
+    }
     source.connect(filter).connect(gain).connect(ctx.destination);
     source.start();
   } catch {

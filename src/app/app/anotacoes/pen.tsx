@@ -63,14 +63,14 @@ export function usePen(pc: string, initial: Handwriting) {
   } as CSSProperties;
   const button = (
     <button
-      ref={trigger}
+      className="diary-customize" ref={trigger}
       title="Personalizar caligrafia"
       aria-label="Personalizar caligrafia"
       aria-expanded={open}
       aria-controls={open ? "diary-pen" : undefined}
       onClick={() => (open ? close() : toggle(true))}
     >
-      <Feather />
+      <Feather /> Personalizar caligrafia
     </button>
   );
   const panel = open ? (

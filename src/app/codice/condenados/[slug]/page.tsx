@@ -1,3 +1,5 @@
+import { PublicDiary } from "./public-diary";
+import { createClient } from "@/lib/supabase/server";
 import { Bodoni_Moda } from "next/font/google";
 import { ChevronLeft, ChevronRight, Droplet } from "lucide-react";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
@@ -35,6 +37,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
   if (!result) notFound();
 
   const { character, clan, owner, portraitUrl } = result;
+  const { data: shared } = character.id ? await (await createClient()).rpc("vm_journal_visibility", { op: "public", p: { pc: character.id } }) : { data: false };
   const lineageLabel = character.lineage === "clan" ? (clan?.name ?? character.clan_id) : LINEAGE_LABELS[character.lineage];
 
   const fields: [string, string | null | undefined][] = [
@@ -81,6 +84,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
               {owner?.username && (
                 <Link href={`/u/${owner.username}`} className="public-author">por @{owner.username}</Link>
               )}
+              {shared === true && character.id && <PublicDiary key={character.id} pc={character.id} />}
               {character.concept && <p className="public-concept">{character.concept}</p>}
             </header>
 

@@ -107,6 +107,30 @@ describe("Isolamento da crônica", () => {
     await call(a, "bonds.unlink", data);
     expect(JSON.stringify(await call(a, "bonds.list", { pc }))).not.toContain("Confidente");
   });
+  it("diário público exige autorização do dono e personagem publicado", async () => {
+    const task = "journal_visibility.";
+    const id = uid(995);
+    await call(a, "journal.save", { pc, id, title: "Dia", body: "Texto", pinned: true, category: "", revision: 0 });
+    expect(await call("", task + "read", { pc })).toBeNull();
+    await expect(call(admin, task + "publish", { pc })).rejects.toThrow();
+    await call(a, task + "publish", { pc });
+    await db.exec("set role anon");
+    expect(await call("", task + "read", { pc })).toEqual([
+      { title: "Dia", body: "Texto", created: expect.any(String) },
+    ]);
+    await db.exec("set role authenticated");
+    expect(await call(b, task + "read", { pc: other })).toBeNull();
+    await db.exec("reset role");
+    await db.query("update characters set visibility='private' where id=$1", [pc]);
+    await db.exec("set role authenticated");
+    expect(await call(b, task + "read", { pc })).toBeNull();
+    await db.exec("reset role");
+    await db.query("update characters set visibility='public' where id=$1", [pc]);
+    await db.exec("set role authenticated");
+    await call(a, task + "hide", { pc });
+    expect(await call(b, task + "read", { pc })).toBeNull();
+    await call(a, "journal.delete", { pc, id, revision: 1 });
+  });
   it("o diário não tem exceção para staff nem sobrescreve revisões", async () => {
     const data = { id: note, pc, title: "", category: "", body: "Texto", pinned: true, revision: 0 };
     await call(a, "journal.save", data);

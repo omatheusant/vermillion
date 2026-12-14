@@ -24,6 +24,23 @@ const tools = [
   ["Sublinhado", "underline", Underline],
   ["Lista", "insertUnorderedList", List],
 ] as const;
+function turnLeaf(book: HTMLDivElement | null, backwards = false) {
+  const leaf = book?.querySelector(".diary-leaf");
+  if (leaf && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    leaf.getAnimations().forEach((animation) => animation.cancel());
+    leaf.animate(
+      [
+        { transform: "perspective(1100px) rotateY(0deg)", opacity: 0 },
+        { opacity: 1, offset: 0.09 },
+        { transform: "perspective(1100px) rotateY(-86deg) skewY(-4deg)", opacity: 1, filter: "brightness(.68)" },
+        { opacity: 1, offset: 0.88 },
+        { transform: "perspective(1100px) rotateY(-180deg)", opacity: 0 },
+      ],
+      { duration: 540, easing: "ease-in-out", direction: backwards ? "reverse" : "normal" },
+    );
+  }
+}
+
 export function Book({
   entry,
   update,
@@ -71,22 +88,17 @@ export function Book({
   const display = useCallback((index: number, animate = true) => {
     const { el, unit, pages, cols } = measure();
     const first = Math.max(0, Math.min(index, cols - pages));
+    const backwards = first * unit < el.scrollLeft;
     el.scrollLeft = first * unit;
     go(first);
     if (animate) {
       sound(true);
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        book.current?.animate(
-          [
-            { opacity: 0.7, transform: "perspective(900px) rotateY(-4deg)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 260 },
-        );
+      turnLeaf(book.current, backwards);
     }
   }, []);
   useLayoutEffect(() => {
     const el = editor.current!;
+    turnLeaf(book.current);
     read(el, original, legacy.current!);
     const observer = new ResizeObserver(() => {
       const { unit } = measure();
@@ -259,6 +271,7 @@ export function Book({
         </button>
       </div>
       <div className="diary-book" ref={book}>
+        <span aria-hidden className="diary-leaf" />
         <div hidden ref={legacy}>
           {!original.startsWith("VM-DIARY:1:") && <Preview body={original} />}
         </div>

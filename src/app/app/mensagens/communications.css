@@ -458,7 +458,17 @@
   display: none;
 }
 .com .sms > aside > .cr {
-  gap: 0.18rem;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.com .sms > aside > .cr h2 { flex-basis: 100%; }
+.com .sms > aside > .cr > button:first-of-type {
+  flex: 1;
+  background: linear-gradient(#95051b, #580010);
+  border: 1px solid #ca364a;
+  color: white;
+  min-height: 2.6rem;
+  white-space: nowrap;
 }
 .com .sms > aside > .cr > button {
   font-size: 0.83rem;

@@ -6,16 +6,19 @@ import { changeNight } from "@/lib/night-actions";
 import { Categories, type Category } from "./categories";
 import { usePen } from "./pen";
 import type { Handwriting } from "./handwriting";
+import { DiaryVisibility, type Visibility } from "./visibility";
 import { Book } from "./book";
 import { searchText, sound } from "./ink";
 
 export function Journal({
   pc,
+  visibility,
   initial,
   categories,
   handwriting,
 }: {
   pc: string;
+  visibility: Visibility | null;
   initial: Entry[];
   categories: Category[] | null;
   handwriting: Handwriting;
@@ -154,6 +157,7 @@ export function Journal({
         <button className="diary-new" disabled={busy} onClick={create}>
           <Feather /> Nova anotação
         </button>
+        <DiaryVisibility key={pc} pc={pc} initial={visibility} />
         <label className="diary-search">
           <Search />
           <input

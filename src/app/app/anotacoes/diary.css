@@ -449,3 +449,25 @@
     top: 5rem;
   }
 }
+
+.folio .diary-desk button.diary-customize {
+  background: linear-gradient(#650b1a, #34050e);
+  border-color: #ca6e65;
+  color: #fff0db;
+}
+.diary-leaf {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  inset: 5% 6% 6% 50%;
+  transform-origin: left center;
+  opacity: 0;
+  border-radius: 2% 5% 4% 1%;
+  background: linear-gradient(90deg,#33120466,transparent 21%,#fff2cf33 80%,#48201133),
+    url(/dashboard/diario.webp) 88% center / 235% 114%;
+  box-shadow: 6px 6px 20px #230c0977;
+}
+@container (max-width:680px) {
+  .diary-leaf { left: 13%; transform-origin: left; }
+  .diary-book { overflow: clip; }
+}
