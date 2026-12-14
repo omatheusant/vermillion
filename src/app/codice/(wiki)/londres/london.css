@@ -1,0 +1,154 @@
+.codex-wiki:has(.codex-london) {
+  --ornament-gold: #c0c0c0;
+  > [data-divider] { display: block; margin: .45rem 0; }
+  > header p { font-size: clamp(1rem, 1.25vw, 1.16rem); }
+  > nav a[aria-current] { font-weight: 600; }
+  > nav a[aria-current]::after { background: #ce1434; box-shadow: none; }
+  &::after { top: var(--header-height); opacity: .8; }
+}
+
+.codex-london {
+  --reflection: linear-gradient(90deg, transparent, #780014 33%, #ff5267 50%, #780014 67%, transparent);
+
+  .npc-intro {
+    margin-bottom: 2rem;
+    background-size: 2px 2.1rem;
+    background-position: left .16rem;
+  }
+  .npc-intro p {
+    max-width: 39rem;
+    margin-top: .45rem;
+    font: inherit;
+    text-wrap: pretty;
+  }
+  .npc-art {
+    text-align: left;
+    overflow: hidden;
+    border: 1px solid #c0c0c088;
+    border-radius: .8rem;
+    background: linear-gradient(135deg, #0d0d0d, #060102 55%, #190006);
+    box-shadow: 0 0 14px #78001444;
+    transition: border-color .55s, box-shadow .55s;
+  }
+  .npc-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--reflection) top / 85% 1px no-repeat, var(--reflection) bottom / 85% 1px no-repeat;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .npc-art::after { border-width: 21px; }
+  .npc-photo {
+    aspect-ratio: 2.45;
+    background: #000;
+    mask-image: linear-gradient(black 66%, transparent);
+  }
+  .npc-photo img {
+    object-fit: cover;
+    object-position: 50% 46%;
+    opacity: .81;
+    transition: opacity .55s;
+  }
+  .london-copy { padding: .25rem clamp(1.25rem, 2.1vw, 2rem) 1.65rem; }
+  h3, figcaption {
+    font: 500 clamp(1.45rem, 2.05vw, 1.93rem)/1.25 Georgia, "Times New Roman", serif;
+  }
+  .london-copy p {
+    margin-top: .7rem;
+    font-size: clamp(.94rem, 1.07vw, 1rem);
+    line-height: 1.6;
+    color: #eee;
+  }
+  figure {
+    margin-top: clamp(3rem, 5vw, 5rem);
+    max-width: 95%;
+    padding: 2rem clamp(1.25rem, 6vw, 6rem);
+    background: radial-gradient(ellipse, #000d 40%, #3d000d38, transparent 75%);
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.75rem, 2vw, 2rem);
+    font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  }
+  figcaption::before, figcaption::after {
+    content: "";
+    flex: 1;
+    max-width: 12rem;
+    height: 1px;
+    background: var(--reflection);
+    filter: drop-shadow(0 0 4px #de0025);
+  }
+  blockquote {
+    margin: 1.2rem auto 0;
+    max-width: 46rem;
+    font: italic 400 clamp(1.1rem, 1.5vw, 1.36rem)/1.58 var(--dashboard-italic), serif;
+    text-wrap: pretty;
+    color: #eee;
+  }
+}
+
+@media (min-width: 991px) {
+  .codex-london::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: min(14vw, 17rem);
+    aspect-ratio: 458/1254;
+    background: url("/dashboard/arcade.webp") top / contain no-repeat;
+    transform: scaleX(-1);
+    mask-image: linear-gradient(to right, black, transparent 80%);
+    opacity: .72;
+    pointer-events: none;
+    z-index: -2;
+  }
+}
+@media (hover: hover) {
+  .codex-london .npc-art:hover {
+    border-color: #ce5365;
+    box-shadow: 0 0 21px #78001480, inset 0 0 65px #78001444;
+    img { opacity: .94; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .codex-london .npc-art {
+      animation: london-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
+}
+@keyframes london-reveal {
+  from { opacity: .84; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codex-london .npc-art, .codex-london .npc-photo img { transition: none; }
+}
+
+/* A bruma móvel acompanha a janela. Estas duas faixas ficam no fim da crônica. */
+#conteudo:has(.codex-london) .altar-atmosphere {
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    bottom: -3rem;
+    width: max(65%, 30rem);
+    aspect-ratio: 1152 / 670;
+    background: url("/dashboard/altar-mist.webp") center / contain no-repeat;
+    opacity: .64;
+    pointer-events: none;
+  }
+  &::before { left: -19%; rotate: 20deg; }
+  &::after { right: -19%; scale: -1 1; rotate: -24deg; }
+}
+@media (max-width: 990px) {
+  .codex-wiki:has(.codex-london)::after {
+    display: block;
+    width: clamp(11rem, 34vw, 18rem);
+    opacity: .34;
+  }
+}
