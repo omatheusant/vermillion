@@ -92,7 +92,6 @@
 .site-mast [data-divider] { width: min(86%, 1260px); margin: -.85rem auto; pointer-events: none; }
 .player-home main { overflow-x: clip; min-height: 100svh; padding-top: var(--header-height); }
 .player-home main > [data-divider] { margin: clamp(1.6rem, 2.5vw, 3rem) 2% 2rem; }
-.player-home footer { background: #000e; }
 
 .player-home .dashboard-content {
   width: min(68%, 1040px);

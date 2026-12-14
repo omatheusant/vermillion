@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Cinzel } from "next/font/google";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
 import { FACTIONS, MASQUERADE_TEXT } from "@/lib/chronicle-setting";
 import "../npcs/portraits.css";
 import "./london.css";
-
-const cinzel = Cinzel({ subsets: ["latin"] });
 
 // A landing usa a mesma lore, mas a fotografia editorial é exclusiva do Códice.
 const pictures: Record<string, string> = {
@@ -24,7 +21,6 @@ export const metadata: Metadata = {
 export default function LondresPage() {
   return (
     <section className="codex-london" aria-labelledby="londres-titulo">
-      <style>{`.codex-wiki:has(.codex-london) { --npc-title: ${cinzel.style.fontFamily}; }`}</style>
       <div className="npc-intro">
         <h2 id="londres-titulo">Londres, 2027</h2>
         <p>Uma cidade que aprendeu a temer a própria sombra, e a viver dentro dela mesmo assim.</p>

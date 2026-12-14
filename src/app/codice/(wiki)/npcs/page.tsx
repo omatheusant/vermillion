@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { Cinzel } from "next/font/google";
 import "./portraits.css";
 import { NpcBrowser } from "@/components/vermillion/npc-browser";
 import { getPublishedNpcs } from "@/lib/npcs";
-
-const cinzel = Cinzel({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "NPCs",
@@ -17,7 +14,6 @@ export default async function NpcsPage() {
 
   return (
     <section className="codex-npcs" aria-labelledby="npcs-titulo">
-      <style>{`.codex-wiki:has(.codex-npcs) { --npc-title: ${cinzel.style.fontFamily}; }`}</style>
       <div className="npc-intro">
         <h2 id="npcs-titulo">
           NPCs
