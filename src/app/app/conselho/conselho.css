@@ -1,6 +1,6 @@
 #conteudo:has(> .council-chamber) {
   isolation: isolate;
-  background: #030101;
+  background: #000;
 }
 .council-chamber {
   --font-display: var(--dashboard-sans);
@@ -17,90 +17,78 @@
   gap: clamp(22px, 2.6vw, 50px);
   width: min(94%, max(80%, 1120px), 1380px);
   margin: auto;
-  padding: 22px 0 90px;
+  /* As pontas dos dedos ficam a 15,3% da largura do cenário. */
+  padding: 16.5% 0 90px;
   font-family: var(--dashboard-sans), sans-serif;
 }
-.council-chamber::before {
-  content: "";
-  position: fixed;
-  inset: 0;
+.council-vault {
+  position: absolute;
+  inset: var(--header-height) 0 auto;
+  width: 100%;
+  aspect-ratio: 2048 / 682;
   z-index: -2;
   pointer-events: none;
-  background: url(/conselho/sala.webp) center/100% 100% no-repeat;
-  opacity: 0.76;
+  overflow: clip;
+  background: url(/conselho/sala.webp) center top / 100% auto no-repeat;
+  mask-image: linear-gradient(#000 56%, transparent);
 }
 .council-chamber .altar-atmosphere {
   opacity: 0.58;
+  mask-image: linear-gradient(transparent calc(var(--header-height) + 12vw), #000 calc(var(--header-height) + 20vw));
 }
-.council-chamber .altar-haze-top {
-  display: none;
-}
-.council-vault {
-  position: relative;
-  grid-column: 2;
-  grid-row: 1;
-  height: clamp(86px, 6.2vw, 112px);
-  margin-top: -22px;
-  background: radial-gradient(ellipse, #7a061333, transparent 70%);
-  pointer-events: none;
-}
-.council-vault::before,
-.council-vault::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  height: 112%;
-  aspect-ratio: 1.43;
-  background: url(/conselho/maos.webp) left top/auto 100% no-repeat;
-  mix-blend-mode: screen;
-  opacity: 0.9;
-  mask-image: linear-gradient(transparent, #000 21%);
-}
-.council-vault::before {
-  left: -2%;
-}
-.council-vault::after {
-  right: 0;
-  background-position: right top;
+.council-chamber .altar-mist .altar-haze-top {
+  top: min(24vw, 42%);
+  left: 50%;
+  width: 84%;
+  transform: translate(-50%, -50%) scaleY(0.35);
+  opacity: 0.32;
 }
 .council-vault svg {
   position: absolute;
-  left: 28%;
-  top: 36%;
-  width: 6%;
-  fill: #020000;
-  filter: drop-shadow(0 0 6px #bd001fcc);
-  animation: council-flight 24s ease-in-out infinite;
+  left: 43%;
+  top: 27%;
+  width: 2.3%;
+  fill: #060102;
+  opacity: 0;
+  overflow: visible;
 }
 .council-vault svg:nth-child(2) {
-  left: 65%;
-  top: 48%;
-  animation-delay: -18s;
+  left: 57%;
+  top: 12%;
+  width: 1.6%;
+  rotate: -9deg;
 }
 .council-vault svg:nth-child(3) {
-  left: 36%;
-  top: 25%;
-  width: 3%;
-  animation-delay: -16s;
+  left: 49%;
+  top: 34%;
+  width: 1.3%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .council-vault svg {
+    animation: council-flight 37s linear infinite;
+  }
+  .council-vault svg:nth-child(2) {
+    animation-direction: reverse;
+    animation-delay: -18s;
+  }
+  .council-vault svg:nth-child(3) {
+    animation-delay: -26s;
+  }
+  .council-vault .wing {
+    transform-origin: 50% 55%;
+    animation: council-wing 0.23s ease-in-out infinite alternate;
+  }
+}
+@keyframes council-wing {
+  from { transform: scaleY(1.12) skewY(8deg); }
+  to { transform: scaleY(-0.55) skewY(-6deg); }
 }
 @keyframes council-flight {
-  0%,
-  52%,
-  100% {
-    opacity: 0;
-    transform: translate(-120%, 45%) rotate(12deg);
-  }
-  63%,
-  89% {
-    opacity: 0.84;
-  }
-  83% {
-    transform: translate(30%, -33%) rotate(-10deg);
-  }
-  96% {
-    opacity: 0;
-    transform: translate(167%, 5%) rotate(8deg);
-  }
+  0%, 84% { opacity: 0; transform: translate(-320%, 90%) rotate(14deg); }
+  87% { opacity: 0.85; }
+  91% { transform: translate(25%, -55%) rotate(-12deg); }
+  96% { opacity: 0.8; transform: translate(290%, 10%) rotate(6deg); }
+  100% { opacity: 0; transform: translate(490%, -125%) rotate(-18deg); }
 }
 .council-nav.silver-frame {
   grid-row: 1;
@@ -204,7 +192,6 @@
 .council-content {
   grid-row: 1;
   grid-column: 2;
-  padding-top: clamp(80px, 5.8vw, 108px);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -404,11 +391,6 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding-top: 0;
-  }
-  .council-chamber::before {
-    background-size: auto 100%;
-    opacity: 0.55;
   }
   .council-nav.silver-frame {
     position: relative;
@@ -440,19 +422,6 @@
   }
   .council-content {
     padding-top: 6px;
-  }
-  .council-vault {
-    height: clamp(66px, 13vw, 90px);
-    margin: 0;
-  }
-  .council-vault::before {
-    left: 0;
-  }
-  .council-vault::after {
-    right: 0;
-  }
-  .council-vault svg {
-    left: 35%;
   }
 }
 @media (max-width: 540px) {

@@ -23,7 +23,11 @@ export default async function ConselhoLayout({ children }: { children: ReactNode
         <div className="council-vault" aria-hidden="true">
           {[0, 1, 2].map((id) => (
             <svg key={id} viewBox="0 0 100 40">
-              <path d="M49 18 46 11 45 16Q25 -3 1 4Q18 9 15 19Q28 13 30 27Q40 21 50 39Q60 21 70 27Q72 13 85 19Q82 9 99 4Q75 -3 55 16L54 11 51 18Z" />
+              <path d="M44 12 48 16H52L56 12 55 24 50 39 45 24Z" />
+              <g className="wing">
+                <path d="M46 19Q25 -3 1 4Q18 9 15 19Q28 13 30 27Q40 21 48 36Z" />
+                <path d="M54 19Q75 -3 99 4Q82 9 85 19Q72 13 70 27Q60 21 52 36Z" />
+              </g>
             </svg>
           ))}
         </div>
