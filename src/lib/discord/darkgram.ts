@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDiscordCredentials } from "./config";
 import { DARKGRAM_BUCKET } from "@/lib/darkgram-types";
+import { locationImageUrl } from "@/lib/location-categories";
 import { npcImageUrl } from "@/lib/npc-groups";
 
 const API_BASE = "https://discord.com/api/v10";
@@ -46,7 +47,7 @@ async function getWebhook(admin: Admin, botToken: string, channelId: string, for
  * caminho — trocar o avatar gera arquivo e URL novos, então o cache do
  * Discord nunca mostra a foto antiga. NPC sem avatar usa o retrato do Códice.
  */
-async function publicAvatarUrl(admin: Admin, avatarPath: string | null, npcId: string | null): Promise<string | undefined> {
+async function publicAvatarUrl(admin: Admin, avatarPath: string | null, npcId: string | null, locationId: string | null): Promise<string | undefined> {
   if (avatarPath) {
     const target = `avatars/${avatarPath}`;
     const { data: existing } = await admin.storage.from(PUBLIC_BUCKET).list(target.split("/").slice(0, -1).join("/"), {
@@ -61,6 +62,10 @@ async function publicAvatarUrl(admin: Admin, avatarPath: string | null, npcId: s
       if (error) return undefined;
     }
     return admin.storage.from(PUBLIC_BUCKET).getPublicUrl(target).data.publicUrl;
+  }
+  if (locationId) {
+    const { data } = await admin.from("locations").select("cover_path").eq("id", locationId).eq("status", "published").maybeSingle();
+    return locationImageUrl(data?.cover_path) ?? undefined;
   }
   if (npcId) {
     const { data: npc } = await admin.from("npcs").select("portrait_path").eq("id", npcId).maybeSingle();
@@ -81,7 +86,7 @@ function webhookUsername(name: string): string {
 type DiscordFile = { bytes: ArrayBuffer; name: string; type: string };
 type Embed = Record<string, unknown>;
 type Sent = { channelId: string; messageId: string; webhookId: string | null };
-type Profile = { handle: string; display_name: string; avatar_path: string | null; npc_id: string | null };
+type Profile = { handle: string; display_name: string; avatar_path: string | null; npc_id: string | null; location_id: string | null };
 
 async function downloadFiles(admin: Admin, paths: string[], prefix: string): Promise<DiscordFile[]> {
   const files: DiscordFile[] = [];
@@ -106,7 +111,7 @@ async function sendAsCharacter(
   input: { profile: Profile; profileUrl: string; files: DiscordFile[]; embeds: Embed[]; linkUrl: string },
 ): Promise<Sent> {
   const { profile, profileUrl, files, embeds, linkUrl } = input;
-  const avatarUrl = await publicAvatarUrl(admin, profile.avatar_path, profile.npc_id);
+  const avatarUrl = await publicAvatarUrl(admin, profile.avatar_path, profile.npc_id, profile.location_id);
   const components = [{ type: 1, components: [{ type: 2, style: 5, label: "Ver no Darkgram", url: linkUrl }] }];
 
   // O FormData é remontado a cada tentativa.
@@ -218,7 +223,7 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
     const [{ data: profile }, { data: media }] = await Promise.all([
       admin
         .from("social_profiles")
-        .select("handle, display_name, avatar_path, npc_id, is_private")
+        .select("handle, display_name, avatar_path, npc_id, location_id, is_private")
         .eq("id", post.profile_id)
         .single(),
       admin.from("social_post_media").select("storage_path, position").eq("post_id", postId).order("position"),
@@ -292,7 +297,7 @@ export async function publishDarkgramStory(storyId: string, siteUrl: string): Pr
     if (!story || story.close_only || /\.(mp4|webm)$/i.test(story.storage_path)) return;
     const { data: profile } = await admin
       .from("social_profiles")
-      .select("handle, display_name, avatar_path, npc_id, is_private")
+      .select("handle, display_name, avatar_path, npc_id, location_id, is_private")
       .eq("id", story.profile_id)
       .single();
     if (!profile || profile.is_private) return;

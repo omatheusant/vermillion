@@ -27,11 +27,13 @@ export function IdentitySwitcher({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
 
   return (
     <div className="relative">
       <button
         type="button"
+        aria-label={`Trocar perfil, usando @${active.handle}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -47,7 +49,7 @@ export function IdentitySwitcher({
           <ul
             role="listbox"
             aria-label="Postar como"
-            className="absolute right-0 z-50 mt-2 max-h-80 w-72 overflow-y-auto rounded-sm border border-border bg-surface-ebony/95 p-1 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md"
+            className="absolute right-0 z-50 mt-2 max-h-80 w-72 overflow-y-auto rounded-sm border border-border bg-surface-ebony p-1 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)]"
           >
             <li className="px-3 pt-2 pb-1 font-badge text-[0.6rem] uppercase tracking-[0.12em] text-ink-muted">Postar como</li>
             {actable.map((p) => {
@@ -60,10 +62,12 @@ export function IdentitySwitcher({
                     aria-selected={selected}
                     disabled={isPending}
                     onClick={() => {
-                      setOpen(false);
-                      if (selected) return;
+                      setError(undefined);
+                      if (selected) return setOpen(false);
                       startTransition(async () => {
-                        await setActiveProfileAction(p.id);
+                        const result = await setActiveProfileAction(p.id);
+                        if (result.error) return setError(result.error);
+                        setOpen(false);
                         router.refresh();
                       });
                     }}
@@ -77,7 +81,7 @@ export function IdentitySwitcher({
                       <span className="block truncate text-sm text-foreground">{p.displayName}</span>
                       <span className="block truncate text-xs text-ink-muted">
                         @{p.handle}
-                        {p.kind === "npc" ? " · NPC" : ""}
+                        {p.kind === "npc" ? " · NPC" : p.kind === "location" ? " · Estabelecimento" : p.kind === "other" ? " · Outros" : ""}
                       </span>
                     </span>
                     {selected ? <Check className="size-4 text-ornament-gold" aria-hidden="true" /> : null}
@@ -85,6 +89,7 @@ export function IdentitySwitcher({
                 </li>
               );
             })}
+            {error ? <li role="alert" className="px-3 py-2 text-sm text-foreground">{error}</li> : null}
             <li className="mt-1 border-t border-border/60 pt-1">
               <Link
                 href="/app/darkgram/perfil"
@@ -92,7 +97,7 @@ export function IdentitySwitcher({
                 className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-surface-wine hover:text-foreground"
               >
                 <UserRoundPlus className="size-4" aria-hidden="true" />
-                {isStaff ? "Gerenciar perfis e NPCs" : "Gerenciar perfis"}
+                {isStaff ? "Gerenciar todas as contas" : "Gerenciar perfis"}
               </Link>
             </li>
           </ul>

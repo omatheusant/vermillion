@@ -71,7 +71,7 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
     npcId: String(formData.get("npcId") ?? "") || null,
     name: formData.get("name") ?? "",
     role: formData.get("role") ?? "",
-    group: formData.get("group") ?? "outros",
+    group: formData.get("group") ?? "gerais",
     clanId: formData.get("clanId") ?? "",
     domain: formData.get("domain") ?? "",
     quote: formData.get("quote") ?? "",

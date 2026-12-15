@@ -17,6 +17,11 @@
   font:
     400 1rem/1.5 var(--dashboard-sans),
     sans-serif;
+  /* A transição isola o cabeçalho. Ele precisa ficar acima do card fixo enquanto o seletor está aberto. */
+  > header:has([role="listbox"]) {
+    position: relative;
+    z-index: 40;
+  }
   > header > div:last-child {
     width: 100%;
   }

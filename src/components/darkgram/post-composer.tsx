@@ -186,7 +186,7 @@ export function PostComposer({
       setStatus("saving");
       const result = await createPostAction({ profileId: profile.id, caption, media: uploaded, tagged, location });
       if (result.error || !result.id) throw new Error(result.error ?? "Não foi possível publicar.");
-      if (profile.kind === "npc" && Number(likes) > 0) await setPostLikesAction(result.id, Number(likes));
+      if (profile.kind !== "character" && Number(likes) > 0) await setPostLikesAction(result.id, Number(likes));
       router.push(`/app/darkgram/p/${result.id}`);
       router.refresh();
     } catch (e) {
@@ -379,7 +379,7 @@ export function PostComposer({
 
         <PhotoTagPicker following={following} selected={tagged} onChange={setTagged} disabled={busy} />
 
-        {profile.kind === "npc" ? (
+        {profile.kind !== "character" ? (
           <div>
             <label htmlFor={likesId} className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
               Curtidas exibidas
@@ -395,7 +395,7 @@ export function PostComposer({
               placeholder="0"
               className={cn(fieldInputClassName, "mt-1.5 tabular")}
             />
-            <p className="mt-1 text-xs text-ink-muted">Número de cenário para o NPC. Curtidas reais somam por cima.</p>
+            <p className="mt-1 text-xs text-ink-muted">Número de cenário para este perfil. Curtidas reais somam por cima.</p>
           </div>
         ) : null}
 

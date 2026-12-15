@@ -25,7 +25,7 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
   if (!ctx) notFound();
   // Três leituras independentes em paralelo (antes, em fila).
   const [{ error: schemaError }, { data: requested }, unread] = await Promise.all([
-    ctx.supabase.from("social_profiles").select("is_private").limit(1),
+    ctx.supabase.from("social_profiles").select("is_private, location_id, subtitle").limit(1),
     ctx.active
       ? ctx.supabase.from("social_requests").select("recipient").eq("requester", ctx.active.id)
       : Promise.resolve({ data: [] as { recipient: string }[] }),
@@ -36,7 +36,7 @@ export default async function DarkgramLayout({ children }: { children: ReactNode
       <GothicShell navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
         <p role="alert" className="p-10 text-center">
           {["42703", "PGRST204"].includes(schemaError.code)
-            ? "O Darkgram aguarda a atualização de privacidade do banco de dados."
+            ? "O Darkgram aguarda a atualização do banco de dados."
             : "Não foi possível consultar o Darkgram. Tente novamente em instantes."}
         </p>
       </GothicShell>

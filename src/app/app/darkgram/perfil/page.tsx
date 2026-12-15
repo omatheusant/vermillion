@@ -3,10 +3,10 @@ import { getNetwork } from "@/lib/darkgram";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProfileForm } from "@/components/darkgram/profile-form";
-import { NpcProfilePicker } from "@/components/darkgram/npc-profile-picker";
+import { StaffProfilePicker } from "@/components/darkgram/staff-profile-picker";
 import { NpcCountsForm } from "@/components/darkgram/npc-counts-form";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
-import { getDarkgramContext, getNpcsWithoutProfile, getProfileCounts } from "@/lib/darkgram";
+import { getDarkgramContext, getStaffProfileOptions, getProfileCounts } from "@/lib/darkgram";
 
 export const metadata = { title: "Perfis" };
 
@@ -19,11 +19,11 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
   if (!ctx) notFound();
   const { editar } = await searchParams;
   const editing = editar ? ctx.actable.find((p) => p.id === editar) : undefined;
-  const npcs = await getNpcsWithoutProfile(ctx);
+  const { npcs, locations } = await getStaffProfileOptions(ctx);
 
   if (editing) {
     const network = editing.id === ctx.active?.id ? await getNetwork(ctx) : null;
-    const counts = ctx.isStaff && editing.kind === "npc" ? await getProfileCounts(ctx, editing.id) : null;
+    const counts = ctx.isStaff && editing.kind !== "character" ? await getProfileCounts(ctx, editing.id) : null;
     return (
       <div className="mx-auto max-w-lg">
         <h1 className="font-display text-3xl text-foreground">Editar perfil</h1>
@@ -44,7 +44,7 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
               Números do perfil
             </h2>
             <p className="mt-1 mb-5 text-sm text-ink-muted">
-              NPCs podem ter números de cenário para dar vida ao Darkgram. Só a staff vê e ajusta isto.
+              Perfis da equipe podem ter números de cenário para dar vida ao Darkgram. Só a staff vê e ajusta isto.
             </p>
             <NpcCountsForm profileId={editing.id} {...counts} />
           </section>
@@ -101,17 +101,16 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
       {ctx.isStaff ? (
         <section aria-labelledby="perfis-npc" className="border-t border-border/60 pt-10">
           <h2 id="perfis-npc" className="font-display text-2xl text-foreground">
-            Perfis de NPC
+            NPCs, estabelecimentos e outros
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            Narradores postam como NPCs trocando o perfil em “Postando como…”. Sem avatar próprio, o perfil usa o retrato do
-            Códice.
+            Para publicar, escolha a conta em “Postando como…”. Sem avatar próprio, o perfil usa o retrato do NPC ou a capa publicada do estabelecimento.
           </p>
 
-          {ctx.actable.filter((p) => p.kind === "npc").length > 0 ? (
+          {ctx.actable.filter((p) => p.kind !== "character").length > 0 ? (
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {ctx.actable
-                .filter((p) => p.kind === "npc")
+                .filter((p) => p.kind !== "character")
                 .map((p) => (
                   <li key={p.id} className="flex items-center gap-3 rounded-sm border border-border/70 bg-card/85 px-3 py-2.5">
                     <DarkgramAvatar profile={p} size="sm" />
@@ -128,7 +127,15 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
           ) : null}
 
           <div className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
-            <NpcProfilePicker npcs={npcs} />
+            <StaffProfilePicker kind="npc" options={npcs} />
+            <div className="mt-6">
+              <StaffProfilePicker kind="location" options={locations} />
+            </div>
+            <details className="mt-6 border-t border-border/60 pt-5">
+              <summary className="cursor-pointer text-foreground">Outros</summary>
+              <p className="my-4 text-sm text-ink-muted">Crie um perfil para uma banda, coletivo ou organização sem vínculo com o Códice.</p>
+              <ProfileForm mode={{ kind: "create", other: true, defaultName: "" }} submitLabel="Criar perfil" />
+            </details>
           </div>
         </section>
       ) : null}

@@ -150,13 +150,13 @@ function Onboarding({ pending, isStaff }: { pending: { id: string; name: string 
       ) : (
         <p className="mt-2 text-sm text-ink-muted">
           {isStaff
-            ? "Crie perfis para os NPCs e poste como eles."
+            ? "Crie perfis para NPCs, estabelecimentos e outros."
             : "Assim que o Conselho aprovar o seu personagem, você cria o perfil dele aqui. Por enquanto dá para ver o que a cidade está postando."}
         </p>
       )}
       {isStaff ? (
         <Button asChild variant="outline" className="mt-4 ml-2" size="sm">
-          <Link href="/app/darkgram/perfil">Perfis de NPC</Link>
+          <Link href="/app/darkgram/perfil">Gerenciar perfis</Link>
         </Button>
       ) : null}
     </div>

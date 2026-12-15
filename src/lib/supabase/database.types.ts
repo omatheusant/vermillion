@@ -2583,6 +2583,7 @@ export type Database = {
           discord_status: string;
           discord_webhook_id: string | null;
           extra_likes: number;
+          is_pinned: boolean;
           id: string;
           location_id: string | null;
           location_name: string | null;
@@ -2599,6 +2600,7 @@ export type Database = {
           discord_status?: string;
           discord_webhook_id?: string | null;
           extra_likes?: number;
+          is_pinned?: boolean;
           id?: string;
           location_id?: string | null;
           location_name?: string | null;
@@ -2614,6 +2616,7 @@ export type Database = {
           discord_status?: string;
           discord_webhook_id?: string | null;
           extra_likes?: number;
+          is_pinned?: boolean;
           id?: string;
           location_id?: string | null;
           location_name?: string | null;
@@ -2646,6 +2649,7 @@ export type Database = {
       };
       social_profiles: {
         Row: {
+          is_other: boolean;
           is_private: boolean;
           avatar_path: string | null;
           bio: string | null;
@@ -2654,15 +2658,18 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           display_name: string;
+          subtitle: string | null;
           extra_followers: number;
           extra_following: number;
           handle: string;
           id: string;
+          location_id: string | null;
           npc_id: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          is_other?: boolean;
           is_private?: boolean;
           avatar_path?: string | null;
           bio?: string | null;
@@ -2671,14 +2678,17 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           display_name: string;
+          subtitle: string | null;
           extra_followers?: number;
           extra_following?: number;
           handle: string;
           id?: string;
+          location_id?: string | null;
           npc_id?: string | null;
           updated_at?: string;
         };
         Update: {
+          is_other?: boolean;
           is_private?: boolean;
           avatar_path?: string | null;
           bio?: string | null;
@@ -2687,14 +2697,23 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           display_name?: string;
+          subtitle?: string | null;
           extra_followers?: number;
           extra_following?: number;
           handle?: string;
           id?: string;
+          location_id?: string | null;
           npc_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "social_profiles_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: true;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "social_profiles_character_id_fkey";
             columns: ["character_id"];

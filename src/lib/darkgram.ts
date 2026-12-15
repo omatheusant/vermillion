@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { DEFAULT_CHRONICLE_SLUG } from "@/lib/characters";
+import { locationImageUrl } from "@/lib/location-categories";
 import { npcImageUrl } from "@/lib/npc-groups";
 import {
   DARKGRAM_BUCKET,
@@ -24,14 +25,16 @@ type ProfileRow = {
   id: string;
   handle: string;
   display_name: string;
+  subtitle: string | null;
   bio: string | null;
   is_private: boolean;
   avatar_path: string | null;
   character_id: string | null;
   npc_id: string | null;
+  location_id: string | null;
 };
 
-const PROFILE_COLUMNS = "id, handle, display_name, bio, avatar_path, character_id, npc_id, is_private";
+const PROFILE_COLUMNS = "id, handle, display_name, subtitle, bio, avatar_path, character_id, npc_id, location_id, is_private";
 
 async function signPaths(supabase: Supabase, paths: string[]): Promise<Map<string, string>> {
   const unique = [...new Set(paths.filter(Boolean))];
@@ -52,7 +55,8 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
   if (rows.length === 0) return [];
   const npcIds = rows.map((r) => r.npc_id).filter((id): id is string => !!id);
 
-  const [meta, npcs, avatarUrls, clans] = await Promise.all([
+  const locationIds = rows.flatMap((r) => r.location_id && !r.avatar_path ? [r.location_id] : []);
+  const [meta, npcs, locations, avatarUrls, clans] = await Promise.all([
     // memorial + clã via função (a RLS de characters não mostra a ficha de outro jogador)
     supabase.rpc("darkgram_profile_meta", { p_profile_ids: rows.map((r) => r.id) }).then((r) => r.data ?? []),
     npcIds.length
@@ -61,6 +65,9 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
           .select("id, portrait_path")
           .in("id", npcIds)
           .then((r) => r.data ?? [])
+      : Promise.resolve([]),
+    locationIds.length
+      ? supabase.from("locations").select("id, cover_path").in("id", locationIds).eq("status", "published").then((r) => r.data ?? [])
       : Promise.resolve([]),
     signPaths(
       supabase,
@@ -74,13 +81,16 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
 
   const clanName = new Map(clans.map((c) => [c.id, c.name]));
   const metaById = new Map(meta.map((m) => [m.profile_id, m]));
+  const covers = new Map(locations.map((l) => [l.id, l.cover_path]));
   const npcById = new Map(npcs.map((n) => [n.id, n]));
 
   return rows.map((r) => {
     const m = metaById.get(r.id);
     const npc = r.npc_id ? npcById.get(r.npc_id) : undefined;
-    // Avatar próprio; NPC sem avatar usa o retrato público do Códice.
-    const fallback = r.npc_id ? npcImageUrl(npc?.portrait_path ?? null) : null;
+    // Sem avatar próprio, usa a imagem pública do Códice.
+    const fallback = r.location_id
+      ? locationImageUrl(covers.get(r.location_id))
+      : npcImageUrl(npc?.portrait_path ?? null);
     return {
       id: r.id,
       handle: r.handle,
@@ -89,12 +99,14 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
       avatarUrl: (r.avatar_path && avatarUrls.get(r.avatar_path)) || fallback,
       isPrivate: r.is_private,
       avatarPath: r.avatar_path,
-      kind: r.npc_id ? "npc" : "character",
+      kind: r.location_id ? "location" : r.npc_id ? "npc" : r.character_id ? "character" : "other",
       // NPC no Darkgram é um perfil comum: nada do verbete do Códice (cargo etc.).
-      subtitle: r.npc_id ? null : m?.clan_id ? (clanName.get(m.clan_id) ?? null) : null,
+      customSubtitle: r.subtitle,
+      subtitle: r.subtitle ?? (r.character_id && m?.clan_id ? (clanName.get(m.clan_id) ?? null) : null),
       memorial: m?.memorial ?? false,
       characterId: r.character_id,
       npcId: r.npc_id,
+      locationId: r.location_id,
     } satisfies DarkgramProfile;
   });
 }
@@ -142,7 +154,7 @@ export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null
   const myCharacters = (myCharacterRows ?? []).map(({ id, name, status }) => ({ id, name, status }));
   const activeCharacterIds = (myCharacters ?? []).map((c) => c.id);
 
-  const [characterProfiles, npcProfiles] = await Promise.all([
+  const [characterProfiles, staffProfiles] = await Promise.all([
     activeCharacterIds.length
       ? supabase
           .from("social_profiles")
@@ -154,13 +166,14 @@ export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null
       ? supabase
           .from("social_profiles")
           .select(PROFILE_COLUMNS)
-          .not("npc_id", "is", null)
+          .eq("chronicle_id", chronicle.id)
+          .is("character_id", null)
           .order("display_name")
           .then((r) => r.data ?? [])
       : Promise.resolve([] as ProfileRow[]),
   ]);
 
-  const actable = await hydrateProfiles(supabase, [...characterProfiles, ...npcProfiles]);
+  const actable = await hydrateProfiles(supabase, [...characterProfiles, ...staffProfiles]);
   const withProfile = new Set(characterProfiles.map((p) => p.character_id));
   const pendingCharacters = (myCharacters ?? []).filter((c) => !withProfile.has(c.id)).map((c) => ({ id: c.id, name: c.name }));
 
@@ -183,7 +196,10 @@ export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null
 // Posts
 // ---------------------------------------------------------------
 
+const POST_COLUMNS = "id, profile_id, caption, created_at, extra_likes, location_id, location_name, is_pinned";
+
 type PostRow = {
+  is_pinned: boolean;
   id: string;
   profile_id: string;
   caption: string | null;
@@ -247,6 +263,8 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
         // Real + curtidas "de cenário" que a staff dá aos posts de NPC.
         likeCount: postLikes.length + r.extra_likes,
         extraLikes: r.extra_likes,
+        isPinned: r.is_pinned,
+        canPin: activeId === r.profile_id && !ctx.active?.memorial,
         likedByActive: !!activeId && postLikes.some((l) => l.profile_id === activeId),
         commentCount: (comments.data ?? []).filter((c) => c.post_id === r.id).length,
         location: postLocation(r, locationsById),
@@ -292,7 +310,7 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
   }
   let query = ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
+    .select(POST_COLUMNS)
     .eq("chronicle_id", ctx.chronicleId)
     .order("created_at", { ascending: false })
     .limit(FEED_PAGE + 1);
@@ -311,7 +329,7 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
 export async function getExplore(ctx: DarkgramContext, limit = 60) {
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
+    .select(POST_COLUMNS)
     .eq("chronicle_id", ctx.chronicleId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -324,7 +342,7 @@ export async function getPost(
 ): Promise<{ post: DarkgramPost; comments: DarkgramComment[] } | null> {
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
+    .select(POST_COLUMNS)
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
@@ -373,8 +391,9 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
   const [posts, followers, following, isFollowing, publicLink, extras] = await Promise.all([
     ctx.supabase
       .from("social_posts")
-      .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
+      .select(POST_COLUMNS)
       .eq("profile_id", data.id)
+      .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false }),
     ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", data.id),
     ctx.supabase.from("social_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", data.id),
@@ -387,9 +406,9 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
           .maybeSingle()
       : Promise.resolve({ data: null }),
     // NPC não leva ao Códice: o perfil dele no Darkgram é só o perfil social.
-    data.npc_id
+    !data.character_id
       ? Promise.resolve({ data: null })
-      : ctx.supabase.from("public_characters").select("slug").eq("id", data.character_id!).maybeSingle(),
+      : ctx.supabase.from("public_characters").select("slug").eq("id", data.character_id).maybeSingle(),
     ctx.supabase.from("social_profiles").select("extra_followers, extra_following").eq("id", data.id).single(),
   ]);
 
@@ -454,15 +473,19 @@ export async function searchProfiles(ctx: DarkgramContext, q: string): Promise<D
   return hydrateProfiles(ctx.supabase, data ?? []);
 }
 
-/** NPCs ainda sem perfil (para a staff criar). */
-export async function getNpcsWithoutProfile(ctx: DarkgramContext) {
-  if (!ctx.isStaff) return [];
-  const [{ data: npcs }, { data: taken }] = await Promise.all([
-    ctx.supabase.from("npcs").select("id, name").order("name"),
-    ctx.supabase.from("social_profiles").select("npc_id").not("npc_id", "is", null),
+export async function getStaffProfileOptions(ctx: DarkgramContext) {
+  if (!ctx.isStaff) return { npcs: [], locations: [] };
+  const [{ data: npcs }, { data: locations }] = await Promise.all([
+    ctx.supabase.from("npcs").select("id, name").eq("chronicle_id", ctx.chronicleId).order("name"),
+    ctx.supabase.from("locations").select("id, name").eq("chronicle_id", ctx.chronicleId)
+      .eq("category", "estabelecimentos").order("name"),
   ]);
-  const used = new Set((taken ?? []).map((t) => t.npc_id));
-  return (npcs ?? []).filter((n) => !used.has(n.id));
+  const usedNpcs = new Set(ctx.actable.map((p) => p.npcId));
+  const usedLocations = new Set(ctx.actable.map((p) => p.locationId));
+  return {
+    npcs: (npcs ?? []).filter((n) => !usedNpcs.has(n.id)),
+    locations: (locations ?? []).filter((l) => !usedLocations.has(l.id)),
+  };
 }
 
 // ---------------------------------------------------------------
@@ -787,7 +810,7 @@ export async function getPostsByTag(ctx: DarkgramContext, tag: string) {
   if (ids.length === 0) return [];
   const { data } = await ctx.supabase
     .from("social_posts")
-    .select("id, profile_id, caption, created_at, extra_likes, location_id, location_name")
+    .select(POST_COLUMNS)
     .in("id", ids)
     .order("created_at", { ascending: false });
   return hydratePosts(ctx, data ?? []);

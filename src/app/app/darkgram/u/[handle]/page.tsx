@@ -69,7 +69,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
 
           <div className="mt-4 text-sm">
             <p className="font-medium text-foreground">{profile.displayName}</p>
-            {!locked && profile.subtitle ? <p className="text-ink-muted">{profile.subtitle}</p> : null}
+            {!locked && profile.subtitle ? <p className="wrap-anywhere text-ink-muted">{profile.subtitle}</p> : null}
             {profile.bio ? <p className="mt-1.5 whitespace-pre-line text-ink-ivory/85">{profile.bio}</p> : null}
             {codexHref ? (
               <Link href={codexHref} className="link-gilded mt-2 inline-block text-ornament-gold">
@@ -91,7 +91,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
             {isOwn ? "Seu primeiro post vai aparecer aqui." : "Nenhum post ainda."}
           </p>
         ) : (
-          <PostGrid posts={posts} />
+          <PostGrid posts={posts} showPins />
         )}
       </div>
     </div>

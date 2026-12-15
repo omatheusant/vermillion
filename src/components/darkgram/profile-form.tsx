@@ -8,7 +8,7 @@ import { FormField, fieldInputClassName } from "@/components/vermillion/form-fie
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { createClient } from "@/lib/supabase/client";
 import { createProfileAction, updateProfileAction } from "@/lib/darkgram-actions";
-import { DARKGRAM_BUCKET, MAX_BIO, suggestHandle, type DarkgramProfile } from "@/lib/darkgram-types";
+import { DARKGRAM_BUCKET, MAX_BIO, MAX_SUBTITLE, suggestHandle, type DarkgramProfile } from "@/lib/darkgram-types";
 import { cn } from "@/lib/utils";
 
 /** Recorte quadrado 512px em WebP para o avatar. */
@@ -33,7 +33,7 @@ async function squareAvatar(file: File): Promise<Blob> {
 }
 
 type Mode =
-  | { kind: "create"; characterId?: string; npcId?: string; defaultName: string }
+  | { kind: "create"; characterId?: string; npcId?: string; locationId?: string; other?: boolean; defaultName: string }
   | { kind: "edit"; profile: DarkgramProfile };
 
 export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: string }) {
@@ -42,6 +42,7 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
   const editing = mode.kind === "edit" ? mode.profile : null;
   const [handle, setHandle] = useState(editing?.handle ?? suggestHandle(mode.kind === "create" ? mode.defaultName : ""));
   const [displayName, setDisplayName] = useState(editing?.displayName ?? (mode.kind === "create" ? mode.defaultName : ""));
+  const [subtitle, setSubtitle] = useState(editing?.customSubtitle ?? "");
   const [bio, setBio] = useState(editing?.bio ?? "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(editing?.avatarUrl ?? null);
@@ -54,7 +55,7 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
     setError(undefined);
     startTransition(async () => {
       if (mode.kind === "create") {
-        const result = await createProfileAction({ characterId: mode.characterId, npcId: mode.npcId, handle, displayName, bio });
+        const result = await createProfileAction({ characterId: mode.characterId, npcId: mode.npcId, locationId: mode.locationId, other: mode.other, handle, displayName, subtitle, bio });
         if (result.error || !result.id) return setError(result.error ?? "Não foi possível criar o perfil.");
         if (avatarFile) await uploadAvatar(result.id, result.handle ?? handle);
         router.push(`/app/darkgram/u/${result.handle ?? handle}`);
@@ -67,7 +68,7 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
         if (!uploaded) return;
         avatarPath = uploaded;
       }
-      const result = await updateProfileAction(mode.profile.id, { handle, displayName, bio, avatarPath });
+      const result = await updateProfileAction(mode.profile.id, { handle, displayName, subtitle, bio, avatarPath });
       if (result.error) return setError(result.error);
       router.push(`/app/darkgram/u/${result.handle ?? handle}`);
       router.refresh();
@@ -82,7 +83,7 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
       const supabase = createClient();
       const { error: uploadError } = await supabase.storage.from(DARKGRAM_BUCKET).upload(path, blob, { contentType: "image/webp" });
       if (uploadError) throw uploadError;
-      if (createdHandle) await updateProfileAction(profileId, { handle: createdHandle, displayName, bio, avatarPath: path });
+      if (createdHandle) await updateProfileAction(profileId, { handle: createdHandle, displayName, subtitle, bio, avatarPath: path });
       return path;
     } catch {
       setError("O perfil foi salvo, mas o avatar não subiu. Tente trocar de novo.");
@@ -136,6 +137,18 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
         <p id={`${id}-handle-hint`} className="text-xs text-ink-muted">
           3 a 30 caracteres: letras minúsculas, números, ponto ou _.
         </p>
+      </FormField>
+
+      <FormField label="Subtítulo (opcional)" htmlFor={`${id}-subtitle`}>
+        <input
+          id={`${id}-subtitle`}
+          value={subtitle}
+          onChange={(e) => setSubtitle(e.target.value)}
+          placeholder="Músico/banda"
+          maxLength={MAX_SUBTITLE}
+          className={fieldInputClassName}
+        />
+        <p className="text-xs text-ink-muted">Aparece abaixo do nome. Se ficar vazio, o personagem exibe o clã.</p>
       </FormField>
 
       <FormField label="Bio" htmlFor={`${id}-bio`}>

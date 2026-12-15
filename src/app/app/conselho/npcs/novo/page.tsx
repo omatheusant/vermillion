@@ -26,7 +26,7 @@ export default async function NovoNpcPage() {
             id: null,
             name: "",
             role: "",
-            group: "outros",
+            group: "gerais",
             clanId: "",
             domain: "",
             quote: "",

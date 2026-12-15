@@ -63,7 +63,7 @@ function toProfile(row: NpcRow, clans: Map<string, string>): NpcPublicProfile {
     slug: row.slug,
     name: row.name,
     role: row.role,
-    group: isNpcGroup(row.npc_group) ? row.npc_group : "outros",
+    group: isNpcGroup(row.npc_group) ? row.npc_group : "gerais",
     clanId: row.clan_id,
     clanName: row.clan_id ? (clans.get(row.clan_id) ?? null) : null,
     domain: row.domain,

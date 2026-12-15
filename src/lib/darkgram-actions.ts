@@ -12,6 +12,7 @@ import {
   DARKGRAM_BUCKET,
   HANDLE_PATTERN,
   MAX_BIO,
+  MAX_SUBTITLE,
   MAX_CAPTION,
   MAX_COMMENT,
   MAX_EXTRA_COUNT,
@@ -74,27 +75,35 @@ const profileSchema = z.object({
     .toLowerCase()
     .regex(HANDLE_PATTERN, "O @ precisa ter de 3 a 30 caracteres: letras minúsculas, números, ponto ou _."),
   displayName: z.string().trim().min(1, "O nome é obrigatório.").max(60),
+  subtitle: z.string().trim().max(MAX_SUBTITLE).optional(),
   bio: z.string().trim().max(MAX_BIO),
 });
 
 /**
- * Cria o perfil de um personagem aprovado (dono) ou de um NPC (staff).
+ * Cria o perfil de um personagem aprovado (dono) ou de um NPC/estabelecimento (staff).
  * O retrato do personagem vira o avatar inicial (cópia no bucket social,
  * para que os outros membros consigam vê-lo).
  */
 export async function createProfileAction(input: {
   characterId?: string;
   npcId?: string;
+  locationId?: string;
+  other?: boolean;
   handle: string;
   displayName: string;
+  subtitle?: string;
   bio: string;
 }): Promise<DarkgramActionState> {
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const ctx = await requireContext();
-  const characterId = input.characterId && uuid.safeParse(input.characterId).success ? input.characterId : null;
-  const npcId = input.npcId && uuid.safeParse(input.npcId).success ? input.npcId : null;
-  if (!characterId === !npcId) return { error: "Escolha um personagem ou um NPC." };
+  const { characterId, npcId, locationId } = input;
+  const other = input.other === true;
+  const owners = [characterId, npcId, locationId].filter((id) => id !== undefined);
+  if (other ? owners.length !== 0 : owners.length !== 1 || !uuid.safeParse(owners[0]).success) {
+    return { error: "Escolha somente um tipo de perfil." };
+  }
+  if (!characterId && !ctx.isStaff) return { error: "Apenas a equipe pode criar esse perfil." };
 
   const { data, error } = await ctx.supabase
     .from("social_profiles")
@@ -102,8 +111,11 @@ export async function createProfileAction(input: {
       chronicle_id: ctx.chronicleId,
       character_id: characterId,
       npc_id: npcId,
+      location_id: locationId,
+      is_other: other,
       handle: parsed.data.handle,
       display_name: parsed.data.displayName,
+      subtitle: parsed.data.subtitle || null,
       bio: parsed.data.bio || null,
       created_by: ctx.userId,
     })
@@ -113,13 +125,16 @@ export async function createProfileAction(input: {
 
   if (characterId) await copyCharacterPortrait(ctx, characterId, data.id);
 
-  (await cookies()).set(ACTIVE_PROFILE_COOKIE, data.id, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: true,
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  // Criar um perfil de estabelecimento ou de outro tipo mantém a identidade atual até a troca explícita.
+  if (!locationId && !other) {
+    (await cookies()).set(ACTIVE_PROFILE_COOKIE, data.id, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: true,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
   revalidatePath("/app/darkgram", "layout");
   return { success: true, id: data.id, handle: data.handle };
 }
@@ -157,7 +172,7 @@ async function copyCharacterPortrait(
 
 export async function updateProfileAction(
   profileId: string,
-  input: { handle: string; displayName: string; bio: string; avatarPath?: string | null },
+  input: { handle: string; displayName: string; subtitle?: string; bio: string; avatarPath?: string | null },
 ): Promise<DarkgramActionState> {
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
@@ -165,11 +180,12 @@ export async function updateProfileAction(
   const { data: current } = await ctx.supabase.from("social_profiles").select("avatar_path").eq("id", profileId).maybeSingle();
   if (!current) return { error: "Perfil não encontrado." };
 
-  const patch: { handle: string; display_name: string; bio: string | null; avatar_path?: string | null } = {
+  const patch: { handle: string; display_name: string; subtitle?: string | null; bio: string | null; avatar_path?: string | null } = {
     handle: parsed.data.handle,
     display_name: parsed.data.displayName,
     bio: parsed.data.bio || null,
   };
+  if (parsed.data.subtitle !== undefined) patch.subtitle = parsed.data.subtitle || null;
   if (input.avatarPath !== undefined) {
     if (input.avatarPath && !input.avatarPath.startsWith(`${profileId}/`)) return { error: "Avatar inválido." };
     patch.avatar_path = input.avatarPath;
@@ -248,6 +264,22 @@ export async function createPostAction(input: {
 
   revalidatePath("/app/darkgram", "layout");
   return { success: true, id: postId };
+}
+
+export async function setPostPinnedAction(postId: string, pinned: boolean): Promise<DarkgramActionState> {
+  if (!uuid.safeParse(postId).success || typeof pinned !== "boolean") return { error: "Publicação inválida." };
+  const ctx = await requireContext();
+  if (!ctx.active || ctx.active.memorial) return { error: "Selecione o perfil da publicação." };
+  const { data, error } = await ctx.supabase
+    .from("social_posts")
+    .update({ is_pinned: pinned })
+    .eq("id", postId)
+    .eq("profile_id", ctx.active.id)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) return { error: "Não foi possível alterar a fixação. Confira o perfil ativo." };
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
 }
 
 /** Apaga o post (autor ou staff), as imagens e a mensagem espelhada no Discord. */
@@ -352,8 +384,8 @@ export async function setNpcProfileCountsAction(
   const ctx = await requireContext();
   if (!ctx.isStaff) return { error: "Só narradores ajustam esses números." };
 
-  const { data: profile } = await ctx.supabase.from("social_profiles").select("id, npc_id").eq("id", profileId).maybeSingle();
-  if (!profile?.npc_id) return { error: "Só perfis de NPC têm números de cenário." };
+  const { data: profile } = await ctx.supabase.from("social_profiles").select("id, character_id").eq("id", profileId).maybeSingle();
+  if (!profile || profile.character_id) return { error: "Só perfis de NPC, estabelecimento ou outros têm números de cenário." };
 
   const [realFollowers, realFollowing] = await Promise.all([
     ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", profileId),
@@ -380,8 +412,8 @@ export async function setPostLikesAction(postId: string, total: number): Promise
 
   const { data: post } = await ctx.supabase.from("social_posts").select("id, profile_id").eq("id", postId).maybeSingle();
   if (!post) return { error: "Post não encontrado." };
-  const { data: author } = await ctx.supabase.from("social_profiles").select("npc_id").eq("id", post.profile_id).maybeSingle();
-  if (!author?.npc_id) return { error: "Curtidas extras só valem para posts de NPC." };
+  const { data: author } = await ctx.supabase.from("social_profiles").select("character_id").eq("id", post.profile_id).maybeSingle();
+  if (!author || author.character_id) return { error: "Curtidas extras só valem para posts de perfis da equipe." };
 
   const { count } = await ctx.supabase
     .from("social_likes")

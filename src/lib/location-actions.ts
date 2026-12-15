@@ -187,6 +187,7 @@ export async function deleteLocationAction(locationId: string): Promise<Location
   if (!location) return { error: "Local não encontrado." };
 
   const { error } = await supabase.from("locations").delete().eq("id", locationId);
+  if (error?.code === "23503") return { error: "Este local tem um perfil no Darkgram. O histórico foi preservado." };
   if (error) return { error: error.message || "Não foi possível apagar o local." };
 
   const { data: files } = await supabase.storage.from(LOCATION_BUCKET).list(locationId);

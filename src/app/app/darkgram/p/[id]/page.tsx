@@ -24,7 +24,7 @@ export default async function DarkgramPostPage({ params }: { params: Promise<{ i
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <PostCard post={result.post} canInteract={!!ctx.active && !ctx.active.memorial} showAllComments priority />
         <div className="space-y-4 lg:sticky lg:top-24">
-          {ctx.isStaff && result.post.author.kind === "npc" ? (
+          {ctx.isStaff && result.post.author.kind !== "character" ? (
             <PostLikesControl
               postId={result.post.id}
               likeCount={result.post.likeCount}

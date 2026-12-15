@@ -1,6 +1,7 @@
 "use client";
 
 import { DarkVideo } from "./video";
+import { compactCount } from "./compact-count";
 import { videoPath } from "@/lib/darkgram-media";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,8 @@ import {
   MapPin,
   MessageCircle,
   MoreHorizontal,
+  Pin,
+  PinOff,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -30,7 +33,7 @@ import {
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { ReportDialog } from "@/components/darkgram/report-dialog";
 import { RichCaption } from "@/components/darkgram/rich-caption";
-import { deletePostAction, toggleLikeAction } from "@/lib/darkgram-actions";
+import { deletePostAction, setPostPinnedAction, toggleLikeAction } from "@/lib/darkgram-actions";
 import { relativeTime, type DarkgramPost } from "@/lib/darkgram-types";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +63,7 @@ export function PostCard({
   const [reportOpen, setReportOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [error, setError] = useState<string>();
+  const [pinning, startPin] = useTransition();
   const [deleting, startDelete] = useTransition();
 
   function toggleLike(force?: boolean) {
@@ -168,6 +172,24 @@ export function PostCard({
                 >
                   <Flag className="size-4" /> Denunciar
                 </button>
+                {post.canPin ? (
+                  <button
+                    type="button"
+                    disabled={pinning}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setError(undefined);
+                      startPin(async () => {
+                        const result = await setPostPinnedAction(post.id, !post.isPinned);
+                        if (result.error) setError(result.error);
+                      });
+                    }}
+                    className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-foreground hover:bg-surface-wine"
+                  >
+                    {post.isPinned ? <PinOff className="size-4" aria-hidden /> : <Pin className="size-4" aria-hidden />}
+                    {post.isPinned ? "Desafixar do perfil" : "Fixar no perfil"}
+                  </button>
+                ) : null}
                 {post.canDelete ? (
                   <button
                     type="button"
@@ -252,7 +274,7 @@ export function PostCard({
         </div>
 
         <p className="mt-1 text-sm font-medium text-foreground tabular">
-          {like.count} {like.count === 1 ? "curtida" : "curtidas"}
+          {compactCount(like.count)} {like.count === 1 ? "curtida" : "curtidas"}
         </p>
 
         {caption ? (

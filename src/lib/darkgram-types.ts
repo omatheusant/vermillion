@@ -16,6 +16,7 @@ export interface TaggableLocation {
 }
 export const MAX_CAPTION = 2200;
 export const MAX_COMMENT = 1000;
+export const MAX_SUBTITLE = 60;
 export const MAX_BIO = 300;
 /** Teto dos números de cenário dos NPCs (igual aos checks do banco). */
 export const MAX_EXTRA_COUNT = 9_999_999;
@@ -29,13 +30,15 @@ export interface DarkgramProfile {
   avatarUrl: string | null;
   isPrivate?: boolean;
   avatarPath: string | null;
-  kind: "character" | "npc";
-  /** Clã (personagem) ou cargo (NPC). */
+  kind: "character" | "npc" | "location" | "other";
+  customSubtitle: string | null;
+  /** Subtítulo escolhido ou, por padrão, o clã do personagem. */
   subtitle: string | null;
   /** Personagem arquivado: perfil somente leitura. */
   memorial: boolean;
   characterId: string | null;
   npcId: string | null;
+  locationId: string | null;
 }
 
 export interface DarkgramMedia {
@@ -52,6 +55,8 @@ export interface DarkgramPost {
   media: DarkgramMedia[];
   /** Real + extras de cenário (posts de NPC). */
   likeCount: number;
+  isPinned: boolean;
+  canPin: boolean;
   extraLikes: number;
   likedByActive: boolean;
   commentCount: number;
