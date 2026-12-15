@@ -9,6 +9,8 @@ import type { LibraryDocument } from "@/lib/library";
 type Book = Pick<LibraryDocument, "slug" | "title" | "subtitle" | "description" | "coverUrl" | "pageCount">;
 type Section = { theme: LibraryCategorySlug; books: Book[] };
 
+const volumeHref = (book: Book) => `/app/acervo/${book.slug}`;
+
 function Cover({ book, theme }: { book: Book; theme: LibraryCategorySlug }) {
   const [failed, setFailed] = useState(false);
   const { icon: Icon } = LIBRARY_CATEGORIES[theme];
@@ -34,7 +36,7 @@ export function LibraryShelf({ sections }: { sections: Section[] }) {
   const canMove = books.length > 1;
   const [selected, setSelected] = useState(0);
   const touch = useRef<React.Touch | null>(null);
-  const covers = useRef<(HTMLButtonElement | null)[]>([]);
+  const covers = useRef<(HTMLAnchorElement | null)[]>([]);
   const index = Math.max(0, Math.min(selected, books.length - 1));
   const book = books[index];
   const position = books.length < 2 ? 1 : (2 * index) / (books.length - 1);
@@ -81,13 +83,13 @@ export function LibraryShelf({ sections }: { sections: Section[] }) {
           }}>
           <div className="acervo-row" style={{ "--position": books.length === 2 ? 0.5 + index : position, transform: `translateX(${-100 * index}%)` } as React.CSSProperties}>
             {books.map((volume, i) => (
-              <button className="acervo-book" key={volume.slug}
-                aria-label={volume.title}
-                aria-pressed={i === index} tabIndex={i === index ? 0 : -1}
-                ref={(node) => { covers.current[i] = node; }}
-                onClick={() => setSelected(i)}>
+              <Link className="acervo-book" key={volume.slug} href={volumeHref(volume)}
+                aria-label={`Ler volume: ${volume.title}`}
+                data-selected={i === index} tabIndex={i === index ? 0 : -1}
+                ref={(node) => { covers.current[i] = node; }}>
                 <Cover key={volume.coverUrl} book={volume} theme={theme} />
-              </button>
+                <span aria-hidden="true" className="acervo-hint">Ler volume</span>
+              </Link>
             ))}
           </div>
         </div>
@@ -113,7 +115,7 @@ export function LibraryShelf({ sections }: { sections: Section[] }) {
               {book.description && <p>{book.description}</p>}
               {book.pageCount != null && <p>{book.pageCount} pág.</p>}
             </div>
-            <Link href={`/app/acervo/${book.slug}`}><BookOpen size={18} />Ler volume</Link>
+            <Link href={volumeHref(book)}><BookOpen size={18} />Ler volume</Link>
           </div>
         ) : (
           <p className="acervo-empty"><BookOpen aria-hidden="true" />Nenhum volume nesta prateleira ainda — em breve.</p>
