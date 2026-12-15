@@ -315,17 +315,6 @@
   outline: 1px dotted #57130680;
   outline-offset: 2px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .diary-book {
-    animation: diary-open 0.38s ease-out;
-  }
-  @keyframes diary-open {
-    from {
-      transform: perspective(900px) rotateY(-6deg);
-      opacity: 0.45;
-    }
-  }
-}
 @media (max-width: 1050px) {
   .diary-desk {
     grid-template-columns: minmax(0, 1fr);
@@ -457,17 +446,51 @@
 }
 .diary-leaf {
   position: absolute;
+  inset: 0;
   pointer-events: none;
   z-index: 3;
-  inset: 5% 6% 6% 50%;
-  transform-origin: left center;
   opacity: 0;
-  border-radius: 2% 5% 4% 1%;
-  background: linear-gradient(90deg,#33120466,transparent 21%,#fff2cf33 80%,#48201133),
-    url(/dashboard/diario.webp) 88% center / 235% 114%;
-  box-shadow: 6px 6px 20px #230c0977;
+  clip-path: inset(3.7% 7% 5% round 3%);
+}
+@container (width > 680px) {
+  .diary-leaf::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: url(/dashboard/diario.webp) center / 100% 100%;
+    clip-path: polygon(51.3% 0,56.2% 0,56.2% 34%,53.6% 41%,51.3% 34%);
+  }
+}
+.diary-paper {
+  position: absolute;
+  inset: 4.8% 0 6%;
+  perspective: 350cqw;
+  perspective-origin: 50% 55%;
+  z-index: 2;
+}
+.diary-paper span {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  transform-origin: left center;
+  background: #e9cba6 url(/dashboard/diario.webp) 0 48% / 180cqw 160%;
+  background-blend-mode: multiply;
+}
+.diary-leaf .diary-ink {
+  z-index: 3;
+  pointer-events: none;
+}
+.diary-fold-shadow {
+  position: absolute;
+  inset: 5% 30% 6%;
+  background: radial-gradient(ellipse, #30140791, transparent 71%);
+  z-index: 1;
 }
 @container (max-width:680px) {
-  .diary-leaf { left: 13%; transform-origin: left; }
-  .diary-book { overflow: clip; }
+  .diary-leaf { clip-path: inset(3.7% 1% 5% 14%); }
+  .diary-paper { perspective-origin: 15% 55%; }
+  .diary-paper span { left: 15%; background-size: 260cqw 160%; }
+  .diary-leaf .diary-ink { transform-origin: left center; }
+  .diary-fold-shadow { left: -25%; width: 80%; }
 }

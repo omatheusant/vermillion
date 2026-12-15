@@ -10,8 +10,8 @@ export default async function EntrarPage({
   const { redirecionar_para, erro } = await searchParams;
 
   return (
-    <GothicShell bare>
-      <AuthScene title="Entre na noite." intro="Seu grimório, sua ficha e o Conselho esperam do outro lado.">
+    <GothicShell dashboard>
+      <AuthScene account title="Entre na noite." intro="Seu grimório, sua ficha e o Conselho esperam do outro lado.">
         {erro === "link_invalido" ? (
           <p
             role="alert"

@@ -24,21 +24,97 @@ const tools = [
   ["Sublinhado", "underline", Underline],
   ["Lista", "insertUnorderedList", List],
 ] as const;
-function turnLeaf(book: HTMLDivElement | null, backwards = false) {
-  const leaf = book?.querySelector(".diary-leaf");
-  if (leaf && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    leaf.getAnimations().forEach((animation) => animation.cancel());
-    leaf.animate(
-      [
-        { transform: "perspective(1100px) rotateY(0deg)", opacity: 0 },
-        { opacity: 1, offset: 0.09 },
-        { transform: "perspective(1100px) rotateY(-86deg) skewY(-4deg)", opacity: 1, filter: "brightness(.68)" },
-        { opacity: 1, offset: 0.88 },
-        { transform: "perspective(1100px) rotateY(-180deg)", opacity: 0 },
-      ],
-      { duration: 540, easing: "ease-in-out", direction: backwards ? "reverse" : "normal" },
-    );
+// As faixas compartilham a mesma curva, com a primeira presa à lombada.
+function turnLeaf(book: HTMLDivElement | null, ink: HTMLElement, from?: number) {
+  const leaf = book?.querySelector<HTMLElement>(".diary-leaf");
+  if (!book || !leaf) return;
+  leaf.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  ink.getAnimations().find(a => a.id === "turn-ink")?.cancel();
+  leaf.replaceChildren();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const single = getComputedStyle(ink).columnCount === "1";
+  const backwards = from !== undefined && from > ink.scrollLeft;
+  const timing: KeyframeAnimationOptions = {
+    duration: 760,
+    direction: backwards ? "reverse" : "normal",
+    easing: "cubic-bezier(.37,.05,.25,1)",
+  };
+  const width = book.clientWidth * (single ? .82 : .422);
+  const count = 16;
+  const step = width / count;
+  const frames: Keyframe[][] = Array.from({ length: count }, () => []);
+  for (let k = 0; k <= 32; k++) {
+    const angle = Math.PI * k / 32;
+    let x = 0, z = 0;
+    for (let i = 0; i < count; i++) {
+      const bend = Math.sin(angle) * (.5 - (i + .5) / count);
+      const theta = angle + bend;
+      frames[i].push({
+        transform: `translate3d(${x}px,0,${z}px) rotateY(${-theta}rad)`,
+        backgroundColor: `rgba(60,23,6,${Math.sin(angle) * (.2 + .17 * Math.sin(6 * bend))})`,
+      });
+      x += step * Math.cos(theta);
+      z += step * Math.sin(theta);
+    }
   }
+  const paper = document.createElement("div");
+  paper.className = "diary-paper";
+  leaf.append(paper);
+  frames.forEach((keys, i) => {
+    const part = document.createElement("span");
+    part.style.width = step + .65 + "px";
+    part.style.backgroundPositionX = -width * (single ? .32 : .54) - i * step + "px";
+    paper.append(part);
+    part.animate(keys, timing);
+  });
+
+  // Cópias inertes somente durante a virada. O editor mantém o foco e a seleção.
+  const copyInk = (scroll: number, right: boolean) => {
+    const copy = ink.cloneNode(true) as HTMLElement;
+    copy.removeAttribute("role");
+    copy.removeAttribute("aria-label");
+    copy.contentEditable = "false";
+    copy.style.clipPath = single ? "none" : right ? "inset(0 0 0 50%)" : "inset(0 50% 0 0)";
+    leaf.append(copy);
+    copy.scrollLeft = scroll;
+    return copy;
+  };
+  if (from !== undefined) {
+    if (!single) {
+      const reveal = backwards ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)";
+      ink.animate([{ clipPath: reveal }, { clipPath: reveal, offset: .49 }, { clipPath: "inset(0)", offset: .51 }, { clipPath: "inset(0)" }],
+        { id: "turn-ink", duration: timing.duration, easing: timing.easing });
+      const still = copyInk(from, backwards);
+      still.style.zIndex = "0";
+      still.animate([{ opacity: 1 }, { opacity: 1, offset: .42 }, { opacity: 0, offset: .58 }, { opacity: 0 }],
+        { duration: 760, easing: timing.easing });
+    }
+    for (const front of single ? [true] : [true, false]) {
+      const face = copyInk(front !== backwards ? from : ink.scrollLeft, front);
+      const faceFrames = [
+        { transform: "scale(1)", opacity: 1 },
+        { transform: "scale(.72,1.04)", opacity: .93, offset: .25 },
+        { transform: "scale(.08,1.08)", opacity: 0, offset: .48 },
+        { transform: "scaleX(0)", opacity: 0 },
+      ];
+      face.animate(front ? faceFrames : faceFrames.reverse().map(frame => ({ ...frame, offset: frame.offset == null ? undefined : 1 - frame.offset })), timing);
+    }
+  }
+  const shade = document.createElement("div");
+  shade.className = "diary-fold-shadow";
+  leaf.append(shade);
+  shade.animate([
+    { transform: "translateX(95%)", opacity: 0 },
+    { transform: "translateX(48%)", opacity: .45 },
+    { transform: "translateX(0)", opacity: .9 },
+    { transform: "translateX(-48%)", opacity: .45 },
+    { transform: "translateX(-95%)", opacity: 0 },
+  ], timing);
+  const animation = leaf.animate([
+    { opacity: 0 }, { opacity: 1, offset: .025 }, { opacity: 1, offset: .975 }, { opacity: 0 },
+  ], timing);
+  animation.onfinish = () => leaf.replaceChildren();
 }
 
 export function Book({
@@ -88,18 +164,18 @@ export function Book({
   const display = useCallback((index: number, animate = true) => {
     const { el, unit, pages, cols } = measure();
     const first = Math.max(0, Math.min(index, cols - pages));
-    const backwards = first * unit < el.scrollLeft;
+    const from = el.scrollLeft;
     el.scrollLeft = first * unit;
     go(first);
     if (animate) {
       sound(true);
-      turnLeaf(book.current, backwards);
+      turnLeaf(book.current, el, from);
     }
   }, []);
   useLayoutEffect(() => {
     const el = editor.current!;
-    turnLeaf(book.current);
     read(el, original, legacy.current!);
+    turnLeaf(book.current, el);
     const observer = new ResizeObserver(() => {
       const { unit } = measure();
       display(Math.round(el.scrollLeft / unit), false);
@@ -271,7 +347,7 @@ export function Book({
         </button>
       </div>
       <div className="diary-book" ref={book}>
-        <span aria-hidden className="diary-leaf" />
+        <div aria-hidden inert className="diary-leaf" />
         <div hidden ref={legacy}>
           {!original.startsWith("VM-DIARY:1:") && <Preview body={original} />}
         </div>

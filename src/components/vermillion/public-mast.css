@@ -1,0 +1,26 @@
+.page-vignette:has(.night, .auth-night) .site-mast {
+  font-family: var(--dashboard-sans), sans-serif;
+  [data-divider] {
+    width: 95%;
+    filter: drop-shadow(0 2px 3px #c80018);
+  }
+  [data-divider]::before,
+  [data-divider]::after {
+    background: linear-gradient(90deg, transparent, #fff 12%, #999 42%, #fff 98%, transparent);
+    box-shadow: 0 3px 5px #b00016;
+  }
+  nav:has(> a:only-child) {
+    display: flex;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+    font-size: clamp(0.69rem, 1vw, 1rem);
+  }
+}
+@media (max-width: 739px) {
+  .page-vignette:has(.night, .auth-night) .site-mast > div:first-child > a span span {
+    display: none;
+  }
+}

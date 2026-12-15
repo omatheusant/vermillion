@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { evaluateVisibility, PUBLIC_DETAIL_FIELDS } from "@/domain/v5";
-import { getCharacterPortraitSignedUrls, getCharacterPortraitSignedUrl } from "@/lib/portrait";
+import { getCharacterPortraitSignedUrl } from "@/lib/portrait";
 
 export interface PublicCharacterCard {
   id: string;
@@ -14,6 +14,34 @@ export interface PublicCharacterCard {
   apparentAge: number | null;
   ownerUsername: string | null;
   portraitUrl: string | null;
+}
+
+// A galeria só envia IDs da view public_characters. Visitantes não leem
+// character_details. Cada save_character_portrait insere um novo retrato.
+async function galleryPortraits(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {
+  const { data } = await supabase
+    .from("media_assets")
+    .select("character_id, storage_path")
+    .eq("kind", "portrait")
+    .in("character_id", ids)
+    .order("created_at", { ascending: false });
+
+  const byPath = new Map<string, string>();
+  const seen = new Set<string>();
+  for (const { character_id, storage_path } of data ?? []) {
+    if (!character_id || seen.has(character_id)) continue;
+    seen.add(character_id);
+    byPath.set(storage_path, character_id);
+  }
+
+  const portraits = new Map<string, string>();
+  if (!byPath.size) return portraits;
+  const { data: signed } = await supabase.storage.from("media").createSignedUrls([...byPath.keys()], 60);
+  for (const asset of signed ?? []) {
+    const id = asset.path && byPath.get(asset.path);
+    if (id && asset.signedUrl && !asset.error) portraits.set(id, asset.signedUrl);
+  }
+  return portraits;
 }
 
 /**
@@ -33,20 +61,17 @@ export async function getPublicGallery(): Promise<PublicCharacterCard[]> {
 
   if (!characters || characters.length === 0) return [];
 
-  const [{ data: clans }, { data: owners }] = await Promise.all([
+  const [{ data: clans }, { data: owners }, portraitByCharacterId] = await Promise.all([
     supabase.from("reference_clans").select("id, name"),
     supabase
       .from("public_profiles")
       .select("id, username")
       .in("id", [...new Set(characters.map((c) => c.owner_id).filter((id): id is string => !!id))]),
+    galleryPortraits(supabase, characters.map((c) => c.id)),
   ]);
 
   const clanNameById = new Map((clans ?? []).map((c) => [c.id, c.name]));
   const usernameById = new Map((owners ?? []).map((o) => [o.id, o.username]));
-  const portraitByCharacterId = await getCharacterPortraitSignedUrls(
-    supabase,
-    characters.map((c) => c.id),
-  );
 
   return characters.map((character) => {
     const visibility = evaluateVisibility("public", { visibility: character.visibility, status: character.status });

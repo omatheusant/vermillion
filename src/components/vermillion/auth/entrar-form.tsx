@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
+import { AuthInput } from "./auth-input";
+import { FormField } from "@/components/vermillion/form-field";
 import { signInAction, type AuthActionState } from "@/lib/auth-actions";
 
 const initialState: AuthActionState = {};
@@ -16,24 +17,22 @@ export function EntrarForm({ redirecionarPara }: { redirecionarPara?: string }) 
       <input type="hidden" name="redirecionarPara" value={redirecionarPara ?? ""} />
 
       <FormField label="Email" htmlFor="email">
-        <input
+        <AuthInput
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
-          className={fieldInputClassName}
         />
       </FormField>
 
       <FormField label="Senha" htmlFor="password">
-        <input
+        <AuthInput
           id="password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className={fieldInputClassName}
         />
       </FormField>
 

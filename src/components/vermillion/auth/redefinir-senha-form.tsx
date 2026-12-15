@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
+import { AuthInput } from "./auth-input";
+import { FormField } from "@/components/vermillion/form-field";
 import { updatePasswordAction, type AuthActionState } from "@/lib/auth-actions";
 
 const initialState: AuthActionState = {};
@@ -13,26 +14,24 @@ export function RedefinirSenhaForm() {
   return (
     <form action={formAction} className="space-y-5">
       <FormField label="Nova senha" htmlFor="password">
-        <input
+        <AuthInput
           id="password"
           name="password"
           type="password"
           autoComplete="new-password"
           required
           minLength={8}
-          className={fieldInputClassName}
         />
       </FormField>
 
       <FormField label="Confirmar nova senha" htmlFor="confirmPassword">
-        <input
+        <AuthInput
           id="confirmPassword"
           name="confirmPassword"
           type="password"
           autoComplete="new-password"
           required
           minLength={8}
-          className={fieldInputClassName}
         />
       </FormField>
 

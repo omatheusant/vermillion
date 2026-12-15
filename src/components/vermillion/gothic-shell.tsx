@@ -1,3 +1,4 @@
+import "./public-mast.css";
 import "./site-footer.css";
 import Link from "next/link";
 import type { ReactNode } from "react";

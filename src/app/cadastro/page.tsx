@@ -4,8 +4,8 @@ import { CadastroForm } from "@/components/vermillion/auth/cadastro-form";
 
 export default function CadastroPage() {
   return (
-    <GothicShell bare>
-      <AuthScene title="Seu nome na eternidade.">
+    <GothicShell dashboard>
+      <AuthScene account title="Seu nome na eternidade.">
         <CadastroForm />
       </AuthScene>
     </GothicShell>

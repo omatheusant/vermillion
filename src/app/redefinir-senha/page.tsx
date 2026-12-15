@@ -4,8 +4,8 @@ import { RedefinirSenhaForm } from "@/components/vermillion/auth/redefinir-senha
 
 export default function RedefinirSenhaPage() {
   return (
-    <GothicShell bare>
-      <AuthScene title="Escolha uma nova senha.">
+    <GothicShell dashboard>
+      <AuthScene account title="Escolha uma nova senha.">
         <RedefinirSenhaForm />
       </AuthScene>
     </GothicShell>

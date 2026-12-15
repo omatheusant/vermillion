@@ -1,9 +1,14 @@
+import "./auth-scene.css";
+import { Bodoni_Moda } from "next/font/google";
+import { BloodMist } from "@/app/app/blood-mist";
 import type { ReactNode } from "react";
 import { getImageProps } from "next/image";
 import { FilmGrainOverlay } from "@/components/vermillion/film-grain-overlay";
 import { EmberField } from "@/components/vermillion/atmosphere/ember-field";
 import { FogDrift } from "@/components/vermillion/atmosphere/fog-drift";
 import { publicAssetExists } from "@/lib/public-assets";
+
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: "normal", variable: "--auth-display" });
 
 /**
  * Foto do hero pelo otimizador do Next (a mesma que a landing já usa):
@@ -29,16 +34,52 @@ export function AuthScene({
   title,
   intro,
   children,
+  account = false,
   caption = "Londres, 2027. A cidade dorme; o arquivo, não.",
   image = "entrada",
 }: {
   /** Arte do painel em `public/backgrounds/` (sem extensão); cai na foto do hero se faltar. */
   image?: string;
+  account?: boolean;
   title: string;
   intro?: ReactNode;
   children: ReactNode;
   caption?: string;
 }) {
+  if (account) {
+    const split = title.lastIndexOf(" ");
+    return (
+      <div className={"auth-night " + bodoni.variable}>
+        <div className="auth-mist" aria-hidden>
+          <FogDrift />
+          <BloodMist />
+        </div>
+        <div className="auth-photo">
+          <div className="auth-embrace" aria-hidden />
+          <p>
+            Toda <em>eternidade</em> começa com um nome.
+          </p>
+          <span>A noite espera pelo seu.</span>
+          <div className="auth-rule" aria-hidden>
+            <i />
+          </div>
+        </div>
+        <div className="auth-axis" aria-hidden>
+          <i />
+        </div>
+        <div className="auth-frame">
+          <div className="auth-glints" aria-hidden />
+          <h1>
+            {title.slice(0, split)} <span>{title.slice(split + 1)}</span>
+          </h1>
+          <div data-divider aria-hidden />
+          {intro && <p className="auth-intro">{intro}</p>}
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
       <div aria-hidden="true" className="relative hidden overflow-hidden border-r border-border/60 lg:block">

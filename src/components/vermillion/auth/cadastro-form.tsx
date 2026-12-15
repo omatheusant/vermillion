@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
+import { AuthInput } from "./auth-input";
+import { FormField } from "@/components/vermillion/form-field";
 import { signUpAction, type AuthActionState } from "@/lib/auth-actions";
 
 const initialState: AuthActionState = {};
@@ -22,54 +23,51 @@ export function CadastroForm() {
   return (
     <form action={formAction} className="space-y-5">
       <FormField label="Nome de usuário" htmlFor="username">
-        <input
+        <AuthInput
           id="username"
           name="username"
           type="text"
           autoComplete="username"
           required
-          pattern="[a-z0-9_-]+"
+          aria-describedby="username-hint"
+          pattern="[a-z0-9_\-]+"
           minLength={3}
           maxLength={32}
-          className={fieldInputClassName}
         />
-        <p className="text-xs text-ink-muted">
+        <p id="username-hint" className="text-xs text-ink-muted">
           Minúsculas, números, hífen e underscore — este será seu identificador em /u/.
         </p>
       </FormField>
 
       <FormField label="Email" htmlFor="email">
-        <input
+        <AuthInput
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
-          className={fieldInputClassName}
         />
       </FormField>
 
       <FormField label="Senha" htmlFor="password">
-        <input
+        <AuthInput
           id="password"
           name="password"
           type="password"
           autoComplete="new-password"
           required
           minLength={8}
-          className={fieldInputClassName}
         />
       </FormField>
 
       <FormField label="Confirmar senha" htmlFor="confirmPassword">
-        <input
+        <AuthInput
           id="confirmPassword"
           name="confirmPassword"
           type="password"
           autoComplete="new-password"
           required
           minLength={8}
-          className={fieldInputClassName}
         />
       </FormField>
 
