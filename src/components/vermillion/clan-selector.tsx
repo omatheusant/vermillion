@@ -7,10 +7,12 @@ import { cn } from "@/lib/utils";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { clanImageUrl } from "@/lib/clan-images";
+import { publicAssetExists } from "@/lib/public-assets";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 export interface ClanOption {
   id: string;
+  portraitUrl?: string;
   name: string;
   bane_summary: string | null;
   strengths_summary?: string | null;
@@ -55,7 +57,7 @@ export function ClanSelector({
     () => [
       ...clans.map((clan) => ({
         key: `clan-${clan.id}`,
-        image: clanImageUrl(clan.id),
+        image: clan.portraitUrl ?? clanImageUrl(clan.id),
         name: clan.name,
         disciplines: clan.disciplines,
         summary: clan.strengths_summary ?? "",
@@ -178,7 +180,9 @@ export function ClanSelector({
                       >
                         {card.name.charAt(0)}
                       </div>
-                      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${card.image}")` }} />
+                      {publicAssetExists(card.image) && (
+                        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${card.image}")` }} />
+                      )}
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col">

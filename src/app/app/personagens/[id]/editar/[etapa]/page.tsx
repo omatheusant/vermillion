@@ -2,6 +2,7 @@ import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { WizardStepIdentity } from "@/components/vermillion/wizard-step-identity";
 import { WizardStepLineage } from "@/components/vermillion/wizard-step-lineage";
+import { publicPortraits } from "@/lib/clan-portraits";
 import { WizardStepAttributes } from "@/components/vermillion/wizard-step-attributes";
 import { WizardStepSkills } from "@/components/vermillion/wizard-step-skills";
 import { WizardStepDisciplines } from "@/components/vermillion/wizard-step-disciplines";
@@ -60,8 +61,11 @@ export default async function EditarPersonagemPage({
       />
     );
   } else if (step === 2) {
-    const clans = await getClanCatalog(supabase);
-    const disciplines = await getCharacterDisciplines(supabase, id);
+    const [clans, disciplines, portraits] = await Promise.all([
+      getClanCatalog(supabase),
+      getCharacterDisciplines(supabase, id),
+      publicPortraits(),
+    ]);
 
     const lineage: LineageChoice | null =
       character.lineage === "clan" && character.clan_id
@@ -76,7 +80,7 @@ export default async function EditarPersonagemPage({
       <WizardStepLineage
         characterId={id}
         initialVersion={character.version}
-        clans={clans}
+        clans={clans.map((clan) => ({ ...clan, portraitUrl: portraits.get(clan.id) }))}
         hasSavedDisciplines={disciplines.length > 0}
         initial={{
           lineage,
