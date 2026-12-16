@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { schedulePortalDelivery } from "@/lib/portal-delivery";
 import { requireUser } from "@/lib/characters";
 import { getSubmissionIssues } from "@/lib/wizard";
 import { mapRpcError } from "@/lib/rpc-error";
@@ -58,6 +59,7 @@ export async function saveIdentityStepAction(
   });
 
   if (error) return { error: mapRpcError(error) };
+  schedulePortalDelivery();
   revalidatePath(`/app/personagens/${characterId}`);
   return { version: data?.version };
 }

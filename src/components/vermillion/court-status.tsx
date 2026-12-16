@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import type { CSSProperties } from "react";
 import "./court-status.css";
 
@@ -19,11 +23,38 @@ export function points(score: number) {
   return score > 0 ? "+" + score : String(score).replace("-", "−");
 }
 
-export function CourtStatus({ score }: { score: number | null }) {
+export function CourtStatus({ pc, score: initial }: { pc: string; score: number | null }) {
+  const [score, setScore] = useState(initial);
+  useEffect(() => {
+    const client = createClient();
+    const controller = new AbortController();
+    let loading = false;
+    async function refresh() {
+      if (document.hidden || loading) return;
+      loading = true;
+      try {
+        const { data } = await client.rpc("vm_court_status", { op: "read", p: { pc } })
+          .abortSignal(controller.signal);
+        if (!controller.signal.aborted && typeof data === "number") setScore(data);
+      } finally {
+        loading = false;
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 15_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [pc, initial]);
   const rank = score == null ? null : ranks[score + 5];
   return (
     <section
       aria-label="Status perante a Corte"
+      aria-live="polite"
+      aria-atomic="true"
       className="court-status silver-frame"
       data-tone={Math.sign(score ?? 0)}
       style={{ "--strength": Math.abs(score ?? 0) / 5 } as CSSProperties}

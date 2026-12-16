@@ -201,7 +201,7 @@ export async function getPlayerDetail(
   chronicleId: string,
   userId: string,
 ) {
-  const [{ data: profile }, { data: membership }, { data: characters }, notes] = await Promise.all([
+  const [{ data: profile }, { data: membership }, { data: characters }] = await Promise.all([
     supabase.from("public_profiles").select("id, username, display_name, bio, created_at").eq("id", userId).maybeSingle(),
     supabase
       .from("chronicle_memberships")
@@ -215,72 +215,11 @@ export async function getPlayerDetail(
       .eq("chronicle_id", chronicleId)
       .eq("owner_id", userId)
       .order("created_at", { ascending: false }),
-    getPlayerNotes(supabase, chronicleId, userId),
   ]);
 
   if (!profile || !membership) notFound();
 
-  return { profile, role: membership.role, memberSince: membership.created_at, characters: characters ?? [], notes };
-}
-
-/** Resolve username de uma lista de author_id, uma consulta só, nunca uma por nota. */
-export async function resolveAuthorUsernames(
-  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
-  authorIds: (string | null)[],
-) {
-  const ids = [...new Set(authorIds.filter((id): id is string => id !== null))];
-  if (ids.length === 0) return new Map<string, string>();
-  const { data: profiles } = await supabase.from("public_profiles").select("id, username").in("id", ids);
-  return new Map((profiles ?? []).map((p) => [p.id, p.username]));
-}
-
-/**
- * Notas privadas de staff sobre um jogador (comportamento/moderação),
- * mais recentes primeiro, cada uma com a thread de atualizações
- * (player_note_entries) em ordem cronológica.
- */
-export async function getPlayerNotes(
-  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
-  chronicleId: string,
-  subjectUserId: string,
-) {
-  const { data: notes } = await supabase
-    .from("player_notes")
-    .select("id, category, title, body, author_id, created_at")
-    .eq("chronicle_id", chronicleId)
-    .eq("subject_user_id", subjectUserId)
-    .order("created_at", { ascending: false });
-
-  if (!notes || notes.length === 0) return [];
-
-  const { data: entries } = await supabase
-    .from("player_note_entries")
-    .select("id, note_id, body, author_id, created_at")
-    .in("note_id", notes.map((n) => n.id))
-    .order("created_at", { ascending: true });
-
-  const usernameById = await resolveAuthorUsernames(supabase, [
-    ...notes.map((n) => n.author_id),
-    ...(entries ?? []).map((e) => e.author_id),
-  ]);
-
-  const entriesByNoteId = new Map<string, { id: string; body: string; authorUsername: string; created_at: string }[]>();
-  for (const e of entries ?? []) {
-    const list = entriesByNoteId.get(e.note_id) ?? [];
-    list.push({
-      id: e.id,
-      body: e.body,
-      authorUsername: e.author_id ? (usernameById.get(e.author_id) ?? "desconhecido") : "desconhecido",
-      created_at: e.created_at,
-    });
-    entriesByNoteId.set(e.note_id, list);
-  }
-
-  return notes.map((n) => ({
-    ...n,
-    entries: entriesByNoteId.get(n.id) ?? [],
-    authorUsername: n.author_id ? (usernameById.get(n.author_id) ?? "desconhecido") : "desconhecido",
-  }));
+  return { profile, role: membership.role, memberSince: membership.created_at, characters: characters ?? [] };
 }
 
 /** Contadores agregados para os cards de Visão Geral. */
@@ -330,49 +269,6 @@ export async function getRecentAuditEvents(
   return events.map((e) => ({
     ...e,
     actorUsername: e.actor_id ? (usernameById.get(e.actor_id) ?? "desconhecido") : "desconhecido",
-  }));
-}
-
-/** Notas privadas de staff sobre uma ficha específica, mais recentes primeiro — organizadas como cards na UI. */
-export async function getCharacterNotes(
-  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
-  characterId: string,
-) {
-  const { data: notes } = await supabase
-    .from("character_notes")
-    .select("id, category, title, body, author_id, created_at")
-    .eq("character_id", characterId)
-    .order("created_at", { ascending: false });
-
-  if (!notes || notes.length === 0) return [];
-
-  const { data: entries } = await supabase
-    .from("character_note_entries")
-    .select("id, note_id, body, author_id, created_at")
-    .in("note_id", notes.map((n) => n.id))
-    .order("created_at", { ascending: true });
-
-  const usernameById = await resolveAuthorUsernames(supabase, [
-    ...notes.map((n) => n.author_id),
-    ...(entries ?? []).map((e) => e.author_id),
-  ]);
-
-  const entriesByNoteId = new Map<string, { id: string; body: string; authorUsername: string; created_at: string }[]>();
-  for (const e of entries ?? []) {
-    const list = entriesByNoteId.get(e.note_id) ?? [];
-    list.push({
-      id: e.id,
-      body: e.body,
-      authorUsername: e.author_id ? (usernameById.get(e.author_id) ?? "desconhecido") : "desconhecido",
-      created_at: e.created_at,
-    });
-    entriesByNoteId.set(e.note_id, list);
-  }
-
-  return notes.map((n) => ({
-    ...n,
-    entries: entriesByNoteId.get(n.id) ?? [],
-    authorUsername: n.author_id ? (usernameById.get(n.author_id) ?? "desconhecido") : "desconhecido",
   }));
 }
 

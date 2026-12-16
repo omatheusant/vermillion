@@ -3,9 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 
 /**
- * Client service-role (bypassa RLS). Uso restrito ao bot do Discord
- * (src/lib/discord/), onde não existe sessão de usuário Supabase — a
- * autenticidade da requisição vem da assinatura Ed25519 do Discord.
+ * Client service-role (bypassa RLS). Restrito a integrações autenticadas no servidor e tarefas internas.
  * Nunca importar isto em Server Component/Action acessível por usuário.
  */
 export function createAdminClient() {

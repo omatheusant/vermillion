@@ -3,7 +3,6 @@ import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { StatusBadge } from "@/components/vermillion/status-badge";
 import { StaffEmptyState } from "@/components/vermillion/staff-table";
 import { PlayerRoleSelect } from "@/components/vermillion/player-role-select";
-import { PlayerNotesPanel } from "@/components/vermillion/player-notes-panel";
 import { requireCouncilStaff, getPlayerDetail } from "@/lib/council";
 
 export default async function ConselhoJogadorDetalhePage({
@@ -62,9 +61,6 @@ export default async function ConselhoJogadorDetalhePage({
         </div>
       </div>
 
-      <div className="mt-10">
-        <PlayerNotesPanel chronicleId={chronicle.id} subjectUserId={player.profile.id} notes={player.notes} />
-      </div>
     </div>
   );
 }

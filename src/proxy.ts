@@ -12,8 +12,8 @@ export const config = {
      * refrescar a sessão mesmo em páginas públicas (ex.: header precisa
      * saber se há usuário logado). /api/discord fica de fora: o bot não
      * tem sessão e precisa responder ao Discord em menos de 3s. /api/schedules
-     * também: só o agendador da Vercel chama, sem sessão.
+     * e o webhook do portal usam credenciais de servidor.
      */
-    "/((?!api/discord|api/schedules|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/discord|api/schedules|api/webhooks/portal|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

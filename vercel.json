@@ -1,11 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
+    "src/app/api/schedules/portal/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
     "src/app/api/schedules/purge-stories/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
     }
   },
   "schedules": {
+    "portal-delivery": {
+      "schedule": "*/5 * * * *",
+      "function": "api/schedules/portal"
+    },
     "darkgram-purge-stories": {
       "schedule": "0 * * * *",
       "function": "api/schedules/purge-stories"

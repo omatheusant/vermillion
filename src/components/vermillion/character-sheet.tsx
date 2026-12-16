@@ -17,7 +17,7 @@ import { ATTRIBUTE_CATEGORY, ATTRIBUTE_IDS, SKILL_IDS, type AttributeId, type Sk
 import type { Tables } from "@/lib/supabase/database.types";
 
 export interface CharacterSheetData {
-  character: Pick<Tables<"characters">, "name" | "clan_id" | "lineage" | "status" | "visibility" | "sect" | "ruleset_version" | "slug">;
+  character: Pick<Tables<"characters">, "id" | "name" | "clan_id" | "lineage" | "status" | "visibility" | "sect" | "ruleset_version" | "slug">;
   clanName: string | null;
   portraitUrl?: string | null;
   courtScore?: number | null;
@@ -180,7 +180,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <Row label="Data do Abraço" value={details?.embrace_date} />
             </dl>
           </SheetCard>
-          {altar && <CourtStatus score={data.courtScore ?? null} />}
+          {altar && <CourtStatus key={character.id} pc={character.id} score={data.courtScore ?? null} />}
         </TabsContent>
 
         {/* Atributos */}

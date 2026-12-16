@@ -1,5 +1,4 @@
 import {Trust} from "../trust";
-import { CourtStatusPanel, type CourtHistory } from "../court-status-panel";
 import {queryNight} from "@/lib/night-server";
 import type {TrustData} from "@/lib/night";
 import {Unavailable} from "@/components/vermillion/night-shell";
@@ -8,8 +7,7 @@ import { CharacterSheet } from "@/components/vermillion/character-sheet";
 import { ReviewActionsPanel } from "@/components/vermillion/review-actions-panel";
 import { GrantPowerForm } from "@/components/vermillion/grant-power-form";
 import { StaffArchivePanel } from "@/components/vermillion/staff-archive-panel";
-import { CharacterNotesPanel } from "@/components/vermillion/character-notes-panel";
-import { requireCouncilStaff, getCharacterForReview, getReviewHistory, getCharacterNotes } from "@/lib/council";
+import { requireCouncilStaff, getCharacterForReview, getReviewHistory } from "@/lib/council";
 import {
   getCharacterDetails,
   getCharacterAttributes,
@@ -29,7 +27,7 @@ export default async function ConselhoReviewPage({
   const { supabase, chronicle, role } = await requireCouncilStaff();
 
   const { character, ownerUsername, clanName } = await getCharacterForReview(supabase, characterId);
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, notes, court] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl] =
     await Promise.all([
       getCharacterDetails(supabase, characterId),
       getCharacterAttributes(supabase, characterId),
@@ -39,8 +37,6 @@ export default async function ConselhoReviewPage({
       getCharacterHumanity(supabase, characterId),
       getReviewHistory(supabase, characterId),
       getCharacterPortraitSignedUrl(supabase, characterId),
-      getCharacterNotes(supabase, characterId),
-      queryNight<CourtHistory>("court_status", "history", { pc: characterId }),
     ]);
 
   const trust=role==="admin"?await queryNight<TrustData>("bonds","admin",{pc:characterId}):null;
@@ -51,7 +47,6 @@ export default async function ConselhoReviewPage({
       </Link>
       <p className="mt-2 text-xs text-ink-muted">Enviado por {ownerUsername}</p>
 
-      {court ? <CourtStatusPanel key={characterId} pc={characterId} data={court} /> : <p>Status indisponível no momento.</p>}
       {role==="admin"&&(trust?<Trust data={trust} pc={characterId}/>:<Unavailable/>)}
       <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
         <CharacterSheet
@@ -79,9 +74,6 @@ export default async function ConselhoReviewPage({
         </div>
       </div>
 
-      <div className="mt-10">
-        <CharacterNotesPanel chronicleId={chronicle.id} characterId={character.id} notes={notes} />
-      </div>
     </div>
   );
 }

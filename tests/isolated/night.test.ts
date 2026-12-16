@@ -22,7 +22,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("tests/isolated/schema.sql", "utf8"));
   await db.query("insert into profiles values($1,'existing')", [uid(100)]);
   for (const f of readdirSync("supabase/migrations")
-    .filter((s) => s.includes("_vm_"))
+    .filter((s) => s.includes("_vm_") || s.endsWith("_portal_delivery.sql") || /_(character_notes|player_notes|note_categories_and_entries|player_notes_title)\.sql$/.test(s))
     .sort())
     await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
   await db.exec(readFileSync("tests/isolated/whispers-demo.sql", "utf8"));
@@ -78,32 +78,87 @@ describe("Estreia por conta", () => {
     expect(await call(b, "intro.pending")).toBeNull();
   });
 });
-describe("Status perante a Corte", () => {
-  it("isola cada ficha e restringe justificativas e alterações à narração", async () => {
-    const change = { pc, previous: 0, score: 5, reason: "Reconhecimento da Corte" };
+describe("Portal da narração", () => {
+  it("enfileira criações e alterações sem descartar revisões posteriores", async () => {
+    const pending = async (ack: string[]) => (await db.query<{ rows: {revision:string; source:string; create:boolean; name:string}[] }>(
+      "select public.portal_delivery($1::text[]) as rows",[ack])).rows[0].rows;
+    await expect(pending([])).rejects.toThrow();
+    await db.exec("reset role");
+    try {
+      const original = await pending([]);
+      expect(original).toEqual(expect.arrayContaining([
+        expect.objectContaining({ source: pc, create: true }),
+        expect.objectContaining({ source: npc, create: true }),
+      ]));
+      await db.query("update characters set name='Amélia' where id=$1", [pc]);
+      const latest = await pending(original.map(row => row.revision));
+      expect(latest).toEqual([expect.objectContaining({ source: pc, create: true, name: "Amélia" })]);
+      expect(await pending([latest[0].revision])).toEqual([]);
+      await db.query("update characters set name=$2 where id=$1", [pc, pc.slice(-2)]);
+      expect((await pending([]))[0].create).toBe(false);
+      expect(await call("", "portal.read", { npc })).toMatchObject({ name: "Visível" });
+    } finally {
+      await db.exec("set role authenticated");
+    }
+  });
+
+  const actor = { id: "vermillion-owner", name: "Chel" };
+  const target = { pc, account: a };
+  const change = { ...target, actor, score: -2, revision: "0", reason: "Quebra de protocolo" };
+  it("reserva as operações ao servidor e limita a leitura do jogador", async () => {
     expect(await call(a, "court_status.read", { pc })).toBe(0);
-    expect(await call(admin, "court_status.history", { pc })).toEqual({ score: 0, events: [] });
-    for (const user of ["", a, b]) {
-      await expect(call(user, "court_status.set", change)).rejects.toThrow();
+    for (const user of [a, b, narrator, admin]) {
+      await expect(call(user, "court_status.set", { ...change, previous: 0 })).rejects.toThrow();
       await expect(call(user, "court_status.history", { pc })).rejects.toThrow();
+      await expect(call(user, "portal.status", change)).rejects.toThrow();
+      await expect(call(user, "portal.read", target)).rejects.toThrow();
     }
     await expect(call(b, "court_status.read", { pc })).rejects.toThrow();
     await expect(db.query("select * from vm_private.court_status_log")).rejects.toThrow();
-    for (const diff of [{ reason: " \t " }, { reason: null }, { score: 0 }, { score: 6 }, { score: -6 }, { score: 1.5 }])
-      await expect(call(admin, "court_status.set", { ...change, ...diff })).rejects.toThrow();
-    await call(narrator, "court_status.set", change);
-    expect(await call(a, "court_status.read", { pc })).toBe(5);
-    await expect(call(admin, "court_status.set", { ...change, score: 2 })).rejects.toThrow();
-    await call(admin, "court_status.set", { pc, previous: 5, score: -5, reason: "Exílio" });
-    expect(await call(a, "court_status.read", { pc })).toBe(-5);
+    await expect(db.query("select * from player_notes")).rejects.toThrow();
+  });
+  it("valida o dono, a versão e o histórico antes de gravar", async () => {
+    await db.exec("set role service_role");
+    try {
+      expect(await call("", "portal.characters")).toContainEqual(expect.objectContaining(target));
+      expect(await call("", "portal.players")).toContainEqual(expect.objectContaining({ account: a }));
+      for (const diff of [{ account: b }, { score: -6 }, { score: 0 }, { reason: " " }, { pc: uid(500) }])
+        await expect(call("", "portal.status", { ...change, ...diff })).rejects.toThrow();
+      await call("", "portal.status", change);
+      await expect(call("", "portal.status", change)).rejects.toThrow();
+      expect(await call("", "portal.read", target)).toMatchObject({
+        score: -2, events: [{ narrator: "Chel", previous: 0, score: -2, reason: change.reason }],
+      });
+    } finally {
+      await db.exec("set role authenticated");
+    }
+    expect(await call(a, "court_status.read", { pc })).toBe(-2);
     expect(await call(b, "court_status.read", { pc: other })).toBe(0);
-    expect(await call(narrator, "court_status.history", { pc })).toEqual({
-      score: -5,
-      events: [
-        { at: expect.any(String), narrator: admin.slice(-2), previous: 5, score: -5, reason: "Exílio" },
-        { at: expect.any(String), narrator: narrator.slice(-2), previous: 0, score: 5, reason: change.reason },
-      ],
-    });
+  });
+  it("separa as notas de conta e personagem e rejeita respostas cruzadas e reenvios", async () => {
+    await db.exec("set role service_role");
+    try {
+      const character = { ...target, actor, scope: "character", requestId: uid(777), category: "alliance", body: "Sigiloso" };
+      const player = { account: a, actor, scope: "player", requestId: uid(778), category: "warning", body: "Conta" };
+      await call("", "portal.note", character);
+      await expect(call("", "portal.note", character)).rejects.toThrow();
+      await call("", "portal.note", player);
+      const reply = { ...player, requestId: uid(779), note: player.requestId, body: "Revisado" };
+      await expect(call("", "portal.reply", { ...reply, account: b })).rejects.toThrow();
+      await call("", "portal.reply", reply);
+      expect(await call("", "portal.read", target)).toMatchObject({
+        characterNotes: [{ author: "Chel", body: "Sigiloso" }],
+        playerNotes: [{ body: "Conta", entries: [{ body: "Revisado" }] }],
+      });
+      expect(await call("", "portal.read", { account: b })).toMatchObject({ playerNotes: [] });
+      const deletion = { account: a, actor, scope: "player", note: player.requestId, entries: 1 };
+      await expect(call("", "portal.deleteNote", { ...deletion, entries: 0 })).rejects.toThrow();
+      await expect(call("", "portal.deleteNote", { ...deletion, account: b })).rejects.toThrow();
+      await call("", "portal.deleteNote", deletion);
+      expect(await call("", "portal.read", target)).toMatchObject({ playerNotes: [] });
+    } finally {
+      await db.exec("set role authenticated");
+    }
   });
 });
 describe("Isolamento da crônica", () => {

@@ -453,6 +453,7 @@ export type Database = {
       character_note_entries: {
         Row: {
           author_id: string | null;
+          portal_author: Json | null;
           body: string;
           chronicle_id: string;
           created_at: string;
@@ -462,6 +463,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body: string;
           chronicle_id: string;
           created_at?: string;
@@ -470,6 +472,7 @@ export type Database = {
         };
         Update: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body?: string;
           chronicle_id?: string;
           created_at?: string;
@@ -510,6 +513,7 @@ export type Database = {
       character_notes: {
         Row: {
           author_id: string | null;
+          portal_author: Json | null;
           body: string;
           category: Database["public"]["Enums"]["character_note_category"];
           character_id: string;
@@ -522,6 +526,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body: string;
           category?: Database["public"]["Enums"]["character_note_category"];
           character_id: string;
@@ -533,6 +538,7 @@ export type Database = {
         };
         Update: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body?: string;
           category?: Database["public"]["Enums"]["character_note_category"];
           character_id?: string;
@@ -1813,6 +1819,7 @@ export type Database = {
       player_note_entries: {
         Row: {
           author_id: string | null;
+          portal_author: Json | null;
           body: string;
           chronicle_id: string;
           created_at: string;
@@ -1822,6 +1829,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body: string;
           chronicle_id: string;
           created_at?: string;
@@ -1830,6 +1838,7 @@ export type Database = {
         };
         Update: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body?: string;
           chronicle_id?: string;
           created_at?: string;
@@ -1870,6 +1879,7 @@ export type Database = {
       player_notes: {
         Row: {
           author_id: string | null;
+          portal_author: Json | null;
           body: string;
           category: Database["public"]["Enums"]["player_note_category"];
           chronicle_id: string;
@@ -1882,6 +1892,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body: string;
           category?: Database["public"]["Enums"]["player_note_category"];
           chronicle_id: string;
@@ -1893,6 +1904,7 @@ export type Database = {
         };
         Update: {
           author_id?: string | null;
+          portal_author?: Json | null;
           body?: string;
           category?: Database["public"]["Enums"]["player_note_category"];
           chronicle_id?: string;
@@ -3150,6 +3162,8 @@ export type Database = {
     Functions: {
       vm_whispers: { Args: { op: string; p: Json }; Returns: Json }
       vm_bonds: { Args: { op: string; p: Json }; Returns: Json }
+      vm_portal: { Args: { op: string; p: Json }; Returns: Json }
+      portal_delivery: { Args: { acknowledged: string[] }; Returns: Json }
       vm_court_status: { Args: { op: string; p: Json }; Returns: Json }
       vm_intro: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal_categories: { Args: { op: string; p: Json }; Returns: Json }

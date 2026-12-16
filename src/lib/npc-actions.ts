@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { schedulePortalDelivery } from "@/lib/portal-delivery";
 import { z } from "zod";
 import { requireCouncilStaff } from "@/lib/council";
 import { detectImageType, MAX_PORTRAIT_BYTES } from "@/lib/media";
@@ -188,6 +189,7 @@ export async function saveNpcAction(_prev: NpcActionState, formData: FormData): 
   }
 
   // Arquivos substituídos ou removidos saem só agora, com o banco salvo.
+  schedulePortalDelivery();
   if (current) {
     const keep = new Set([portraitPath, vampirePath, ...keptGallery, ...newGallery]);
     const stale = [current.portrait_path, current.vampire_portrait_path, ...current.gallery_paths].filter(

@@ -9,8 +9,7 @@ export default async function ConselhoJogadoresPage() {
     <div>
       <h1 className="font-display text-4xl font-medium text-foreground md:text-5xl">Jogadores</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Todo mundo com acesso à crônica — jogadores, narradores e admins. Clique em um nome para ver o perfil completo
-        e as anotações de staff.
+        Clique em um nome para consultar o perfil, as fichas e as permissões na crônica.
       </p>
       <div className="mt-6">
         <PlayersTable chronicleId={chronicle.id} players={players} isAdmin={role === "admin"} currentUserId={user.id} />
