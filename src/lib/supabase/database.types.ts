@@ -3150,6 +3150,8 @@ export type Database = {
     Functions: {
       vm_whispers: { Args: { op: string; p: Json }; Returns: Json }
       vm_bonds: { Args: { op: string; p: Json }; Returns: Json }
+      vm_court_status: { Args: { op: string; p: Json }; Returns: Json }
+      vm_intro: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal_categories: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal_visibility: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal: { Args: { op: string; p: Json }; Returns: Json }

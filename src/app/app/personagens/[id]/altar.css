@@ -246,6 +246,21 @@
   text-align: right;
   color: white;
 }
+.altar-profile .altar-identity > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .85rem;
+}
+.altar-profile .altar-identity dt {
+  flex-grow: 1;
+}
+.altar-profile .altar-identity dd {
+  max-width: 100%;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
 .altar-actions {
   margin-top: 1.25rem;
 }

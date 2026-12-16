@@ -1,6 +1,7 @@
 "use client";
 import { LockKeyhole, Pencil, Search, Users, ContactRound } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
 import { Face, useChange } from "@/components/vermillion/night-controls";
 import { relations, levels, trustLabel, type Bonds, type Peer } from "@/lib/night";
 
@@ -8,7 +9,7 @@ export function Scale({ score }: { score: number }) {
   const color = (n: number) => (n === 0 ? "#fff" : n > 0 ? "#70ad82" : "#dd5364");
   return (
     <div className="stack w-full text-center">
-      <strong style={{ color: color(score) }}>{trustLabel(score)}</strong>
+      <strong style={{ color: `var(--bond-ink, ${color(score)})` }}>{trustLabel(score)}</strong>
       <div aria-hidden className="grid grid-cols-11 gap-1">
         {levels.map((label, i) => (
           <span key={label} style={{ color: color(i - 5) }} className="text-xs">
@@ -95,125 +96,101 @@ function PeerForm({ peer, pc }: { peer: Peer; pc: string }) {
 }
 const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-type Roles = { roles: Record<string, string | null> };
+export type NpcOption = Pick<Bonds["npcs"][number], "id" | "name" | "photo"> & {
+  role: string | null;
+  score: number | null;
+};
 
-function NpcLookup({ npcs, roles }: Pick<Bonds, "npcs"> & Roles) {
-  const id = useId();
+function NpcLookup({ npcs }: { npcs: NpcOption[] }) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState("");
-  const [active, setActive] = useState(-1);
-  const [open, setOpen] = useState(false);
   const query = normalize(search);
-  const matches = query ? npcs.filter((n) => normalize(n.name).includes(query)) : [];
+  const matches = npcs.filter((n) => normalize(n.name).includes(query));
   const selected = npcs.find((n) => n.id === selectedId);
-  const visible = selected ? [selected] : query ? matches : npcs;
-  function choose(n: Bonds["npcs"][number]) {
-    setSearch(n.name);
-    setSelectedId(n.id);
-    setOpen(false);
-    setActive(-1);
-  }
+  const score = selected?.score;
+  const strength = Math.abs(score ?? 0) / Math.floor(levels.length / 2);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [router]);
+
   return (
     <>
       <div className="lookup">
         <Search size={16} aria-hidden />
         <input
           type="search"
-          role="combobox"
           aria-label="Buscar NPC"
-          placeholder="Buscar NPC"
+          placeholder="Buscar NPC por nome"
           autoComplete="off"
-          aria-autocomplete="list"
-          aria-expanded={open && matches.length > 0}
-          aria-controls={id}
-          aria-activedescendant={open && matches[active] ? id + "-" + active : undefined}
           value={search}
-          onFocus={(e) => {
-            e.target.select();
-            setOpen(!selectedId);
-          }}
-          onBlur={() => setOpen(false)}
           onChange={(e) => {
             setSearch(e.target.value);
             setSelectedId("");
-            setActive(-1);
-            setOpen(true);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Escape" && open) {
-              e.preventDefault();
-              setOpen(false);
-              return;
-            }
-            if (!matches.length) return;
-            if (e.key === "Enter" && open && matches[active]) {
-              e.preventDefault();
-              choose(matches[active]);
-            }
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
-              const next =
-                e.key === "ArrowDown"
-                  ? (active + 1) % matches.length
-                  : active <= 0
-                    ? matches.length - 1
-                    : active - 1;
-              setActive(next);
-              setOpen(true);
-              requestAnimationFrame(() =>
-                document.getElementById(id + "-" + next)?.scrollIntoView({ block: "nearest" }),
-              );
+            if (e.key === "Enter" && matches.length === 1) {
+              setSelectedId(matches[0].id);
+              setSearch("");
             }
           }}
         />
-        <ul id={id} role="listbox" aria-label="NPCs encontrados" hidden={!open || !query || !matches.length}>
-          {matches.map((n, i) => (
-            <li
-              role="option"
-              id={id + "-" + i}
-              key={n.id}
-              aria-selected={i === active}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => choose(n)}
-            >
-              {n.name}
-            </li>
-          ))}
-        </ul>
-        {open && query && !matches.length && (
-          <p className="muted mt-3" role="status">
-            Nenhum vínculo encontrado com esse nome.
-          </p>
-        )}
       </div>
-      <p className="bond-hint">
-        {!npcs.length
-          ? "Nenhum vínculo registrado pelo Conselho."
-          : "Consulte a confiança registrada pelo Conselho."}
-      </p>
-      <div className="bond-list" aria-live="polite">
-        {visible.map((npc) => (
-          <article key={npc.id} className="bond-card bond-npc">
-            <div className="bond-person">
-              <Face photo={npc.photo} name={npc.name} />
-              <div>
-                <h3>{npc.name}</h3>
-                {roles[npc.id] && <p>{roles[npc.id]}</p>}
-              </div>
+      <select
+        aria-label="Selecionar NPC"
+        value={selected?.id ?? ""}
+        disabled={!matches.length}
+        onChange={(e) => {
+          setSelectedId(e.target.value);
+          setSearch("");
+        }}
+      >
+        <option value="">{matches.length ? "Escolha um NPC..." : "Nenhum NPC encontrado"}</option>
+        {matches.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+      </select>
+      <div aria-live="polite" aria-atomic="true">
+        {selected ? (
+          <article
+            key={selected.id}
+            className="bond-card bond-npc"
+            data-trust={Math.sign(score ?? 0)}
+            style={{ "--strength": strength } as CSSProperties}
+          >
+            <div className="silver-frame bond-portrait">
+              <Face photo={selected.photo} name={selected.name} />
             </div>
-            {npc.score == null ? (
-              <p className="muted">Ainda não há vínculo registrado com este NPC.</p>
+            <div>
+              <h3>{selected.name}</h3>
+              {selected.role && <p>{selected.role}</p>}
+            </div>
+            {score == null ? (
+              <strong style={{ color: "var(--bond-ink)" }}>Neutro</strong>
             ) : (
-              <Scale score={npc.score} />
+              <Scale score={score} />
             )}
           </article>
-        ))}
+        ) : (
+          <p className="bond-hint">
+            {!npcs.length ? "Nenhum NPC disponível." : !matches.length
+              ? "Nenhum NPC encontrado com esse nome."
+              : "Selecione um NPC para consultar a confiança registrada pelo Conselho."}
+          </p>
+        )}
       </div>
     </>
   );
 }
 
-export function Relationships({ data, pc, roles }: { data: Bonds; pc: string } & Roles) {
+export function Relationships({ data, pc }: { data: { npcs: NpcOption[]; players: Peer[] }; pc: string }) {
   const [peer, setPeer] = useState("");
   const linked = data.players.filter((p) => p.kind);
   const target = data.players.find((c) => c.id === peer);
@@ -222,7 +199,7 @@ export function Relationships({ data, pc, roles }: { data: Bonds; pc: string } &
       <div className="split">
         <section className="panel silver-frame stack">
           <h2>Vínculos com NPCs</h2>
-          <NpcLookup npcs={data.npcs} roles={roles} />
+          <NpcLookup npcs={data.npcs} />
         </section>
         <section className="panel silver-frame stack">
           <h2>Vínculos com jogadores</h2>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  Film,
   Hourglass,
   ScrollText,
   Users,
@@ -55,6 +56,7 @@ const groups = [
       { href: "/app/conselho/darkgram", label: "Darkgram", icon: Flag },
       { href: "/app/conselho/bots", label: "Bots", icon: Bot },
       { href: "/app/conselho/atividade", label: "Atividade", icon: History },
+      { href: "/app/conselho/introducao", label: "Introdução", icon: Film },
       { href: "/app/conselho/configuracao", label: "Configuração", icon: SlidersHorizontal },
     ],
   },
@@ -84,7 +86,7 @@ export function ConselhoSidebar({ pendingCount, admin }: { pendingCount: number;
           <div key={title} role="group" aria-label={title}>
             <p aria-hidden="true">{title}</p>
             {items.map(({ href, label, icon: Icon }) => {
-              if (!admin && href === "/app/conselho/sussurros") return null;
+              if (!admin && (href === "/app/conselho/sussurros" || href === "/app/conselho/introducao")) return null;
               const active = pathname === href || (href !== "/app/conselho" && pathname.startsWith(href + "/"));
               return (
                 <Link key={href} href={href} aria-current={active ? "page" : undefined}>

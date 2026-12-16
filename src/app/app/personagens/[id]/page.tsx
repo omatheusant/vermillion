@@ -11,6 +11,7 @@ import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { CharacterSheet } from "@/components/vermillion/character-sheet";
 import { PublishPanel } from "@/components/vermillion/publish-panel";
 import { requireUser } from "@/lib/characters";
+import { queryNight } from "@/lib/night-server";
 import {
   getCharacterDetails,
   getCharacterAttributes,
@@ -36,7 +37,7 @@ export default async function FichaVivaPage({
 
   const isOwner = character.owner_id === user.id;
 
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, xpEntries, clan, portraitUrl, powers] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, xpEntries, clan, portraitUrl, powers, courtScore] =
     await Promise.all([
       getCharacterDetails(supabase, id),
       getCharacterAttributes(supabase, id),
@@ -52,6 +53,7 @@ export default async function FichaVivaPage({
       supabase.from("character_powers")
         .select("id, discipline_id, custom_name, custom_level, custom_summary, reference_powers(name, level, summary)")
         .eq("character_id", id).order("created_at").then((r) => r.data),
+      queryNight<number>("court_status", "read", { pc: id }),
     ]);
 
   const sheet = (
@@ -61,6 +63,7 @@ export default async function FichaVivaPage({
         character,
         clanName: clan,
         portraitUrl,
+        courtScore,
         details,
         attributes,
         skills,

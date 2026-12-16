@@ -14,7 +14,7 @@ export async function admin() {
 }
 
 export async function queryNight<T>(
-  section: "whispers" | "bonds" | "journal" | "mail",
+  section: "whispers" | "bonds" | "journal" | "mail" | "court_status",
   op: string,
   p: Fields = {},
 ) {

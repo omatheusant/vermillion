@@ -1,0 +1,85 @@
+.court-status.silver-frame {
+  --ink: #eeeef3;
+  --glow: #edf3ff;
+  --light: color-mix(in srgb, var(--glow) calc(25% + 60% * var(--strength)), transparent);
+  &[data-tone="1"] {
+    --ink: color-mix(in srgb, #489663, #89ffac calc(var(--strength) * 100%));
+    --glow: #31ee77;
+  }
+  &[data-tone="-1"] {
+    --ink: color-mix(in srgb, #bf354c, #ff4558 calc(var(--strength) * 100%));
+    --glow: #ff0028;
+  }
+  .altar-profile > & { grid-column: 1 / -1; }
+  width: min(100%, 34rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 1rem clamp(.6rem, 3vw, 2rem);
+  text-align: center;
+  background: radial-gradient(ellipse at top, #1a1012, #030303 70%);
+  border-color: #aca3a3;
+  h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    color: #e3dede;
+    font: 500 .86rem/1.5 var(--dashboard-sans), sans-serif;
+  }
+  h2::before, h2::after {
+    content: "";
+    width: 17%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #b4a7a7);
+  }
+  h2::after { transform: scaleX(-1); }
+  strong {
+    display: block;
+    margin: .35rem 0;
+    color: var(--ink);
+    font: 500 1.45rem/1.35 Georgia, serif;
+    text-shadow: 0 0 5px var(--light), 0 0 calc(7px + 12px * var(--strength)) var(--light);
+    transition: color .4s, text-shadow .4s;
+  }
+  p { color: #ded6d6; font: italic 1rem/1.45 Georgia, serif; }
+}
+.court-track {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  position: relative;
+  margin-top: 1rem;
+  color: #bdb6b6;
+  font: 500 .75rem/1.25 var(--dashboard-sans), sans-serif;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px 4.545% auto;
+    height: 1px;
+    background: linear-gradient(90deg, #963342, #c9c1c1, #45885f);
+  }
+  span::before {
+    content: "";
+    display: block;
+    position: relative;
+    width: 9px;
+    height: 9px;
+    margin: 0 auto .55rem;
+    transform: rotate(45deg);
+    border: 1px solid #978d8d;
+    background: #0d0809;
+  }
+  [data-current] { color: var(--ink); font-weight: 700; }
+  [data-current]::before {
+    border-color: white;
+    background: currentColor;
+    box-shadow: 0 0 5px var(--ink), 0 0 calc(6px + 15px * var(--strength)) var(--light);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .court-track [data-current]::before { animation: court-pulse 5s ease-in-out infinite; }
+}
+@keyframes court-pulse {
+  50% { filter: drop-shadow(0 0 5px var(--light)); }
+}

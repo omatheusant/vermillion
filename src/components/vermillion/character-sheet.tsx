@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CourtStatus } from "./court-status";
 import { Brain, BicepsFlexed, UsersRound, ShieldAlert, ShieldCheck, Heart, Flame, Activity, Fingerprint, BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +20,7 @@ export interface CharacterSheetData {
   character: Pick<Tables<"characters">, "name" | "clan_id" | "lineage" | "status" | "visibility" | "sect" | "ruleset_version" | "slug">;
   clanName: string | null;
   portraitUrl?: string | null;
+  courtScore?: number | null;
   details: Tables<"character_details"> | null;
   attributes: Pick<Tables<"character_attributes">, "attribute_id" | "value">[];
   skills: Pick<Tables<"character_skills">, "skill_id" | "value">[];
@@ -160,7 +162,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             </div>
           )}
           <SheetCard title="Identidade" framed={altar}>
-            <dl className="divide-y divide-border/40">
+            <dl className="altar-identity divide-y divide-border/40">
               <Row label="Nome social" value={details?.social_name} />
               <Row label="Idade aparente" value={details?.apparent_age ? `${details.apparent_age} anos` : null} />
               <Row label="Nacionalidade" value={details?.nationality} />
@@ -178,6 +180,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <Row label="Data do Abraço" value={details?.embrace_date} />
             </dl>
           </SheetCard>
+          {altar && <CourtStatus score={data.courtScore ?? null} />}
         </TabsContent>
 
         {/* Atributos */}

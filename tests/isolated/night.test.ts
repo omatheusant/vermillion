@@ -20,6 +20,7 @@ async function call(actor: string, task: string, p: Record<string, unknown> = {}
 }
 beforeAll(async () => {
   await db.exec(readFileSync("tests/isolated/schema.sql", "utf8"));
+  await db.query("insert into profiles values($1,'existing')", [uid(100)]);
   for (const f of readdirSync("supabase/migrations")
     .filter((s) => s.includes("_vm_"))
     .sort())
@@ -49,6 +50,61 @@ beforeAll(async () => {
 }, 30000);
 afterAll(async () => {
   await db.close();
+});
+describe("Estreia por conta", () => {
+  it("ignora contas anteriores, retoma o progresso e conclui apenas a própria introdução", async () => {
+    await expect(call("", "intro.pending")).rejects.toThrow();
+    expect(await call(uid(100), "intro.pending")).toBeNull();
+    expect(await call(a, "intro.pending")).toEqual({ account: a, seconds: 0, trailer: null });
+    const url = "https://example.org/trailer.mp4";
+    for (const user of [a, narrator]) {
+      await expect(call(user, "intro.publish", { url })).rejects.toThrow();
+      await expect(call(user, "intro.config")).rejects.toThrow();
+    }
+    await expect(call(admin, "intro.publish", { url: "javascript:alert(1)" })).rejects.toThrow();
+    await call(admin, "intro.publish", { url });
+    expect(await call(admin, "intro.config")).toEqual({ trailer: url });
+    await expect(call(b, "intro.finish", { account: a })).rejects.toThrow();
+    await expect(db.query("select * from vm_private.intro")).rejects.toThrow();
+    await call(a, "intro.progress", { account: a, seconds: 15 });
+    expect(await call(a, "intro.pending")).toEqual({ account: a, seconds: 15, trailer: url });
+    await call(a, "intro.finish", { account: a });
+    await call(a, "intro.progress", { account: a, seconds: 20 });
+    expect(await call(a, "intro.pending")).toBeNull();
+    await call(admin, "intro.publish", { url: "" });
+    expect(await call(b, "intro.pending")).toEqual({ account: b, seconds: 0, trailer: null });
+    await call(b, "intro.finish", { account: b });
+    await call(admin, "intro.publish", { url });
+    expect(await call(b, "intro.pending")).toBeNull();
+  });
+});
+describe("Status perante a Corte", () => {
+  it("isola cada ficha e restringe justificativas e alterações à narração", async () => {
+    const change = { pc, previous: 0, score: 5, reason: "Reconhecimento da Corte" };
+    expect(await call(a, "court_status.read", { pc })).toBe(0);
+    expect(await call(admin, "court_status.history", { pc })).toEqual({ score: 0, events: [] });
+    for (const user of ["", a, b]) {
+      await expect(call(user, "court_status.set", change)).rejects.toThrow();
+      await expect(call(user, "court_status.history", { pc })).rejects.toThrow();
+    }
+    await expect(call(b, "court_status.read", { pc })).rejects.toThrow();
+    await expect(db.query("select * from vm_private.court_status_log")).rejects.toThrow();
+    for (const diff of [{ reason: " \t " }, { reason: null }, { score: 0 }, { score: 6 }, { score: -6 }, { score: 1.5 }])
+      await expect(call(admin, "court_status.set", { ...change, ...diff })).rejects.toThrow();
+    await call(narrator, "court_status.set", change);
+    expect(await call(a, "court_status.read", { pc })).toBe(5);
+    await expect(call(admin, "court_status.set", { ...change, score: 2 })).rejects.toThrow();
+    await call(admin, "court_status.set", { pc, previous: 5, score: -5, reason: "Exílio" });
+    expect(await call(a, "court_status.read", { pc })).toBe(-5);
+    expect(await call(b, "court_status.read", { pc: other })).toBe(0);
+    expect(await call(narrator, "court_status.history", { pc })).toEqual({
+      score: -5,
+      events: [
+        { at: expect.any(String), narrator: admin.slice(-2), previous: 5, score: -5, reason: "Exílio" },
+        { at: expect.any(String), narrator: narrator.slice(-2), previous: 0, score: 5, reason: change.reason },
+      ],
+    });
+  });
 });
 describe("Isolamento da crônica", () => {
   it("bloqueia leitura direta das tabelas e visitantes", async () => {

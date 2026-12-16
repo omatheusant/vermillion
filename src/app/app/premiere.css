@@ -1,0 +1,123 @@
+html:has([data-cinema]) {
+  overflow: hidden;
+  background: #000;
+}
+[data-cinema] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2147483647;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #efeded;
+  background: #000;
+  font: 400 1rem/1.4 var(--dashboard-sans), sans-serif;
+}
+[data-cinema]::backdrop { background: transparent; }
+.cinema-stage {
+  position: absolute;
+  inset: 0;
+  padding: max(2vw, env(safe-area-inset-top)) 2vw max(2vw, env(safe-area-inset-bottom));
+  background: #000;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.cinema-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.cinema-screen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cinema-screen p { position: relative; text-align: center; }
+[data-cinema] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: .65rem;
+  transition: color .35s, filter .35s, background-color .35s;
+}
+[data-cinema] button:is(:hover,:focus-visible) {
+  color: white;
+  filter: drop-shadow(0 0 7px #db113f);
+}
+[data-cinema] :focus-visible { outline: 2px solid silver; outline-offset: 2px; }
+.cinema-play {
+  position: absolute;
+  border: 1px solid #fff9;
+  background: #0005;
+  border-radius: 50%;
+  width: clamp(4rem, 6vw, 6rem);
+  aspect-ratio: 1;
+}
+.cinema-play svg { width: 36%; height: 36%; margin-left: 5%; }
+.cinema-controls {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem 1vw .3rem;
+  display: flex;
+  align-items: center;
+  gap: clamp(.2rem, 1vw, 1rem);
+  background: linear-gradient(transparent, #000b);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  transition: opacity .35s;
+}
+.cinema-controls svg { width: 1.25rem; }
+.cinema-controls input {
+  min-width: 0;
+  width: clamp(3rem, 7vw, 8rem);
+  height: 2rem;
+  accent-color: #e6e1e1;
+}
+.cinema-controls input:first-of-type { flex: 1; }
+[data-idle="true"] .cinema-controls { opacity: 0; pointer-events: none; }
+.cinema-skip { justify-self: end; margin: .6rem .5rem 0; font-size: clamp(.85rem, 1.1vw, 1.1rem); }
+.cinema-skip svg { stroke-width: 1.3; }
+.cinema-crest {
+  width: min(90vw, 32rem, 85vh);
+  aspect-ratio: 2220 / 1248;
+  background: url(/landing/crest.png) center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.cinema-crest::after {
+  display: block;
+  content: "";
+  height: 100%;
+  mask: url(/landing/crest.png) center / contain no-repeat;
+  background: linear-gradient(110deg, transparent 40%, #fe002f99 50%, transparent 60%) 100% 0 / 250% 100%;
+}
+[data-cinema="fade"] { animation: premiere-reveal 2.5s ease-in-out forwards; }
+[data-cinema="fade"] .cinema-stage { opacity: 0; transition: opacity .4s; }
+[data-cinema="fade"] .cinema-crest { animation: premiere-crest 2s ease-in-out forwards; }
+[data-cinema="fade"] .cinema-crest::after { animation: premiere-glint 1.3s .45s ease-in-out forwards; }
+@keyframes premiere-reveal { 0%, 79% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes premiere-crest {
+  0%, 20%, 100% { opacity: 0; }
+  38%, 83% { opacity: 1; filter: drop-shadow(0 0 12px #8e001e80); }
+}
+@keyframes premiere-glint { to { background-position: 0 0; } }
+@media (max-width: 620px) {
+  .cinema-controls { flex-wrap: wrap; font-size: .74rem; }
+  .cinema-controls input:first-of-type { order: -1; flex-basis: 100%; }
+  .cinema-controls span { margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cinema="fade"], [data-cinema="fade"] * { animation: none; transition: none; }
+}

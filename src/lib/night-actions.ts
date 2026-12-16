@@ -8,7 +8,9 @@ const text = (max: number) => z.string().trim().min(1).max(max);
 const rating = z.object({ pc: id, target: id, reason: text(2000) });
 const entry = z.object({ pc: id, id, revision: z.number().int().min(0) });
 const mailbox = z.object({ team: z.boolean(), pc: id.optional(), thread: id });
+const courtScore = z.number().int().min(-5).max(5);
 const operations = {
+  "court_status.set": z.object({ pc: id, previous: courtScore, score: courtScore, reason: text(2000) }),
   "mail.assign": z.object({ npc: id, target: id, enable: z.boolean() }),
   "mail.send": mailbox
     .partial({ thread: true })
@@ -56,7 +58,7 @@ export async function changeNight(action: string, values: Fields) {
     action === "bonds.remove"
   )
     await admin();
-  else if ("team" in parsed.data && parsed.data.team) await requireCouncilStaff();
+  else if (section === "court_status" || ("team" in parsed.data && parsed.data.team)) await requireCouncilStaff();
   else if ("pc" in parsed.data && parsed.data.pc) await myCharacter(parsed.data.pc);
   else return null;
   return queryNight<string | boolean>(section as Parameters<typeof queryNight>[0], op, parsed.data);

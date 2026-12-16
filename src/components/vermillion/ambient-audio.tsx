@@ -172,6 +172,9 @@ export function AmbientAudio() {
     const onError = () => setAvailable(false);
     audio.addEventListener("error", onError);
     audioRef.current = audio;
+    const syncCinema = () => { audio.muted = !!document.querySelector("[data-cinema]"); };
+    syncCinema();
+    window.addEventListener("vermillion:cinema", syncCinema);
     fetch(SRC, { method: "HEAD" })
       .then((res) => {
         if (!res.ok) setAvailable(false);
@@ -179,6 +182,7 @@ export function AmbientAudio() {
       .catch(() => setAvailable(false));
 
     return () => {
+      window.removeEventListener("vermillion:cinema", syncCinema);
       audio.removeEventListener("error", onError);
       audio.pause();
       audio.src = "";
@@ -195,6 +199,7 @@ export function AmbientAudio() {
   useEffect(() => {
     if (!hydrated || !available || playing) return;
     function onGesture(event: Event) {
+      if (document.querySelector("[data-cinema]")) return;
       if (rootRef.current?.contains(event.target as Node)) return;
       if (prefsRef.current.muted) return;
       void start();
@@ -223,6 +228,7 @@ export function AmbientAudio() {
     }
 
     function play(ctx: AudioContext) {
+      if (document.querySelector("[data-cinema]")) return;
       const fire = (buffer: AudioBuffer) => {
         const source = ctx.createBufferSource();
         const gain = ctx.createGain();
