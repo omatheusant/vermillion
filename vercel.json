@@ -11,6 +11,7 @@
   "schedules": {
     "portal-delivery": {
       "schedule": "*/5 * * * *",
+      "jitter": 1,
       "function": "api/schedules/portal"
     },
     "darkgram-purge-stories": {
