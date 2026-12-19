@@ -18,7 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: doc?.title ?? "O Acervo" };
 }
 
-export default async function AcervoDocumentoPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function AcervoDocumentoPage({ params, searchParams }: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pagina?: string | string[] }>;
+}) {
+  const { pagina } = await searchParams;
+  const page = typeof pagina === "string" ? Number(pagina) : 1;
+  const initialPage = Number.isSafeInteger(page) && page > 0 ? page : 1;
   const { supabase } = await requireUser();
   const { slug } = await params;
   const doc = await getLibraryDocument(supabase, slug);
@@ -46,7 +52,7 @@ export default async function AcervoDocumentoPage({ params }: { params: Promise<
             </a>
           </header>
         </div>
-        <PdfReader key={slug} fileUrl={doc.fileUrl} downloadUrl={doc.downloadUrl} downloadName={doc.downloadName} />
+        <PdfReader key={slug + ":" + initialPage} initialPage={initialPage} fileUrl={doc.fileUrl} downloadUrl={doc.downloadUrl} downloadName={doc.downloadName} />
       </article>
     </GothicShell>
   );

@@ -9,7 +9,7 @@ import { fieldInputClassName } from "@/components/vermillion/form-field";
 import { LoreTooltip } from "@/components/vermillion/lore-tooltip";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
 import { saveAdvantagesStepAction } from "@/lib/wizard-actions";
-import { validateAdvantages, MERIT_BUDGET, FLAW_BUDGET } from "@/domain/v5";
+import { validateAdvantages } from "@/domain/v5";
 import { ADVANTAGES_BUDGET_COPY, SOURCE_DOCUMENT } from "@/lib/v5-copy";
 
 export interface AdvantageCatalogItem {
@@ -50,7 +50,7 @@ export function WizardStepAdvantages({
   catalog,
   lineage,
   initialMerits,
-  initialFlaws,
+  initialFlaws, bonus, budget,
 }: {
   characterId: string;
   initialVersion: number;
@@ -58,6 +58,8 @@ export function WizardStepAdvantages({
   lineage: string;
   initialMerits: AdvantagePickDraft[];
   initialFlaws: AdvantagePickDraft[];
+  budget: {merits:number;flaws:number};
+  bonus: { merits: Record<string,number>; flaws: Record<string,number> };
 }) {
   const [version, setVersion] = useState(initialVersion);
   const [merits, setMerits] = useState<AdvantagePickDraft[]>(initialMerits);
@@ -67,7 +69,7 @@ export function WizardStepAdvantages({
 
   const meritPicks = useMemo(() => merits.map((m) => ({ dots: m.dots, source: "base_budget" as const })), [merits]);
   const flawPicks = useMemo(() => flaws.map((f) => ({ dots: f.dots, source: "base_budget" as const })), [flaws]);
-  const issues = useMemo(() => validateAdvantages(meritPicks, flawPicks), [meritPicks, flawPicks]);
+  const issues = useMemo(() => validateAdvantages(meritPicks, flawPicks, budget), [meritPicks, flawPicks, budget]);
 
   const meritSpend = merits.reduce((sum, m) => sum + m.dots, 0);
   const flawSpend = flaws.reduce((sum, f) => sum + f.dots, 0);
@@ -240,17 +242,20 @@ export function WizardStepAdvantages({
         <div>
           <h1 className="font-display text-2xl text-foreground">Vantagens, Defeitos e Antecedentes</h1>
           <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-muted">
-            Orçamento: {MERIT_BUDGET} pontos de Vantagens, {FLAW_BUDGET} de Defeitos.
+            Orçamento: {budget.merits} pontos de Vantagens, {budget.flaws} de Defeitos.
             <LoreTooltip
               summary={ADVANTAGES_BUDGET_COPY.summary}
               sourceDocument={SOURCE_DOCUMENT}
               sourcePage={ADVANTAGES_BUDGET_COPY.sourcePage}
             />
           </p>
-
+          <p className="mt-3 text-sm">Predador · fora do orçamento</p>
+          {[bonus.merits,bonus.flaws].map((items,i) => <p key={i} className="text-sm text-ink-muted">
+            {i ? "Defeitos" : "Vantagens"} · {Object.entries(items).map(([k,n]) => k + " " + n).join(", ") || "—"}
+          </p>)}
           <div className="mt-6">
             <h2 className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
-              Vantagens ({meritSpend}/{MERIT_BUDGET})
+              Vantagens ({meritSpend}/{budget.merits})
             </h2>
             <div className="mt-2">{renderSelected(merits, setMerits, meritCatalog)}</div>
             {renderAvailable(merits, setMerits, meritCatalog, showCustomMerit, setShowCustomMerit)}
@@ -258,7 +263,7 @@ export function WizardStepAdvantages({
 
           <div className="mt-6">
             <h2 className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
-              Defeitos ({flawSpend}/{FLAW_BUDGET})
+              Defeitos ({flawSpend}/{budget.flaws})
             </h2>
             <div className="mt-2">{renderSelected(flaws, setFlaws, flawCatalog)}</div>
             {renderAvailable(flaws, setFlaws, flawCatalog, showCustomFlaw, setShowCustomFlaw)}
@@ -276,14 +281,14 @@ export function WizardStepAdvantages({
             return {
               kind: catalogItem?.kind === "background" ? ("background" as const) : ("merit" as const),
               refId: m.refId,
-              customLabel: m.refId ? null : m.customLabel,
+              customLabel: m.customLabel || null,
               dots: m.dots,
               source: "base_budget" as const,
             };
           }),
           flaws.map((f) => ({
             refId: f.refId,
-            customLabel: f.refId ? null : f.customLabel,
+            customLabel: f.customLabel || null,
             dots: f.dots,
             source: "base_budget" as const,
           })),

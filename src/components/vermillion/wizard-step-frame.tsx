@@ -39,30 +39,28 @@ export function WizardStepFrame({
     router.push(`/app/personagens/${characterId}/editar/${step}`);
   }
 
-  async function handleSave(andContinue: boolean) {
+  async function handleSave(destination?: number) {
     setAutosaveState("saving");
     setError(undefined);
-    const result = await onSave();
+    const result = await onSave().catch((): StepActionState => ({ error: "Falha ao gravar. Seus dados estão aqui. Tente novamente." }));
     if (result.error) {
       setAutosaveState("error");
       setError(result.error);
       return;
     }
     setAutosaveState("saved");
-    if (andContinue && currentStep < 9) {
-      goToStep(currentStep + 1);
-    }
+    if (destination) goToStep(destination);
   }
 
   return (
     <WizardShell
       steps={getWizardSteps(pendingByStep)}
       currentStep={currentStep}
-      onStepSelect={goToStep}
+      onStepSelect={step => { if (!isPending && step !== currentStep) startTransition(() => handleSave(step)); }}
       autosaveState={autosaveState}
       form={
         <div className="space-y-6">
-          {form}
+          <fieldset disabled={isPending} className="min-w-0">{form}</fieldset>
           {error ? (
             <p role="alert" className="text-sm text-accent-crimson-bright">
               {error}
@@ -71,28 +69,28 @@ export function WizardStepFrame({
         </div>
       }
       footer={
-        <div className="flex items-center justify-between border-t border-border/70 pt-6">
+        <div className="flex flex-wrap gap-3 items-center justify-between border-t border-border/70 pt-6">
           <Button
             variant="outline"
             type="button"
             disabled={currentStep <= 1 || isPending}
-            onClick={() => startTransition(() => handleSave(false).then(() => goToStep(currentStep - 1)))}
+            onClick={() => startTransition(() => handleSave(currentStep - 1))}
           >
             Voltar
           </Button>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button
               variant="outline"
               type="button"
               disabled={isPending}
-              onClick={() => startTransition(() => handleSave(false))}
+              onClick={() => startTransition(() => handleSave())}
             >
               Salvar rascunho
             </Button>
             <Button
               type="button"
               disabled={!canContinue || isPending}
-              onClick={() => startTransition(() => handleSave(true))}
+              onClick={() => startTransition(() => handleSave(currentStep + 1))}
             >
               {continueLabel}
             </Button>

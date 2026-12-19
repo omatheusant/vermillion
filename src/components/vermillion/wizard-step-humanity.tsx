@@ -28,11 +28,14 @@ export interface TouchstoneDraft {
 export function WizardStepHumanity({
   characterId,
   initialVersion,
+  humanity = DEFAULT_HUMANITY, modifier,
   initialConvictions,
   initialTouchstones,
 }: {
   characterId: string;
   initialVersion: number;
+  humanity?: number;
+  modifier: number;
   initialConvictions: ConvictionDraft[];
   initialTouchstones: TouchstoneDraft[];
 }) {
@@ -72,7 +75,7 @@ export function WizardStepHumanity({
         <div>
           <h1 className="font-display text-2xl text-foreground">Humanidade e crenças</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Humanidade inicial {DEFAULT_HUMANITY}. Escolha de 1 a 3 Convicções, cada uma vinculada a 1 Pilar mortal.
+            Humanidade {humanity + modifier} · {humanity} de base e {modifier > 0 ? "+" : ""}{modifier} do predador. Escolha de 1 a 3 Convicções, cada uma vinculada a 1 Pilar mortal.
           </p>
 
           <div className="mt-6 space-y-6">

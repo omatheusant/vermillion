@@ -29,7 +29,7 @@ export function WizardShell({
         <WizardStepper steps={steps} currentStep={currentStep} onStepSelect={onStepSelect} />
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="hidden md:block">
           <WizardStepper steps={steps} currentStep={currentStep} onStepSelect={onStepSelect} />
         </aside>

@@ -22,10 +22,10 @@ export const ATTRIBUTE_COPY: Record<AttributeId, SourcedCopy> = {
   stamina: { summary: "Resistência física a dano e fadiga. Vigor + 3 define sua Saúde.", sourcePage: "156" },
   charisma: { summary: "Carisma e apelo natural — magnetismo que atrai pessoas e facilita a alimentação. Não depende de beleza física (isso é a Vantagem Visual).", sourcePage: "156" },
   manipulation: { summary: "Capacidade de distorcer a vontade dos outros, mentir com convicção e manipular sem ser notado.", sourcePage: "156" },
-  composure: { summary: "Autocontrole emocional sob pressão. Compostura + Determinação define sua Força de Vontade.", sourcePage: "156" },
+  composure: { summary: "Autocontrole emocional sob pressão. Autocontrole + Determinação define sua Força de Vontade.", sourcePage: "156" },
   intelligence: { summary: "Raciocínio lógico, pesquisa e capacidade de analisar informação.", sourcePage: "156" },
   wits: { summary: "Rapidez de reação e percepção de curto prazo diante de pouca informação.", sourcePage: "156-157" },
-  resolve: { summary: "Foco e determinação mental. Compostura + Determinação define sua Força de Vontade.", sourcePage: "157" },
+  resolve: { summary: "Foco e determinação mental. Autocontrole + Determinação define sua Força de Vontade.", sourcePage: "157" },
 };
 
 export const SKILL_COPY: Record<SkillId, SourcedCopy> = {
@@ -59,7 +59,7 @@ export const SKILL_COPY: Record<SkillId, SourcedCopy> = {
 };
 
 export const WILLPOWER_COPY: SourcedCopy = {
-  summary: "Compostura + Determinação. Um reservatório que você gasta para rerrolar dados, resistir a coação sobrenatural ou agir sob pressão extrema — recupera-se descansando ou agindo de acordo com suas Convicções e Ambição.",
+  summary: "Autocontrole + Determinação. Um reservatório que você gasta para rerrolar dados, resistir a coação sobrenatural ou agir sob pressão extrema — recupera-se descansando ou agindo de acordo com suas Convicções e Ambição.",
   sourcePage: "157",
 };
 

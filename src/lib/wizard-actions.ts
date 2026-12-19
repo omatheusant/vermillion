@@ -2,22 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/characters";
-import { getSubmissionIssues } from "@/lib/wizard";
+import { getSubmissionIssues, getOwnedCharacterOrNotFound, getCharacterDetails, getCharacterSkills, specialtyRows, creationSettings } from "@/lib/wizard";
+import { commitCreation } from "@/lib/creation-commit";
+import { z } from "zod";
+import { clans } from "@/domain/v5/catalog";
+import { SKILL_PRESETS, ATTRIBUTE_IDS } from "@/domain/v5/types";
+import { specialties, skillsSchema, creationSchema, readCreation, picksSchema, calendar, type BasePick, type Creation, type Specialty } from "@/domain/v5/creation";
+import { huntEffects, eligible, predators } from "@/domain/v5/predators";
 import { mapRpcError } from "@/lib/rpc-error";
 import {
-  validateAttributes,
-  validateSkills,
-  validateDisciplines,
-  validateThinBloodAlchemy,
   validateAdvantages,
-  validateConvictions,
   type AttributeDots,
   type SkillDots,
   type SkillPreset,
-  type DisciplinePick,
   type AdvantagePick,
   type CharacterLineage,
-  type DisciplineId,
   type ValidationIssue,
 } from "@/domain/v5";
 
@@ -41,7 +40,6 @@ export async function saveIdentityStepAction(
   },
 ): Promise<StepActionState> {
   if (input.name.trim().length === 0) return { error: "Nome completo é obrigatório." };
-  if (input.concept.trim().length === 0) return { error: "Conceito é obrigatório." };
 
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("save_character_identity", {
@@ -72,10 +70,16 @@ export async function saveLineageStepAction(
     clanId: string | null;
     sireName: string;
     embraceDate: string | null;
+    birthDate: string;
+    declared: string;
     sect: Sect | null;
   },
 ): Promise<StepActionState> {
-  const { supabase } = await requireUser();
+  const { supabase, character } = await getOwnedCharacterOrNotFound(characterId);
+  const settings = await creationSettings(supabase, character.chronicle_id);
+  const dates = calendar(input.birthDate, input.embraceDate ?? "", input.declared, settings.reference);
+  if (dates.error) return { error: dates.error };
+  if (input.clanId && !Object.hasOwn(clans, input.clanId)) return { error: "Clã inválido." };
   const { data, error } = await supabase.rpc("save_character_lineage", {
     p_character_id: characterId,
     p_expected_version: expectedVersion,
@@ -83,10 +87,13 @@ export async function saveLineageStepAction(
     p_clan_id: input.clanId ?? undefined,
     p_sire_name: input.sireName || undefined,
     p_embrace_date: input.embraceDate ?? undefined,
+    p_birth_date: input.birthDate || undefined,
+    p_embrace_age: input.declared ? Number(input.declared) : undefined,
     p_sect: input.sect ?? undefined,
   });
 
   if (error) return { error: mapRpcError(error) };
+  revalidatePath(`/app/personagens/${characterId}/editar/[etapa]`, "page");
   return { version: data?.version };
 }
 
@@ -95,8 +102,7 @@ export async function saveAttributesStepAction(
   expectedVersion: number,
   attributes: AttributeDots[],
 ): Promise<StepActionState> {
-  const issues = validateAttributes(attributes);
-  if (issues.length > 0) return { error: issues[0].message };
+  if (attributes.some(a => !ATTRIBUTE_IDS.includes(a.attributeId) || !Number.isInteger(a.value))) return { error: "Atributo inválido." };
 
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("save_character_attributes", {
@@ -106,6 +112,7 @@ export async function saveAttributesStepAction(
   });
 
   if (error) return { error: mapRpcError(error) };
+  revalidatePath(`/app/personagens/${characterId}/editar/[etapa]`, "page");
   return { version: data?.version };
 }
 
@@ -114,55 +121,53 @@ export async function saveSkillsStepAction(
   expectedVersion: number,
   preset: SkillPreset,
   skills: SkillDots[],
-  specializations: { skillId: string; label: string; isFree: boolean }[],
+  specializations: Specialty[],
 ): Promise<StepActionState> {
-  const issues = validateSkills(preset, skills);
-  if (issues.length > 0) return { error: issues[0].message };
-
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("save_character_skills", {
-    p_character_id: characterId,
-    p_expected_version: expectedVersion,
-    p_skill_preset: preset,
-    p_skills: skills.map((s) => ({ skill_id: s.skillId, value: s.value })),
-    p_specializations: specializations.map((s) => ({ skill_id: s.skillId, label: s.label, is_free: s.isFree })),
-  });
-
-  if (error) return { error: mapRpcError(error) };
-  return { version: data?.version };
+  const parsed = skillsSchema.safeParse({ skills, specs: specializations });
+  if (!parsed.success || !SKILL_PRESETS.includes(preset)) return { error: "Revise as Habilidades e origens." };
+  const { supabase, character, user } = await getOwnedCharacterOrNotFound(characterId);
+  const [{ specializations: rows }, details] = await Promise.all([
+    getCharacterSkills(supabase, characterId), getCharacterDetails(supabase, characterId),
+  ]);
+  const paid = specialtyRows(rows).filter(s => s.origin === "xp");
+  const { specs } = parsed.data;
+  if (specs.some(s => s.origin === "xp")) {
+    const { specialty } = huntEffects(readCreation(details?.creation_choices).hunt, character.clan_id, 1, character.lineage === "thin_blood");
+    const report = specialties(skills, [...paid,...specs], specialty);
+    if (report.issues.length) return { error: report.issues[0] };
+  }
+  return commitCreation(characterId,user.id,expectedVersion,4,{ ...parsed.data, preset });
 }
 
 export async function saveDisciplinesStepAction(
   characterId: string,
   expectedVersion: number,
-  lineage: CharacterLineage,
-  picks: DisciplinePick[],
-  clanDisciplineIds: DisciplineId[] | undefined,
-  thinBloodAlchemy: { level: number; note: string; maxLevel: number } | null,
+  picks: BasePick[],
+  choices: Creation,
+  alchemy: { level: number; note: string },
+  reviewed: boolean,
 ): Promise<StepActionState> {
-  if (lineage === "thin_blood") {
-    const alchemy = thinBloodAlchemy ?? { level: 0, note: "", maxLevel: 0 };
-    const issues = validateThinBloodAlchemy(alchemy.level, alchemy.note, alchemy.maxLevel);
-    if (issues.length > 0) return { error: issues[0].message };
-  } else {
-    const issues = validateDisciplines(lineage, picks, { clanDisciplineIds });
-    if (issues.length > 0) return { error: issues[0].message };
+  const { character, user } = await getOwnedCharacterOrNotFound(characterId);
+  if (character.lineage === "thin_blood") {
+    if (!z.int().min(0).max(3).safeParse(alchemy.level).success || typeof alchemy.note !== "string")
+      return { error: "Alquimia inválida." };
+    return commitCreation(characterId,user.id,expectedVersion,5,{
+      picks: [{ disciplineId: "thin_blood_alchemy", value: alchemy.level, notes: alchemy.note }],
+      choices: { ...readCreation(null), saved: creationSchema.parse(choices).saved }, reviewed: reviewed === true,
+    });
   }
-
-  const rows =
-    lineage === "thin_blood" && thinBloodAlchemy && thinBloodAlchemy.level > 0
-      ? [{ discipline_id: "thin_blood_alchemy", value: thinBloodAlchemy.level, source: "thin_blood", notes: thinBloodAlchemy.note }]
-      : picks.map((p) => ({ discipline_id: p.disciplineId, value: p.value, source: p.source, notes: null }));
-
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("save_character_disciplines", {
-    p_character_id: characterId,
-    p_expected_version: expectedVersion,
-    p_disciplines: rows,
-  });
-
-  if (error) return { error: mapRpcError(error) };
-  return { version: data?.version };
+  const parsed = creationSchema.safeParse(choices);
+  const allowed = clans[character.clan_id ?? ""] ?? [];
+  if (!parsed.success || !picksSchema.safeParse(picks).success ||
+    picks.some(d => d.disciplineId === "thin_blood_alchemy" || (character.lineage === "clan" && !allowed.includes(d.disciplineId))) ||
+    new Set(picks.map(d => d.value)).size !== picks.length ||
+    new Set(picks.map(d => d.disciplineId)).size !== picks.length)
+    return { error: "Escolhas de criação inválidas." };
+  const { hunt } = parsed.data;
+  const predator = predators.find(p => p.id === hunt.type);
+  if (predator && hunt.discipline && !eligible(predator, character.clan_id).some(d => d === hunt.discipline))
+    return { error: "Revise a Disciplina do predador." };
+  return commitCreation(characterId,user.id,expectedVersion,5,{ picks, choices: parsed.data, reviewed: reviewed === true });
 }
 
 export async function saveAdvantagesStepAction(
@@ -171,10 +176,10 @@ export async function saveAdvantagesStepAction(
   merits: (AdvantagePick & { kind: "merit" | "background"; refId: string | null; customLabel: string | null })[],
   flaws: (AdvantagePick & { refId: string | null; customLabel: string | null })[],
 ): Promise<StepActionState> {
-  const issues = validateAdvantages(merits, flaws);
+  const { supabase, character } = await getOwnedCharacterOrNotFound(characterId);
+  const { budget } = await creationSettings(supabase, character.chronicle_id);
+  const issues = validateAdvantages(merits, flaws, budget);
   if (issues.length > 0) return { error: issues[0].message };
-
-  const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("save_character_advantages", {
     p_character_id: characterId,
     p_expected_version: expectedVersion,
@@ -183,6 +188,7 @@ export async function saveAdvantagesStepAction(
   });
 
   if (error) return { error: mapRpcError(error) };
+  revalidatePath(`/app/personagens/${characterId}/editar/[etapa]`, "page");
   return { version: data?.version };
 }
 
@@ -192,11 +198,6 @@ export async function saveHumanityStepAction(
   convictions: { clientId: string; label: string; position: number }[],
   touchstones: { convictionClientId: string; name: string; bond: string; meaning: string; status: string; isPrivate: boolean }[],
 ): Promise<StepActionState> {
-  const issues = validateConvictions(
-    convictions.map((c) => ({ id: c.clientId, label: c.label })),
-    touchstones.map((t) => ({ convictionId: t.convictionClientId, name: t.name })),
-  );
-  if (issues.length > 0) return { error: issues[0].message };
 
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("save_character_humanity", {
@@ -214,6 +215,7 @@ export async function saveHumanityStepAction(
   });
 
   if (error) return { error: mapRpcError(error) };
+  revalidatePath(`/app/personagens/${characterId}/editar/[etapa]`, "page");
   return { version: data?.version };
 }
 
@@ -223,6 +225,7 @@ export async function saveStoryStepAction(
   input: {
     appearance: string;
     personality: string;
+    publicStory: string;
     humanHistory: string;
     embraceAccount: string;
     afterEmbrace: string;
@@ -238,6 +241,7 @@ export async function saveStoryStepAction(
     p_expected_version: expectedVersion,
     p_appearance: input.appearance || undefined,
     p_personality: input.personality || undefined,
+    p_public_story: input.publicStory.trim() || undefined,
     p_human_history: input.humanHistory || undefined,
     p_embrace_account: input.embraceAccount || undefined,
     p_after_embrace: input.afterEmbrace || undefined,
@@ -248,6 +252,7 @@ export async function saveStoryStepAction(
   });
 
   if (error) return { error: mapRpcError(error) };
+  revalidatePath(`/app/personagens/${characterId}/editar/[etapa]`, "page");
   return { version: data?.version };
 }
 
@@ -263,17 +268,28 @@ export interface SubmitForReviewState {
  * checklist, mas o servidor nunca confia só nisso.
  */
 export async function submitForReviewAction(characterId: string): Promise<SubmitForReviewState> {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await getOwnedCharacterOrNotFound(characterId);
 
   const result = await getSubmissionIssues(supabase, characterId);
   if (!result.valid) {
     return { issues: result.issues };
   }
 
-  const { error } = await supabase.rpc("submit_character_for_review", { p_character_id: characterId });
-  if (error) return { issues: [], error: error.message };
+  const { error } = await commitCreation(characterId, user.id, result.version, 9, {});
+  if (error) return { issues: [], error };
 
   revalidatePath(`/app/personagens/${characterId}`);
   revalidatePath("/app/personagens");
   return { issues: [], submitted: true };
+}
+
+export async function saveProfileAction(characterId: string, version: number, occupation: string, story: string) {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("update_character_profile", {
+    p_character_id: characterId, p_expected_version: version, p_occupation: occupation.trim(), p_public_story: story.trim(),
+  });
+  if (error) return { error: mapRpcError(error) };
+  revalidatePath("/codice/condenados/[slug]", "page");
+  revalidatePath(`/app/personagens/${characterId}`);
+  return { version: data };
 }

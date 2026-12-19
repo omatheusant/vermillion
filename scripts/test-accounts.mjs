@@ -13,6 +13,7 @@
  *   node scripts/test-accounts.mjs            cria/garante tudo e mostra as credenciais
  *   node scripts/test-accounts.mjs --clean    apaga as duas contas (e, em cascata, o que criaram)
  */
+import { fixtureStep, fixtureTraits, fixtureAdvantages } from "./creation-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -118,22 +119,8 @@ async function createApprovedCharacter(player, narrator, chronicleId) {
       { attribute_id: "resolve", value: 1 },
     ],
   });
-  await step("save_character_skills", {
-    p_skill_preset: "generalist",
-    p_specializations: [],
-    p_skills: [
-      ["persuasion", 3], ["insight", 2], ["etiquette", 2], ["academics", 2], ["investigation", 2], ["stealth", 2],
-      ["subterfuge", 2], ["awareness", 2], ["athletics", 2], ["brawl", 1], ["drive", 1], ["firearms", 1],
-      ["larceny", 1], ["melee", 1], ["survival", 1], ["craft", 1], ["animal_ken", 1], ["intimidation", 1], ["leadership", 1],
-    ].map(([skill_id, value]) => ({ skill_id, value })),
-  });
-  await step("save_character_disciplines", {
-    p_disciplines: [
-      { discipline_id: "celerity", value: 2, source: "clan" },
-      { discipline_id: "presence", value: 1, source: "clan" },
-    ],
-  });
-  await step("save_character_advantages", { p_merits: [], p_flaws: [] });
+  v = await fixtureTraits(admin,draft,v,"celerity","presence");
+  await step("save_character_advantages",fixtureAdvantages);
   const conviction = randomUUID();
   await step("save_character_humanity", {
     p_convictions: [{ client_id: conviction, label: "Nunca trair quem confia em mim", position: 0 }],
@@ -141,8 +128,8 @@ async function createApprovedCharacter(player, narrator, chronicleId) {
       { conviction_client_id: conviction, name: "Um amigo mortal", bond: "amizade", meaning: "Personagem de teste.", status: "unaware", is_private: false },
     ],
   });
-  await rpc(player, "save_character_story", { p_character_id: id, p_expected_version: v, p_appearance: "Personagem de TESTE." });
-  await rpc(player, "submit_character_for_review", { p_character_id: id });
+  await step("save_character_story", { p_appearance:"Personagem de TESTE." });
+  await fixtureStep(admin,draft,v,9);
   await rpc(narrator, "approve_character", { p_character_id: id, p_comment: "Aprovação automática da conta de teste." });
   return id;
 }

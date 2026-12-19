@@ -1,3 +1,4 @@
+import { ProfileEditor } from "@/components/vermillion/profile-editor";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { Cinzel } from "next/font/google";
 import { ArrowLeft } from "lucide-react";
@@ -13,7 +14,7 @@ import { PublishPanel } from "@/components/vermillion/publish-panel";
 import { requireUser } from "@/lib/characters";
 import { queryNight } from "@/lib/night-server";
 import {
-  getCharacterDetails,
+  getCharacterDetails, getSheetProgress,
   getCharacterAttributes,
   getCharacterSkills,
   getCharacterDisciplines,
@@ -36,8 +37,9 @@ export default async function FichaVivaPage({
   if (!character) notFound();
 
   const isOwner = character.owner_id === user.id;
+  if (!isOwner && !(await supabase.rpc("is_character_owner_or_staff", { p_character_id: id })).data) notFound();
 
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, xpEntries, clan, portraitUrl, powers, courtScore] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, progress, clan, portraitUrl, courtScore] =
     await Promise.all([
       getCharacterDetails(supabase, id),
       getCharacterAttributes(supabase, id),
@@ -45,14 +47,11 @@ export default async function FichaVivaPage({
       getCharacterDisciplines(supabase, id),
       getCharacterAdvantages(supabase, id),
       getCharacterHumanity(supabase, id),
-      supabase.from("xp_ledger").select("*").eq("character_id", id).order("created_at", { ascending: false }).then((r) => r.data ?? []),
+      getSheetProgress(supabase, id),
       character.clan_id
         ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle().then((r) => r.data?.name ?? null)
         : Promise.resolve(null),
       getCharacterPortraitSignedUrl(supabase, id),
-      supabase.from("character_powers")
-        .select("id, discipline_id, custom_name, custom_level, custom_summary, reference_powers(name, level, summary)")
-        .eq("character_id", id).order("created_at").then((r) => r.data),
       queryNight<number>("court_status", "read", { pc: id }),
     ]);
 
@@ -69,13 +68,12 @@ export default async function FichaVivaPage({
         skills,
         specializations,
         disciplines,
-        powers,
         merits,
         flaws,
         convictions,
         touchstones,
         tracks,
-        xpEntries,
+        ...progress,
       }}
     />
   );
@@ -91,6 +89,8 @@ export default async function FichaVivaPage({
           <StatusBadge status={character.status} />
         </div>
         {sheet}
+        {isOwner && details && ["published","approved"].includes(character.status) &&
+          <ProfileEditor id={id} version={character.version} occupation={details.occupation ?? ""} story={details.public_story ?? ""} />}
         {isOwner ? (
           <div className="altar-actions">
             <PublishPanel

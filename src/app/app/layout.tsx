@@ -8,9 +8,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!data || typeof data !== "object" || Array.isArray(data) ||
       typeof data.account !== "string" || typeof data.seconds !== "number") return children;
 
+  const playbackKey = typeof data.session === "string" ? data.session : data.account;
   return (
     <>
-      <Premiere key={data.account} src={typeof data.trailer === "string" ? data.trailer : ""} account={data.account} seconds={data.seconds} />
+      <Premiere key={playbackKey} playbackKey={playbackKey} src={typeof data.trailer === "string" ? data.trailer : ""} account={data.account} seconds={data.seconds} />
       {children}
     </>
   );

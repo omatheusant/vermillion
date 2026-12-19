@@ -9,6 +9,7 @@ import { saveStoryStepAction } from "@/lib/wizard-actions";
 export interface StoryInitial {
   appearance: string;
   personality: string;
+  publicStory: string;
   humanHistory: string;
   embraceAccount: string;
   afterEmbrace: string;
@@ -80,6 +81,15 @@ export function WizardStepStory({
                   className={AREA_CLASS}
                 />
               </FormField>
+              <FormField label="História pública (opcional)" htmlFor="publicStory">
+                <p className="text-sm text-ink-muted">Conte apenas o que você quer que os outros jogadores saibam. O restante da sua história ficará entre você e a narração.</p>
+                <textarea id="publicStory" rows={5} className={fieldInputClassName} value={values.publicStory} onChange={e => set("publicStory", e.target.value)} />
+              </FormField>
+              <details className="space-y-2 text-sm">
+                <summary className="cursor-pointer">Ver como outro jogador</summary>
+                {[["Aparência", values.appearance], ["Personalidade",values.personality], ["História pública",values.publicStory]].map(([name,text]) =>
+                  text.trim() && <p key={name} className="whitespace-pre-wrap break-words"><strong>{name}</strong> · {text}</p>)}
+              </details>
             </div>
           </div>
 

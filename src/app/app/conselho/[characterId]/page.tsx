@@ -4,6 +4,7 @@ import {queryNight} from "@/lib/night-server";
 import type {TrustData} from "@/lib/night";
 import {Unavailable} from "@/components/vermillion/night-shell";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { CharacterSheet } from "@/components/vermillion/character-sheet";
 import { ReviewActionsPanel } from "@/components/vermillion/review-actions-panel";
 import { GrantPowerForm } from "@/components/vermillion/grant-power-form";
@@ -11,7 +12,7 @@ import { StaffArchivePanel } from "@/components/vermillion/staff-archive-panel";
 import { CharacterNotesPanel } from "@/components/vermillion/character-notes-panel";
 import { requireCouncilStaff, getCharacterForReview, getReviewHistory, getCharacterNotes } from "@/lib/council";
 import {
-  getCharacterDetails,
+  getCharacterDetails, getSheetProgress,
   getCharacterAttributes,
   getCharacterSkills,
   getCharacterDisciplines,
@@ -29,7 +30,8 @@ export default async function ConselhoReviewPage({
   const { supabase, chronicle, role } = await requireCouncilStaff();
 
   const { character, ownerUsername, clanName } = await getCharacterForReview(supabase, characterId);
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, notes, court] =
+  if (character.chronicle_id !== chronicle.id) notFound();
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, notes, court, progress] =
     await Promise.all([
       getCharacterDetails(supabase, characterId),
       getCharacterAttributes(supabase, characterId),
@@ -41,6 +43,7 @@ export default async function ConselhoReviewPage({
       getCharacterPortraitSignedUrl(supabase, characterId),
       getCharacterNotes(supabase, characterId),
       queryNight<CourtHistory>("court_status", "history", { pc: characterId }),
+      getSheetProgress(supabase, characterId),
     ]);
 
   const trust=role==="admin"?await queryNight<TrustData>("bonds","admin",{pc:characterId}):null;
@@ -56,6 +59,7 @@ export default async function ConselhoReviewPage({
       <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
         <CharacterSheet
           data={{
+            ...progress,
             character,
             clanName,
             portraitUrl,

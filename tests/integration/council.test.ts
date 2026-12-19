@@ -44,7 +44,9 @@ describe("Conselho — ADR 0008 e config de crônica", () => {
       .from("chronicles")
       .update({ settings: originalSettings as NonNullable<import("@/lib/supabase/database.types").Json> })
       .eq("id", chronicleId);
-    await Promise.all([deleteTestUser(playerA.id), deleteTestUser(storyteller.id)]);
+    // A ficha do jogador referencia o narrador que concedeu o poder.
+    await deleteTestUser(playerA.id);
+    await deleteTestUser(storyteller.id);
   });
 
   it("grant_narrator_power rejeita quem não é staff", async () => {
@@ -72,7 +74,7 @@ describe("Conselho — ADR 0008 e config de crônica", () => {
   });
 
   it("staff concede poder não verificado depois do envio, com fonte registrada", async () => {
-    await playerA.client.rpc("submit_character_for_review", { p_character_id: characterId });
+    await adminClient.rpc("commit_character_creation",{p_character_id:characterId,p_owner:playerA.id,p_version:1,p_step:9,p_input:{}}).throwOnError();
 
     const { data, error } = await storyteller.client.rpc("grant_narrator_power", {
       p_character_id: characterId,

@@ -87,6 +87,7 @@ export function WizardStepIdentity({
                 onChange={(e) => set("occupation", e.target.value)}
                 className={fieldInputClassName}
               />
+              <p className="text-sm text-ink-muted">Você pode preencher com ‘Desempregado’ e procurar um emprego durante a crônica.</p>
             </FormField>
           </div>
 

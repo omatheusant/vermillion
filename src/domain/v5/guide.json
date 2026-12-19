@@ -1,0 +1,1029 @@
+{
+  "animalism-1-1": {
+    "page": 23,
+    "description": "Dê seu Sangue ao mesmo animal em três noites diferentes. Ele se torna seu famulus, um companheiro que obedece a ordens simples. Você só pode ter um. Pedidos difíceis elevam a dificuldade. Para conversar de verdade, use Sussurros Selvagens.",
+    "cost": "1 checagem de Sangue em cada uma das três noites. O vínculo permanece.",
+    "roll": "Carisma + Empatia com Animais, dificuldade 2 ou mais"
+  },
+  "animalism-1-2": {
+    "page": 23,
+    "description": "Perceba hostilidade e a presença de uma Besta sobrenatural. Um crítico distingue a criatura e revela a Fome e a Ressonância dela, se aplicáveis.",
+    "cost": "Grátis · passivo ou dirigido"
+  },
+  "animalism-2-1": {
+    "page": 24,
+    "description": "Converse livremente e convoque uma vez. A escassez e o risco do pedido afetam a Dificuldade. Animais ainda se protegem. É grátis com seu famulus.",
+    "cost": "1 checagem de Sangue por espécie · uma cena",
+    "roll": "Manipulação + Animalismo (pedir) ou Carisma + Animalismo (chamar)"
+  },
+  "animalism-2-2": {
+    "page": 24,
+    "description": "Sussurre uma frase. O famulus a repete na sua voz quando olha o destinatário nos olhos. Se o paradeiro for desconhecido, busca uma vez por noite. Quem se esconde resiste com Inteligência + a Habilidade adequada.",
+    "cost": "1 checagem de Sangue por noite · até a entrega",
+    "roll": "Famulus usa Determinação + Manha ou Sobrevivência, dificuldade 2"
+  },
+  "animalism-3-1": {
+    "page": 25,
+    "description": "Trate um enxame de insetos como um animal, até como famulus. Serve de espião ou distração (−2 dados para a vítima envolta). Pode conceder +1 a +3 em Intimidação.",
+    "cost": "Sem custo extra · passivo",
+    "roll": "Conforme o poder aplicado"
+  },
+  "animalism-3-2": {
+    "page": 26,
+    "description": "Olhe o alvo nos olhos. Um mortal se limita a se proteger pela cena. Por um turno mais a margem, um vampiro fica sem o reforço físico do Surto de Sangue e imune a críticos bestiais. Um crítico também encerra o frenesi dele.",
+    "cost": "1 checagem de Sangue · uma cena ou 1 + margem em turnos"
+  },
+  "animalism-3-3": {
+    "page": 27,
+    "description": "Animais saciam um ponto de Fome a mais. Para essa restrição alimentar, considere sua Potência de Sangue dois níveis abaixo. Consumir seu famulus sacia quatro, sem zerar a Fome, e dá +2 a um Atributo apropriado até a próxima refeição ou Fome cinco.",
+    "cost": "Grátis · passivo",
+    "roll": "Automático"
+  },
+  "animalism-3-4": {
+    "page": 25,
+    "description": "O contato visual do famulus com a vítima dispara o comando. Aplique as restrições e custos do poder transmitido.",
+    "cost": "Sem custo extra · como Mensageiro",
+    "roll": "Teste do comando, com Dominação limitada a Animalismo",
+    "previous": "Comando do Mensageiro"
+  },
+  "animalism-3-5": {
+    "page": 26,
+    "description": "Marque alguém à vista. Animais locais atrapalham a vítima, que perde a margem em dados de Habilidade fora de conflitos físicos. Quem a rastreia ganha a margem. Isolar-se dos animais evita o incômodo.",
+    "cost": "1 checagem de Sangue · uma noite"
+  },
+  "animalism-4-1": {
+    "page": 27,
+    "description": "Possua um animal, deixando o próprio corpo imóvel. Grátis com seu famulus. Crítico permite duração indefinida. Ferir seu corpo rompe a ligação. A morte do animal causa 1 dano agravado à Força de Vontade.",
+    "cost": "1 checagem de Sangue · uma cena ou mais",
+    "roll": "Manipulação + Animalismo, dificuldade 4"
+  },
+  "animalism-4-2": {
+    "page": 28,
+    "description": "Induza um estado coletivo, como calma ou agitação. Sucessos medem intensidade e aumentam a Dificuldade de controle comum. Cada checagem adicional amplia a área, de um campo até uma cidade pequena.",
+    "cost": "1 a 5 checagens · uma noite",
+    "roll": "Autocontrole + Animalismo",
+    "previous": "Comandar o Rebanho"
+  },
+  "animalism-5-1": {
+    "page": 28,
+    "description": "Comande em conjunto animais de uma espécie já presentes, mesmo sob risco extremo. Uma busca simples pode ser dificuldade 3 e um sacrifício dificuldade 5. Para reunir o bando, use Sussurros antes.",
+    "cost": "2 checagens · até cumprir ou fim da cena",
+    "roll": "Carisma + Animalismo, dificuldade conforme a ordem"
+  },
+  "animalism-5-2": {
+    "page": 29,
+    "description": "Em lugar da resistência normal, transfira frenesi de fúria ou terror para alguém próximo. Se falhar, você entra em frenesi. Não funciona com frenesi de fome.",
+    "cost": "1 checagem de Sangue · duração do frenesi"
+  },
+  "animalism-5-3": {
+    "page": 29,
+    "description": "Cantarole para acalmar ou irritar os outros vampiros ao alcance da voz. A margem reduz ou aumenta a Dificuldade de resistir ao frenesi. Ao reduzi-la, quem já está em frenesi pode testar de novo.",
+    "cost": "1 checagem de Sangue · enquanto vocaliza",
+    "roll": "Manipulação + Animalismo, dificuldade 3",
+    "previous": "Acalmar o Temperamento Bestial"
+  },
+  "auspex-1-1": {
+    "page": 31,
+    "description": "Some Auspícios à percepção. Diante de estímulo extremo, tente amortecer os sentidos. Falhar impõe −3 dados de percepção pelo resto da cena.",
+    "cost": "Grátis · até desligar"
+  },
+  "auspex-1-2": {
+    "page": 31,
+    "description": "Perceba o sobrenatural oculto. O Narrador define a Dificuldade ou opõe a parada de ocultação. Contra Ofuscação, por exemplo, pode haver disputa contra Raciocínio + Ofuscação.",
+    "cost": "Grátis · passivo ou busca",
+    "roll": "Raciocínio + Auspícios (passivo) ou Determinação + Auspícios (busca)"
+  },
+  "auspex-2-1": {
+    "page": 32,
+    "description": "O Narrador pode oferecer uma visão espontânea. Para provocá-la, concentre-se em alguém ou em algo. Quanto mais sucessos, mais clara a pista. Uma visão por cena costuma ser um bom limite.",
+    "cost": "Espontânea, grátis. Se provocada, 1 checagem de Sangue.",
+    "roll": "Determinação + Auspícios ao provocar uma visão"
+  },
+  "auspex-2-2": {
+    "page": 32,
+    "description": "Cada ponto de margem cura um dano superficial de Força de Vontade de outra pessoa. Você pode curar um agravado a cada três de margem. Use uma vez por alvo na noite. Depois do primeiro alvo, você sofre metade da margem em dano superficial de Força de Vontade.",
+    "cost": "1 checagem de Sangue · efeito imediato",
+    "roll": "Autocontrole + Auspícios, dificuldade 2 em um turno ou dificuldade 0 em uma cena"
+  },
+  "auspex-2-3": {
+    "page": 33,
+    "description": "Descubra Ressonância e Discrasia de um mortal, ou a última Ressonância ingerida por um vampiro. No crítico, ganhe +2 dados para interagir com o mortal ou descubra como o vampiro caça.",
+    "cost": "1 checagem de Sangue · uma cena"
+  },
+  "auspex-3-1": {
+    "page": 33,
+    "description": "Acompanhe um ou mais sentidos de outra pessoa à vista ou que ainda carregue seu Sangue. Um alvo que perceba o intruso pode expulsá-lo em disputa de Raciocínio + Determinação dos dois.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Determinação + Auspícios, dificuldade 3 modificável"
+  },
+  "auspex-3-2": {
+    "page": 34,
+    "description": "Leia a aura. Faça uma pergunta por ponto de margem sobre emoções, Ressonância, natureza, magia ou diablerie no último ano. Numa multidão, procure uma característica específica com Dificuldade definida pelo Narrador.",
+    "cost": "1 checagem de Sangue · em geral, um turno"
+  },
+  "auspex-3-3": {
+    "page": 34,
+    "description": "Observe alguém por um turno. Descubra o ponto mais fraco da defesa física ou mental da pessoa. Se agir sobre essa fraqueza, ganhe dois dados. Aliados que receberam a informação ganham um dado.",
+    "cost": "1 checagem de Sangue · uma cena"
+  },
+  "auspex-4-1": {
+    "page": 35,
+    "description": "Toque um objeto ou local para captar impressões emocionais. A margem permite recuar pelos portadores e circunstâncias anteriores. Quanto mais remoto o acontecimento, mais difícil a leitura.",
+    "cost": "1 checagem de Sangue · um turno",
+    "roll": "Inteligência + Auspícios, dificuldade variável"
+  },
+  "auspex-5-1": {
+    "page": 35,
+    "description": "Entre em transe e investigue cerca de um quarteirão. Some o valor básico do Refúgio se estiver nele. A margem rende perguntas ou permite vigiar eventos enquanto permanecer no local.",
+    "cost": "1 checagem de Sangue · minutos a uma noite",
+    "roll": "Inteligência + Auspícios, dificuldade conforme a área"
+  },
+  "auspex-5-2": {
+    "page": 36,
+    "description": "Pelo olhar, controle o corpo de um mortal. Um carniçal precisa estar Enlaçado a você. Seu corpo fica em transe. Use suas Habilidades. Dano agravado pode interromper a posse e a morte do hospedeiro causa 3 danos agravados à Força de Vontade.",
+    "cost": "2 checagens · até o vínculo se romper"
+  },
+  "auspex-5-3": {
+    "page": 37,
+    "description": "Projete pensamentos em quem você vê. Para ler uma mente resistente, firme o olhar e dispute. Contra vampiro involuntário, gaste também 1 ponto de Força de Vontade. A margem leva das ideias da superfície às memórias mais profundas.",
+    "cost": "1 checagem de Sangue · cerca de 1 minuto ou cena com voluntário"
+  },
+  "auspex-5-4": {
+    "page": 36,
+    "description": "Passe uma cena a sós com um vampiro de Humanidade igual ou menor. Cada ponto de margem retira ou previne uma Mácula. No crítico, pode trocar o efeito por +1 de Humanidade uma única vez por alvo. Sua Dominação passa a funcionar nele automaticamente pela sessão.",
+    "cost": "2 checagens e 1 Mácula · sessão"
+  },
+  "celerity-1-1": {
+    "page": 39,
+    "description": "Passe nos testes de Destreza ou Atletismo para manter o equilíbrio. A superfície ainda precisa sustentar seu peso.",
+    "cost": "Grátis · passivo",
+    "roll": "Automático"
+  },
+  "celerity-1-2": {
+    "page": 39,
+    "description": "Ignore a penalidade de defesa por falta de cobertura contra disparos. Faça por turno uma ação menor que normalmente custaria até dois dados, sem essa penalidade.",
+    "cost": "Grátis · passivo",
+    "roll": "Automático"
+  },
+  "celerity-2-1": {
+    "page": 40,
+    "description": "Aumente as paradas de Destreza fora de combate. Em combate, aplique o bônus a uma defesa de Destreza + Atletismo por turno.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Some Celeridade"
+  },
+  "celerity-2-2": {
+    "page": 40,
+    "description": "Comprima em segundos uma tarefa de Habilidade e trate uma ação inteira como ação menor. Por exemplo, abrir uma fechadura enquanto faz outra coisa. Exclui ataques, defesas e tarefas com resistência ativa.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Teste usual da tarefa"
+  },
+  "celerity-3-1": {
+    "page": 41,
+    "description": "Percorra até 50 m em linha reta até o alvo e ainda aja. Riscos no caminho podem exigir teste. Você atravessa a distância fisicamente.",
+    "cost": "1 checagem de Sangue · um turno",
+    "roll": "Destreza + Atletismo se o trajeto exigir"
+  },
+  "celerity-3-2": {
+    "page": 42,
+    "description": "Corra por superfícies inclinadas, verticais ou até líquidas com impulso. O ângulo e a tração definem a Dificuldade. A margem amplia a distância.",
+    "cost": "1 checagem de Sangue · um turno",
+    "roll": "Destreza + Atletismo, dificuldade 3 a dificuldade 6"
+  },
+  "celerity-3-3": {
+    "page": 41,
+    "description": "Contra ataques à distância, some Celeridade a todas essas esquivas e ignore a redução progressiva da parada por defesas múltiplas.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Destreza + Atletismo + Celeridade",
+    "previous": "Esquiva Tecida"
+  },
+  "celerity-4-1": {
+    "page": 42,
+    "description": "Quem bebe seu Sangue recebe metade da sua Celeridade, arredondada para baixo. Empreste os poderes que conhece até esse nível, exceto amálgamas. Há risco de Laço. Em vampiros, o efeito acaba na próxima alimentação ou ao chegar a Fome cinco.",
+    "cost": "1 checagem de Sangue · uma noite ou até nova alimentação/Fome 5",
+    "roll": "Ingestão direta"
+  },
+  "celerity-4-2": {
+    "page": 44,
+    "description": "Declare antes de atacar. O alvo não faz defesa, salvo se tiver Celeridade 5 e pagar 1 checagem para neutralizar o efeito.",
+    "cost": "1 checagem de Sangue · ataque",
+    "roll": "Ataque à distância, dificuldade 1"
+  },
+  "celerity-4-3": {
+    "page": 43,
+    "description": "Um ataque com menos sucessos que sua Celeridade erra, mesmo por surpresa ou quando não haveria defesa. Se alcançar o limiar, resolva a defesa cabível.",
+    "cost": "1 checagem de Sangue por turno",
+    "roll": "Compare sucessos do ataque com Celeridade",
+    "previous": "Borrão Veloz"
+  },
+  "celerity-4-4": {
+    "page": 43,
+    "description": "Avance como em Piscadela. Se o alvo não perceber a aproximação, resolva o ataque de surpresa em dificuldade 1. Caso contrário, o ataque é normal.",
+    "cost": "2 checagens · um turno"
+  },
+  "celerity-5-1": {
+    "page": 44,
+    "description": "Reaja a algo que acabou de acontecer, como passar por uma porta que se fecha. A intervenção deve caber em poucos segundos e ainda pode exigir teste.",
+    "cost": "1 checagem de Sangue · cerca de uma ação",
+    "roll": "O Narrador define a Habilidade"
+  },
+  "celerity-5-2": {
+    "page": 45,
+    "description": "Declare antes do ataque corpo a corpo. O alvo perde a defesa, salvo se tiver Celeridade 5 e pagar 1 checagem para reagir.",
+    "cost": "1 checagem de Sangue · ataque",
+    "roll": "Briga ou Armas Brancas, dificuldade 1"
+  },
+  "dominate-1-1": {
+    "page": 47,
+    "description": "Faça contato visual e dê uma ordem curta, literal e possível em uma ação. Um mortal despreparado geralmente obedece sem teste. Há disputa contra vampiros, se o alvo resistir, se já o dominou nesta cena ou se o pedido contrariar sua natureza.",
+    "cost": "Grátis · uma ação, no máximo até o fim da cena"
+  },
+  "dominate-1-2": {
+    "page": 48,
+    "description": "Apague o presente e os últimos minutos. Um mortal despreparado dispensa teste. Resta uma lacuna perceptível, sem lembrança substituta.",
+    "cost": "Grátis · indefinido"
+  },
+  "dominate-1-3": {
+    "page": 47,
+    "description": "Enquanto alguém estiver sob sua Dominação, outro usuário perde dados iguais à sua Fortitude ao tentar dominar essa pessoa.",
+    "cost": "Sem custo extra · passivo",
+    "roll": "Penalidade para terceiros"
+  },
+  "dominate-2-1": {
+    "page": 48,
+    "description": "Converse com a vítima. A cada turno você pode causar dano superficial à Força de Vontade de um alvo. Um mortal que ficar debilitado pode entrar em colapso. Um vampiro debilitado pode sofrer uma Compulsão à sua escolha.",
+    "cost": "1 checagem de Sangue por alvo · uma cena"
+  },
+  "dominate-2-2": {
+    "page": 49,
+    "description": "Dê instruções complexas para execução imediata, sem condições que exijam julgamento. Um mortal despreparado costuma obedecer sem teste. Vampiros, resistência ou ordens contra a natureza exigem disputa.",
+    "cost": "1 checagem de Sangue · até cumprir ou fim da cena"
+  },
+  "dominate-2-3": {
+    "page": 49,
+    "description": "O servo Enlaçado a você perde 3 dados para desafiá-lo e não pode gastar Força de Vontade no teste. Uma falha total impede que o Laço enfraqueça naquele mês.",
+    "cost": "1 checagem de Sangue · mês",
+    "roll": "Modifica o teste de desafio ao Laço",
+    "previous": "Favor do Domador"
+  },
+  "dominate-3-1": {
+    "page": 50,
+    "description": "Associe uma ordem a um evento claro, como ouvir uma frase. Ela pode esperar indefinidamente. O Narrador pode ocultar o resultado até o gatilho acontecer.",
+    "cost": "Sem custo extra · até o gatilho",
+    "roll": "Como Mesmerismo"
+  },
+  "dominate-3-2": {
+    "page": 50,
+    "description": "Com atenção contínua, narre memórias novas ou apague recordações. Cada ponto de margem permite adicionar ou apagar mais uma lembrança. Um crítico as torna convincentes. O processo não revela as lembranças verdadeiras.",
+    "cost": "1 checagem de Sangue · indefinido"
+  },
+  "dominate-4-1": {
+    "page": 52,
+    "description": "O alvo acredita que agiu por vontade própria e justifica seus atos. Se confrontado com incoerências, pode começar a duvidar da própria explicação.",
+    "cost": "Sem custo extra · indefinido",
+    "roll": "Alvo sob pressão usa Raciocínio + Percepção, dificuldade 5"
+  },
+  "dominate-4-2": {
+    "page": 51,
+    "description": "Transmita mentalmente uma ordem a um descendente do seu Sangue sem voz nem olhar. Ele reconhece a interferência e ganha +1 dado por geração de distância. A ordem não pode exigir autoagressão.",
+    "cost": "1 checagem de Sangue · até cumprir ou fim da cena"
+  },
+  "dominate-4-3": {
+    "page": 51,
+    "description": "Altere uma opinião ou um desejo, deixando a vítima agir segundo o novo impulso. Mortais despreparados só resistem se a mudança afrontar crenças centrais.",
+    "cost": "1 checagem de Sangue · uma cena"
+  },
+  "dominate-5-1": {
+    "page": 52,
+    "description": "Ordens que implicam morte evidente ou dano grave passam a permitir disputa em vez de falhar automaticamente. Considere as consequências para a Humanidade.",
+    "cost": "Sem custo extra · passivo",
+    "roll": "Resistência do poder empregado"
+  },
+  "dominate-5-2": {
+    "page": 53,
+    "description": "Amplie outro poder de Dominação para várias pessoas que consigam ver seus olhos. Pague também o custo normal do poder escolhido.",
+    "cost": "+1 checagem de Sangue · como o poder ampliado"
+  },
+  "blood_sorcery-1-1": {
+    "page": 94,
+    "description": "Prove uma gota. Identifique a natureza do doador, Ressonância e intensidade humanas ou Potência de Sangue relativa da vitae. Um crítico pode revelar diablerie e geração aproximada.",
+    "cost": "Grátis · imediato",
+    "roll": "Determinação + Feitiçaria de Sangue, dificuldade 3"
+  },
+  "blood_sorcery-1-2": {
+    "page": 94,
+    "description": "Seu Sangue corrói material inanimado, cerca de 35 cm por checagem em condições favoráveis. A resistência do material pode reduzir o efeito. Não afeta criaturas vivas ou vampiros.",
+    "cost": "Uma ou mais checagens · cerca de 5 min",
+    "roll": "Automático"
+  },
+  "blood_sorcery-2-1": {
+    "page": 95,
+    "description": "Concentre-se por um turno em outro vampiro à vista. Se vencer, a Fome dele sobe um ponto, ou dois no crítico. Para identificar você, ele pode usar Inteligência + Ocultismo contra seu Raciocínio + Subterfúgio.",
+    "cost": "1 checagem de Sangue · um turno"
+  },
+  "blood_sorcery-2-2": {
+    "page": 95,
+    "description": "Seu Sangue procura uma informação em documentos. O acervo define o tempo e a ocultação define a Dificuldade. A busca deixa manchas e não traduz nem decifra o que encontrar.",
+    "cost": "1 checagem de Sangue · até uma noite",
+    "roll": "Inteligência + Feitiçaria de Sangue, dificuldade 2 a dificuldade 5 ou mais"
+  },
+  "blood_sorcery-3-1": {
+    "page": 96,
+    "description": "Seu Sangue se torna um veneno sobrenatural por uma cena. Cada dose exige um turno. A margem causa dano agravado em mortais, que perdem a consciência se feridos. Vampiros sofrem dano superficial sem divisão pela metade.",
+    "cost": "Uma ou mais checagens · uma cena"
+  },
+  "blood_sorcery-3-2": {
+    "page": 96,
+    "description": "Aumente a Potência de Sangue em um nível pela cena, ou em dois com uma vitória crítica. Enquanto durar, você pode ultrapassar o limite normal da sua geração.",
+    "cost": "1 checagem de Sangue · uma cena ou noite",
+    "roll": "Determinação + Feitiçaria de Sangue. A dificuldade é 2 mais sua Potência de Sangue atual."
+  },
+  "blood_sorcery-4-1": {
+    "page": 97,
+    "description": "Beba à distância de um mortal à vista, ao dobro da velocidade ou triplo em crítico. É um efeito evidente que exige dedicação exclusiva. Uma barreira integral pode impedir a alimentação.",
+    "cost": "1 checagem de Sangue · uma alimentação"
+  },
+  "blood_sorcery-4-2": {
+    "page": 97,
+    "description": "Forme uma barreira móvel. Cada checagem cria uma reserva de 5 pontos de redução de dano contra ataques à distância. Desconte o dano absorvido da reserva.",
+    "cost": "Uma ou mais checagens · uma cena ou até esgotar",
+    "roll": "Automático"
+  },
+  "blood_sorcery-5-1": {
+    "page": 98,
+    "description": "O toque pode exigir Destreza + Atletismo. A margem causa dano agravado. Um mortal que sofre dano morre. Vampiros também ganham 1 ponto de Fome por dano, até 5.",
+    "cost": "1 checagem de Sangue e uma ou mais Máculas · um turno"
+  },
+  "blood_sorcery-5-2": {
+    "page": 98,
+    "description": "Segue as restrições de Picada de Escorpião. A margem vira dano agravado para ambos. Um mortal que sofra dano morre. Contra vampiro ferido, nova vitória causa Torpor no próximo sono.",
+    "cost": "Uma ou mais checagens · uma cena"
+  },
+  "fortitude-1-1": {
+    "page": 55,
+    "description": "Defenda sua vontade contra coerção, sedução, intimidação ou influência sobrenatural, inclusive Dominação e Presença.",
+    "cost": "Grátis · passivo",
+    "roll": "Some Fortitude à resistência"
+  },
+  "fortitude-1-2": {
+    "page": 55,
+    "description": "Aumente em um espaço a sua capacidade de suportar dano para cada nível de Fortitude. Esse aumento permanece enquanto você tiver o poder.",
+    "cost": "Grátis · passivo",
+    "roll": "Automático"
+  },
+  "fortitude-2-1": {
+    "page": 56,
+    "description": "Animais sob seu Animalismo ganham Vitalidade extra igual à sua Fortitude. Cada ponto de margem permite proteger mais um animal. No seu famulus o efeito é automático. Ao terminar, retire primeiro os espaços vazios.",
+    "cost": "1 checagem de Sangue ou grátis para famulus · uma cena",
+    "roll": "Vigor + Animalismo, dificuldade 3 para outros animais"
+  },
+  "fortitude-2-2": {
+    "page": 57,
+    "description": "Subtraia Fortitude de cada dano superficial recebido antes de dividi-lo pela metade. O poder sozinho não reduz o dano abaixo de 1.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Redução automática"
+  },
+  "fortitude-2-3": {
+    "page": 56,
+    "description": "Você só muda de posição se quiser. O efeito não protege contra dano nem impede que o chão ceda.",
+    "cost": "1 checagem de Sangue · uma cena ou até encerrar",
+    "roll": "Automático"
+  },
+  "fortitude-2-4": {
+    "page": 57,
+    "description": "Ao curar um ser vivo com vitae, cada checagem restaura 3 níveis de dano agravado em vez de 1. Os riscos de Laço e de se tornar carniçal permanecem.",
+    "cost": "Sem custo extra · passivo",
+    "roll": "Aplique o custo normal da doação de Sangue"
+  },
+  "fortitude-3-1": {
+    "page": 58,
+    "description": "Transforme dano agravado em superficial. A cada ativação, você pode converter tantos pontos quanto seu nível de Fortitude, mesmo que venham de golpes diferentes. Esses ferimentos não podem ser curados durante a cena.",
+    "cost": "1 checagem de Sangue · uma cena ou até esgotar",
+    "roll": "Raciocínio + Sobrevivência, dificuldade 3 se por reflexo"
+  },
+  "fortitude-3-2": {
+    "page": 58,
+    "description": "Aumente a Dificuldade de ler sua mente ou aura em metade de Fortitude, arredondada para cima. Se houver disputa, some Fortitude à resistência.",
+    "cost": "Grátis · uma cena",
+    "roll": "Modifica leitura sobrenatural"
+  },
+  "fortitude-3-3": {
+    "page": 59,
+    "description": "Uma vez por noite por vampiro, cure um dano superficial por ponto de margem ou um agravado a cada três de margem. Depois do primeiro paciente, você recebe metade da margem em dano superficial de Vitalidade por alvo adicional.",
+    "cost": "1 checagem de Sangue · imediato",
+    "roll": "Inteligência + Fortitude, dificuldade 2 em um turno ou dificuldade 0 em uma cena"
+  },
+  "fortitude-4-1": {
+    "page": 60,
+    "description": "Empreste metade da Fortitude, arredondada para baixo, e seus poderes sem amálgama até esse nível. Há risco de Laço. Em vampiros termina com a alimentação seguinte ou Fome 5.",
+    "cost": "1 checagem de Sangue · uma noite ou até nova alimentação/Fome 5",
+    "roll": "Ingestão direta"
+  },
+  "fortitude-4-2": {
+    "page": 59,
+    "description": "O último sangue define a defesa. Colérico desfaz a estaca ao fim da cena. Fleumático dá quatro dados contra leituras de Auspícios. Melancólico converte até quatro danos agravados de fogo em superficiais. Sanguíneo faz o mesmo para luz solar.",
+    "cost": "1 checagem de Sangue · uma cena ou até gastar a Ressonância",
+    "roll": "Depende da última alimentação"
+  },
+  "fortitude-5-1": {
+    "page": 60,
+    "description": "Ignore a primeira fonte de dano físico de cada turno, inclusive fogo. Luz solar e ataques com vitória crítica atravessam a proteção.",
+    "cost": "2 checagens · uma cena",
+    "roll": "Automático"
+  },
+  "fortitude-5-2": {
+    "page": 61,
+    "description": "Ignore penalidades de ferimento e distribua +1 em Atributos Físicos por caixa de dano. Limite por Atributo de 6 + Surto de Sangue. Não recalcule características derivadas.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Conte o dano de Vitalidade"
+  },
+  "oblivion-1-1": {
+    "page": 100,
+    "description": "O cadáver comum se desfaz em três turnos. Se estiver animado, pode resistir com Vigor, somando Fortitude se tiver. Uma vitória reduz o prazo de cinco turnos em um por ponto de margem, até o mínimo de um turno. Não funciona em vampiros.",
+    "cost": "1 checagem de Sangue · variável"
+  },
+  "oblivion-1-2": {
+    "page": 100,
+    "description": "Reconheça os grilhões que ligam aparições ao mundo dos vivos por sinais sensoriais. Enquanto se concentra, receba −2 dados em rolagens de Destreza e Raciocínio.",
+    "cost": "Grátis · uma cena",
+    "roll": "Raciocínio + Oblívio",
+    "previous": "O Grilhão Vinculante"
+  },
+  "oblivion-1-3": {
+    "page": 101,
+    "description": "Veja no escuro sobrenatural e perceba fantasmas que não se escondem. Os olhos negros impõem −2 dados sociais com mortais. Ver uma aparição não permite tocá-la.",
+    "cost": "Grátis · uma cena",
+    "roll": "Automático"
+  },
+  "oblivion-1-4": {
+    "page": 101,
+    "description": "Ganhe +2 dados em Furtividade e em Intimidação contra mortais. A sombra reforça a presença ameaçadora, sem tornar você invisível.",
+    "cost": "Grátis · passivo",
+    "roll": "Bônus direto"
+  },
+  "oblivion-2-1": {
+    "page": 102,
+    "description": "Gaste um turno invocando. Depois, dedique suas ações a manipular, agarrar ou atacar pelas superfícies, até 2 m por ponto de Oblívio. Some metade da Potência, para cima, ao dano superficial. Divida a parada entre alvos.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Raciocínio + Oblívio"
+  },
+  "oblivion-2-2": {
+    "page": 103,
+    "description": "Um mortal ou carniçal sofre dano agravado igual à margem em um infortúnio narrado nas próximas 24 horas. Interferir direta ou indiretamente pode anular a previsão.",
+    "cost": "1 checagem de Sangue · 24 horas",
+    "previous": "Predição Fatal"
+  },
+  "oblivion-2-3": {
+    "page": 103,
+    "description": "Projete uma sombra ligada ao corpo até 2 m por ponto de Oblívio, útil para outros poderes. Dentro do alcance, dano social à Força de Vontade aumenta em 1 após a divisão. Sol direto desfaz a sombra.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Automático",
+    "previous": "Projeção de Sombra"
+  },
+  "oblivion-2-4": {
+    "page": 102,
+    "description": "Descubra a densidade do Véu. Se estiver fino, reduza em um a dificuldade das Cerimônias. Se esgarçado ou ausente, reduza em dois. Um crítico revela alterações recentes. Falhar sem nenhum sucesso dá uma leitura falsa.",
+    "cost": "1 checagem de Sangue · um turno",
+    "roll": "Inteligência + Oblívio, dificuldade 3",
+    "previous": "Onde o Véu Se Afina"
+  },
+  "oblivion-3-1": {
+    "page": 104,
+    "description": "Deteriore matéria em um raio de 5 m. A margem contra seres vivos inflige dano superficial sem divisão ao longo da cena. O odor impõe −2 dados sociais ao usuário.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Vigor + Oblívio, dificuldade 3. Vivos resistem com Vigor + Medicina",
+    "previous": "Aura de Decomposição"
+  },
+  "oblivion-3-2": {
+    "page": 104,
+    "description": "Consuma uma paixão de uma aparição a até 3 m. Uma vitória sacia 1 ponto de Fome e causa 1 dano agravado à Força de Vontade do espírito. Pode gerar Mácula e transformar a vítima em espectro.",
+    "cost": "Grátis · passivo"
+  },
+  "oblivion-3-3": {
+    "page": 105,
+    "description": "Projete visão e audição em uma sombra à vista, inclusive a sua. Você mantém a percepção do próprio entorno. Sentir o Invisível pode detectar a presença.",
+    "cost": "1 checagem de Sangue · até uma cena",
+    "roll": "Automático",
+    "previous": "Perspectiva das Sombras"
+  },
+  "oblivion-3-4": {
+    "page": 105,
+    "description": "Destaque uma sombra que obedece mentalmente, percorre frestas e observa. Recupere as informações ao reabsorvê-la. Contra luz forte, Raciocínio + Oblívio com dificuldade 3 pode preservá-la por um turno.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Automático",
+    "previous": "Servo das Sombras"
+  },
+  "oblivion-3-5": {
+    "page": 106,
+    "description": "Segurar a vítima causa 2 danos agravados e uma lesão incapacitante. A região afetada determina a consequência. O uso pode gerar Máculas adicionais.",
+    "cost": "1 checagem de Sangue · um turno",
+    "roll": "Força + Briga se o alvo evitar"
+  },
+  "oblivion-4-1": {
+    "page": 106,
+    "description": "Uma aflição sobrenatural atinge um mortal pelo toque. Se o poder funcionar, a vítima sofre um dano agravado no início de cada cena seguinte, enquanto durar a maldição. Usar esse poder pode deixar Máculas adicionais.",
+    "cost": "1 checagem de Sangue · uma cenas iguais a Oblívio"
+  },
+  "oblivion-4-2": {
+    "page": 107,
+    "description": "Cubra uma área à vista de raio igual a 2 m por ponto de Oblívio. Quem não vê na escuridão sobrenatural perde 3 dados. Mortais sofrem 1 dano superficial por turno na área.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Um turno de concentração"
+  },
+  "oblivion-5-1": {
+    "page": 107,
+    "description": "Entre numa sombra que o cubra e saia em outra à vista, inclusive por percepção mística. Se receber uma Mácula pelo uso, seu passageiro também recebe.",
+    "cost": "1 checagem de Sangue · um turno",
+    "previous": "Passo das Sombras"
+  },
+  "oblivion-5-2": {
+    "page": 108,
+    "description": "Faça uma condição grave antiga retornar a um mortal conhecido. Um carniçal perde a vitae e a proteção contra envelhecimento. Não afeta vampiros. Falha total impede repetir contra esse alvo.",
+    "cost": "2 checagens · duração da condição",
+    "previous": "Destino Cumprido"
+  },
+  "oblivion-5-3": {
+    "page": 108,
+    "description": "Torne-se sombra plana capaz de percorrer superfícies e vãos. Envolver alguém aplica efeitos de Mortalha Estígia. Dano físico comum não o atinge. Fogo e sol continuam perigosos.",
+    "cost": "2 checagens · uma cena",
+    "roll": "Um turno inteiro"
+  },
+  "obfuscate-1-1": {
+    "page": 63,
+    "description": "Fique imóvel, quieto e com alguma cobertura. Mover-se ou ser detectado interrompe o efeito.",
+    "cost": "Grátis · uma cena",
+    "roll": "Automático com cobertura"
+  },
+  "obfuscate-1-2": {
+    "page": 63,
+    "description": "Abafe passos, roupas e pequenos sons pessoais. Uma porta batendo ou um objeto derrubado ainda faz barulho. O efeito é sobre ouvintes.",
+    "cost": "Grátis · uma cena",
+    "roll": "Automático"
+  },
+  "obfuscate-2-1": {
+    "page": 64,
+    "description": "Circule sem ser notado se mantiver discrição, sem odores fortes nem sons acima de um sussurro. Ativar sob observação direta requer Desaparecer.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Normalmente automático"
+  },
+  "obfuscate-2-2": {
+    "page": 64,
+    "description": "Crie uma impressão falsa em um sentido. Despreparados perdem 2 dados na próxima ação. Quem não resiste perde a próxima ação ativa, preservando defesa com penalidade. Só uma vez por alvo por conflito. Não fica gravada.",
+    "cost": "1 checagem de Sangue · um turno"
+  },
+  "obfuscate-3-1": {
+    "page": 65,
+    "description": "Sua Ofuscação também afeta quem observa imagens ao vivo. Em registros vistos depois, identificar você fica três pontos mais difícil. Ganhe três dados nos testes pertinentes contra observação automática.",
+    "cost": "Sem custo extra · como o poder",
+    "roll": "Modifica a Ofuscação em uso"
+  },
+  "obfuscate-3-2": {
+    "page": 66,
+    "description": "Pareça um estranho comum compatível com o local, de porte semelhante. Pode conversar e circular. A máscara não cria documentos nem imita uma pessoa específica.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Automático"
+  },
+  "obfuscate-3-3": {
+    "page": 65,
+    "description": "Crie uma ilusão que envolve vários sentidos. A dificuldade é um mais o número de sentidos. Some um para o tamanho de um cômodo ou dois para uma casa. A ilusão não fere nem esconde objetos. Tocá-la a desfaz. Para duvidar, use Inteligência + Percepção contra Manipulação + Presença.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Manipulação + Ofuscação. Uma imagem pequena com som tem dificuldade 3."
+  },
+  "obfuscate-3-4": {
+    "page": 66,
+    "description": "Pelo olhar, impeça a vítima de achar a saída do prédio. Pague 3 checagens para um cômodo ou área externa densa. Seres sobrenaturais tentam Determinação + Percepção por cena contra os sucessos originais. Perigo encerra, salvo Decreto Terminal.",
+    "cost": "1 ou 3 checagens · uma noite"
+  },
+  "obfuscate-3-5": {
+    "page": 67,
+    "description": "Apresente emoções, ideias ou até uma personalidade falsa. A margem aumenta a dificuldade de ler você por meios sobrenaturais. Quem atingir apenas a dificuldade original enxerga a versão inventada.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Inteligência + Ofuscação, dificuldade 1 a dificuldade 3 ou mais"
+  },
+  "obfuscate-4-1": {
+    "page": 67,
+    "description": "Ative Manto de Sombras ou Passagem Invisível à vista de alguém. A vitória confunde a memória mortal e um crítico apaga sua presença. Vampiros ainda lembram do que viram.",
+    "cost": "Custo do poder · uma vez por cena"
+  },
+  "obfuscate-4-2": {
+    "page": 68,
+    "description": "Toque um objeto imóvel para que observadores externos o ignorem, inclusive o conteúdo. Tamanho e posição definem a Dificuldade. Limite aproximado de uma casa de dois andares.",
+    "cost": "1 checagem de Sangue · 1 noite + margem",
+    "roll": "Inteligência + Ofuscação, dificuldade 2 a dificuldade 6"
+  },
+  "obfuscate-5-1": {
+    "page": 68,
+    "description": "Estude um rosto por 5 minutos e a voz e os gestos por mais 10. Para atuar, use Manipulação + Performance. Um crítico dispensa esse segundo teste. Copia aparência humana.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Raciocínio + Ofuscação, dificuldade 4 em segredo"
+  },
+  "obfuscate-5-2": {
+    "page": 69,
+    "description": "Estenda o efeito a voluntários em número igual ao Raciocínio, mais um por checagem extra. Se um aliado se revelar, os demais continuam ocultos. Se o usuário se revelar, todos aparecem.",
+    "cost": "+1 checagem de Sangue ou mais · como o poder",
+    "roll": "Use a Ofuscação do usuário"
+  },
+  "potence-1-1": {
+    "page": 71,
+    "description": "Ataques desarmados podem causar dano agravado a mortais. Ignore um nível de armadura por ponto de Potência.",
+    "cost": "Grátis · passivo",
+    "roll": "Briga normal"
+  },
+  "potence-1-2": {
+    "page": 71,
+    "description": "Salte sem impulso até 3 m na vertical ou 5 m na horizontal por ponto de Potência. Com Potência 2, são 6 m ou 10 m.",
+    "cost": "Grátis · passivo",
+    "roll": "Automático"
+  },
+  "potence-2-1": {
+    "page": 72,
+    "description": "Some Potência ao dano desarmado e aos feitos de Força. Com Armas Brancas, some metade ao dano, arredondando para cima.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Modifica dano e feitos de Força"
+  },
+  "potence-2-2": {
+    "page": 72,
+    "description": "Mantenha algo seguro mesmo sob forte oposição. Em um agarrão, o bônus vale para manter a pegada depois de estabelecê-la.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Some sucessos iguais à Potência",
+    "previous": "Garra Implacável"
+  },
+  "potence-3-1": {
+    "page": 73,
+    "description": "Após uma mordida bem-sucedida em conflito, faça imediatamente uma ação de alimentação por nível de Potência. Contra vampiros use metade, arredondada para baixo. Cada Fome saciada causa um dano adicional, agravado em mortais ou superficial em vampiros. Pode deixar Máculas.",
+    "cost": "Grátis · alimentação",
+    "roll": "Após mordida bem-sucedida"
+  },
+  "potence-3-2": {
+    "page": 73,
+    "description": "Some Potência ao provocar violência em indivíduos ou multidões. Vencer a disputa contra um vampiro obriga-o a testar frenesi de fúria em dificuldade 3.",
+    "cost": "1 checagem de Sangue · uma cena"
+  },
+  "potence-3-3": {
+    "page": 74,
+    "description": "Escale paredes não metálicas e fique suspenso até no teto. O apoio deixa marcas. Certos metais macios ficam a critério do Narrador.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Automático em superfície adequada"
+  },
+  "potence-3-4": {
+    "page": 74,
+    "description": "Conte Potência duas vezes ao danificar um objeto inanimado estático. O tempo de preparação inviabiliza a aplicação em combate.",
+    "cost": "Sem custo extra · como Poderio",
+    "roll": "Feito de Força com Poderio"
+  },
+  "potence-4-1": {
+    "page": 75,
+    "description": "Empreste metade da Potência, arredondada para baixo, com seus poderes sem amálgama até esse nível. Beber envolve risco de Laço. Em vampiros termina na próxima alimentação ou em Fome 5.",
+    "cost": "1 checagem de Sangue · uma noite ou até nova alimentação/Fome 5",
+    "roll": "Ingestão direta"
+  },
+  "potence-4-2": {
+    "page": 75,
+    "description": "Ao terminar o Salto, afete quem estiver a até 3 m. A margem causa dano superficial. Sofrer 3 ou mais níveis ou ter falha total na defesa derruba o alvo.",
+    "cost": "1 checagem de Sangue · instantâneo",
+    "previous": "Queda Esmagadora"
+  },
+  "potence-5-1": {
+    "page": 76,
+    "description": "Os golpes desarmados podem causar dano agravado a mortais e criaturas sobrenaturais, inclusive vampiros.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Briga normal"
+  },
+  "potence-5-2": {
+    "page": 77,
+    "description": "Provoque uma onda de choque em até 5 m. Crítico evita o efeito, vitória comum custa a ação e falha também derruba. Aliados preparados podem melhorar um grau de resultado.",
+    "cost": "2 checagens · uma vez por cena",
+    "roll": "Afetados usam Destreza + Atletismo, dificuldade 3"
+  },
+  "potence-5-3": {
+    "page": 76,
+    "description": "Uma vez por turno, faça um ataque desarmado ou feito de força com movimento mínimo. Não faça outro ataque no turno. Com mobilidade limitada, o feito pode receber +4 dados ou mais.",
+    "cost": "Grátis · passivo",
+    "roll": "Ação menor de 2 dados"
+  },
+  "presence-1-1": {
+    "page": 79,
+    "description": "Afaste pessoas pela ameaça que transmite. Para atacá-lo, o oponente precisa de Determinação + Autocontrole em dificuldade 2. Incompatível com Fascínio simultâneo.",
+    "cost": "Grátis · uma cena",
+    "roll": "Some Presença à Intimidação"
+  },
+  "presence-1-2": {
+    "page": 79,
+    "description": "Some Presença a Persuasão, Performance e outros testes autorizados. Se perceber e resistir, o alvo ignora o efeito pela cena ou pela noite em crítico. As opiniões anteriores voltam ao fim.",
+    "cost": "Grátis · uma cena"
+  },
+  "presence-1-3": {
+    "page": 80,
+    "description": "Paralise uma pessoa pelo olhar. Ela pode falar baixo. Dano ou deslocamento forçado encerra o efeito. Após o primeiro turno, um vampiro pode gastar 1 ponto de Força de Vontade para escapar.",
+    "cost": "Grátis · até romper o olhar ou fim da cena"
+  },
+  "presence-2-1": {
+    "page": 80,
+    "description": "A vítima ganha metade de Presença, para cima, em um Atributo Social por uma noite. Depois sofre penalidade equivalente por abstinência em ações alheias ao novo Beijo. Pode gastar Força de Vontade para ignorá-la por uma cena.",
+    "cost": "Grátis · uma noites iguais à Presença",
+    "roll": "Ao saciar pelo menos 1 Fome"
+  },
+  "presence-2-2": {
+    "page": 81,
+    "description": "Use Fascínio, Amedrontar, Olhar Aterrorizante, Transe ou Majestade apenas pela voz natural, mesmo fora da vista do alvo. Gravações e transmissão eletrônica não carregam o efeito.",
+    "cost": "Sem custo extra · como o poder",
+    "roll": "Teste do poder transmitido",
+    "previous": "Melpomineia"
+  },
+  "presence-3-1": {
+    "page": 81,
+    "description": "Revele a Besta. Uma vitória aterroriza mortais e limita vampiros à autodefesa, salvo gasto de Força de Vontade igual à margem, mínimo 1. Em crítico, o vampiro também testa frenesi de terror em dificuldade 3.",
+    "cost": "1 checagem de Sangue · um turno"
+  },
+  "presence-3-2": {
+    "page": 82,
+    "description": "Encante uma pessoa e some Presença às paradas sociais contra ela. Pedidos nocivos ou contrários a Princípios ameaçam o efeito. Falhar na renovação dá imunidade pelo resto da noite.",
+    "cost": "1 checagem de Sangue · 1 hora + margem em horas"
+  },
+  "presence-3-3": {
+    "page": 82,
+    "description": "Faça sua voz soar de um ponto à vista ou permanecer ali. Serve para transmitir outros efeitos vocais compatíveis, com os testes e custos próprios.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Automático, outros poderes rolam normalmente"
+  },
+  "presence-4-1": {
+    "page": 83,
+    "description": "Concentre-se 5 minutos em quem bebeu seu Sangue ou sofreu seu Fascínio, Transe ou Majestade. O chamado informa identidade e localização. Só o crítico obriga a vir prontamente, salvo perigo imediato.",
+    "cost": "1 checagem de Sangue · uma noite"
+  },
+  "presence-4-2": {
+    "page": 84,
+    "description": "Sua voz natural substitui o contato visual em Dominação. O alvo ainda precisa ouvi-lo. Não funciona por meios eletrônicos.",
+    "cost": "Sem custo extra · passivo",
+    "roll": "Teste normal de Dominação"
+  },
+  "presence-4-3": {
+    "page": 83,
+    "description": "De dentro do local, projete Fascínio, Amedrontar ou Majestade sobre quem o vê ou está nele. A reação se volta ao lugar até que o observador veja você.",
+    "cost": "Sem custo extra · como o poder",
+    "roll": "Resistência normal do poder"
+  },
+  "presence-5-1": {
+    "page": 84,
+    "description": "Projete Fascínio, Amedrontar ou Transe em transmissão ao vivo ou telefone. Para Transe, nomeie uma só pessoa claramente. Gravações perdem o efeito.",
+    "cost": "+1 checagem de Sangue · como o poder",
+    "roll": "Teste do poder transmitido"
+  },
+  "presence-5-2": {
+    "page": 85,
+    "description": "Sua presença impõe reverência. Para agir contra você, a pessoa precisa vencer a disputa, exceto para se proteger. Se vencer, fica livre por um turno mais um por ponto de margem. Com uma vitória crítica, fica livre pelo resto da cena.",
+    "cost": "2 checagens · uma cena"
+  },
+  "protean-1-1": {
+    "page": 87,
+    "description": "Veja mesmo na escuridão sobrenatural e ganhe +2 dados de Intimidação contra mortais. Os olhos ganham brilho inumano.",
+    "cost": "Grátis · à vontade",
+    "roll": "Automático"
+  },
+  "protean-1-2": {
+    "page": 87,
+    "description": "Reduza a massa para evitar dano de quedas, colisões ou arremesso. Se preparado, dispense o teste. A força diminui proporcionalmente, sem aumentar a distância dos saltos.",
+    "cost": "Grátis · à vontade",
+    "roll": "Raciocínio + Sobrevivência, dificuldade 3 se por reflexo"
+  },
+  "protean-2-1": {
+    "page": 88,
+    "description": "Transforme garras ou presas. Garras recebem +2 de dano. Mordidas dispensam a penalidade de ataque localizado e mantêm 2 danos agravados. O dano superficial dessas armas naturais não é dividido pela metade.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Briga normal"
+  },
+  "protean-2-2": {
+    "page": 88,
+    "description": "Cada sucesso permite uma alteração em você. O limite de alterações ativas é seu nível de Proteanismo. Cada uma custa um ponto de Força, Destreza ou Vigor, sem reduzir o valor abaixo de um. Você pode redistribuir o ponto, ganhar armadura ou mudar o rosto.",
+    "cost": "1 checagem de Sangue · permanente até reverter",
+    "roll": "Determinação + Proteanismo, um turno"
+  },
+  "protean-3-1": {
+    "page": 89,
+    "description": "Em um turno, funda-se com solo natural, grama ou rocha. Asfalto e concreto impedem o uso. Perceba o entorno fora do sono diurno e deixe objetos carregados para trás.",
+    "cost": "1 checagem de Sangue · um dia ou mais",
+    "roll": "Automático"
+  },
+  "protean-3-2": {
+    "page": 90,
+    "description": "Assuma uma espécie definida, de massa parecida. Use características físicas, sentidos, aptidões e limitações do animal. O Narrador decide quais Disciplinas ainda cabem nessa forma.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Um turno inteiro"
+  },
+  "protean-3-3": {
+    "page": 89,
+    "description": "Aplique Vicissitude a outra pessoa voluntária ou imobilizada, com uma cena de trabalho. Se resistir, use a margem. O teto é o maior Proteanismo envolvido entre os modeladores. Mortais precisam de cirurgia para reverter.",
+    "cost": "1 checagem de Sangue · permanente até reverter",
+    "previous": "Escultura de Carne"
+  },
+  "protean-4-1": {
+    "page": 91,
+    "description": "Escolha uma segunda forma animal, agora com massa diferente, como um morcego. Aplique as demais regras de Mudança de Forma.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Como Mudança de Forma"
+  },
+  "protean-4-2": {
+    "page": 90,
+    "description": "Aplique mudanças temporárias gratuitas iguais a Proteanismo para redistribuição física, armas e armadura. Falar torna-se impossível. Todo crítico vira bestial e resistir ao frenesi tem Dificuldade +2.",
+    "cost": "1 checagem de Sangue · uma cena",
+    "roll": "Um turno de transformação, só defesa"
+  },
+  "protean-5-1": {
+    "page": 91,
+    "description": "Seu coração muda de posição. Estacá-lo fora de combate tem Dificuldade +3 e em combate exige crítico. Para se libertar, pague 1 checagem e tente uma vez por hora, exceto com Fome 5.",
+    "cost": "Grátis · passivo",
+    "roll": "Força + Determinação, dificuldade 5 para se libertar"
+  },
+  "protean-5-2": {
+    "page": 92,
+    "description": "Transforme-se em névoa em três turnos. Cada checagem extra encurta o processo em um turno. Você passa por frestas à velocidade de caminhada. Sem fala ou contato visual, ainda corre perigo diante do sol, fogo e ataques sobrenaturais imateriais.",
+    "cost": "1 a 3 checagens · uma cena",
+    "roll": "Automático, 3 a 1 turnos"
+  },
+  "protean-5-3": {
+    "page": 92,
+    "description": "Funda-se até com estruturas artificiais e perceba eventos pelos animais em cerca de 1 km. Para sair antes do próximo anoitecer, Determinação + Proteanismo dificuldade 4. Pode levar uma hora, ou ser instantâneo em crítico.",
+    "cost": "2 checagens · um dia ou mais",
+    "roll": "Raciocínio + Animalismo para eventos ocultos",
+    "previous": "União com a Terra"
+  },
+  "false_life": {
+    "page": 110,
+    "description": "Anime corpos preparados até o limite de Oblívio, dobrado em crítico. Cumprem uma tarefa simples e param ao concluí-la ou ao serem destruídos. Continuam se decompondo.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Determinação + Oblívio, dificuldade 2"
+  },
+  "summon": {
+    "page": 110,
+    "description": "Chame a aparição ligada ao grilhão se o Véu permitir. Ela parte no fim da cena, salvo se for compelida ou vinculada. O grilhão deve ficar no local. Conseguir que a aparição venha não garante que obedeça.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Determinação + Oblívio, dificuldade 2"
+  },
+  "insect": {
+    "page": 116,
+    "description": "Com o reagente de aranha, percorra paredes e tetos usando mãos e pés à metade da velocidade. Dura uma cena ou a noite em crítico.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Inteligência + Feitiçaria de Sangue, dificuldade 2"
+  },
+  "path": {
+    "page": 117,
+    "description": "Uma amostra de vitae revela nome, geração e senhor do vampiro. Um crítico também identifica Laços de Sangue ativos nos dois sentidos.",
+    "cost": "1 checagem de Sangue · cerca de uma hora",
+    "roll": "Ritual com dificuldade 2"
+  },
+  "stone": {
+    "page": 117,
+    "description": "Sinta a direção e a distância da pedra por uma semana ou até ser destruída. Mantenha simultaneamente um número de pedras igual à Determinação.",
+    "cost": "1 checagem de Sangue · preparação em três noites",
+    "roll": "Ritual com dificuldade 2 ao final"
+  },
+  "wake": {
+    "page": 118,
+    "description": "Proteja o local de sono antes do amanhecer. Acorde diante de ameaça real, sem as penalidades do dia pela cena. Um crítico prolonga o benefício até a aurora seguinte.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Ritual com dificuldade 2 quando surgir perigo"
+  },
+  "ward": {
+    "page": 118,
+    "description": "O símbolo pune o contato voluntário de um carniçal com o objeto. O encantamento permanece até o objeto ser quebrado ou destruído. Vitória causa um dano agravado. Com crítico, causa três.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Ritual com dificuldade 2 no primeiro contato voluntário"
+  },
+  "douse": {
+    "page": 116,
+    "description": "Um símbolo sagrado exposto à chama concede +2 dados contra frenesi de terror pela noite. Um crítico dispensa esses testes.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Inteligência + Feitiçaria de Sangue, dificuldade 2"
+  },
+  "seal": {
+    "page": 119,
+    "description": "Torne permanente uma tatuagem, cicatriz ou modificação no corpo vampírico. A alteração passa a sobreviver ao sono diurno. O processo causa 1 dano superficial.",
+    "cost": "1 checagem de Sangue · preparo de 5 min",
+    "roll": "Inteligência + Feitiçaria de Sangue, dificuldade 2"
+  },
+  "consensualist": {
+    "page": 15,
+    "description": "Você bebe de pessoas que aceitam doar. Uma recusa encerra a proposta. Revelar sua natureza para explicar o pedido pode expor a Máscara.",
+    "hunt": "Manipulação + Persuasão"
+  },
+  "farmer": {
+    "page": 16,
+    "description": "Você se alimenta de animais. Sua sobrevivência pode custar a vida deles. Ventrue e vampiros com Potência de Sangue 3 ou maior não podem adotar este tipo.",
+    "hunt": "Autocontrole + Empatia com Animais"
+  },
+  "osiris": {
+    "page": 17,
+    "description": "Você se alimenta de fãs, discípulos ou fiéis. O mesmo prestígio que aproxima seguidores também cria rivais. Quem estranharia ver sempre os mesmos rostos pálidos depois do espetáculo?",
+    "hunt": "Manipulação + Subterfúgio ou Intimidação + Fama"
+  },
+  "bagger": {
+    "page": 18,
+    "description": "Você obtém bolsas de sangue por compra ou contatos. Esôfago de Ferro permite aproveitar sangue processado. Sem fornecedores, a rotina desmorona. Este tipo é incompatível com Ventrue.",
+    "hunt": "Inteligência + Manha"
+  },
+  "sandman": {
+    "page": 18,
+    "description": "Você procura pessoas adormecidas e tenta sair sem acordá-las. Quando alguém desperta, a cena muda. O sono por si só não apaga o que a vítima viu.",
+    "hunt": "Destreza + Furtividade",
+    "term": "Sandman"
+  },
+  "blood_leech": {
+    "page": 19,
+    "description": "Você bebe de vampiros e evita mortais. Cada encontro pode criar uma dívida ou aprofundar um Laço de Sangue. Beber vitae por si só não é diablerie.",
+    "hunt": "Manipulação + Subterfúgio"
+  },
+  "scene_queen": {
+    "page": 20,
+    "description": "Você usa seu prestígio em uma subcultura para se alimentar. Uma reputação construída ao longo de anos pode ruir quando as pessoas começam a comparar histórias.",
+    "hunt": "Manipulação + Persuasão",
+    "term": "Scene Queen"
+  },
+  "siren": {
+    "page": 20,
+    "description": "Você usa intimidade e sedução para se alimentar. Quem esperava um reencontro pode se transformar em rival. Combine os limites da cena com os jogadores.",
+    "hunt": "Carisma + Subterfúgio"
+  },
+  "cleaver": {
+    "page": 21,
+    "description": "Você bebe em segredo de familiares ou pessoas próximas. Essas pessoas formam seu Rebanho, um grupo que pode alimentar você regularmente. Quem percebe o padrão coloca todos em risco.",
+    "hunt": "Manipulação + Subterfúgio"
+  },
+  "alleycat": {
+    "page": 21,
+    "description": "Você domina a presa pela força. Ainda precisa lidar com os ferimentos e as testemunhas. Para encontrar um criminoso, pode usar Raciocínio + Manha.",
+    "hunt": "Força + Briga"
+  },
+  "extortionist": {
+    "page": 15,
+    "description": "Você exige sangue em troca de proteção ou de outro serviço. Quem aceita por medo pode ser a primeira pessoa a denunciar o acordo.",
+    "hunt": "Força + Intimidação ou Manipulação + Intimidação"
+  },
+  "graverobber": {
+    "page": 19,
+    "description": "Você procura corpos recentes ou se aproxima de pessoas de luto. Um cadáver frio e intacto pode saciar até três pontos, com as restrições de sangue ensacado. Entre os vivos, seu jeito inquietante pode afastar doadores.",
+    "hunt": "Determinação + Medicina (corpos) ou Manipulação + Sagacidade (vivos)"
+  },
+  "grim_reaper": {
+    "page": 14,
+    "description": "Você se alimenta de pessoas perto da morte e exclui mortais saudáveis. Seus contatos na área médica ajudam a encontrar companhia. Até uma pequena alimentação pode decidir o fim de alguém.",
+    "hunt": "Inteligência + Percepção ou Inteligência + Medicina"
+  },
+  "montero": {
+    "page": 16,
+    "description": "Seus auxiliares escolhem a presa e a levam até você. Eles conhecem seus hábitos e podem improvisar mal se o plano mudar. O teste depende de você estar planejando ou aguardando.",
+    "hunt": "Inteligência + Furtividade (plano) ou Determinação + Furtividade (espera)"
+  },
+  "pursuer": {
+    "page": 17,
+    "description": "Você estuda a rotina de alguém até surgir uma oportunidade. Seu faro para o sangue ajuda a reconhecer a presa. O tempo investido pode virar obsessão.",
+    "hunt": "Inteligência + Investigação (perfil) ou Vigor + Furtividade (seguir)"
+  },
+  "trapdoor": {
+    "page": 14,
+    "description": "Você atrai a presa ao próprio território. Um convidado curioso pode achar a porta que deveria ficar fechada. Para se orientar no seu labirinto, some Refúgio a Raciocínio + Percepção.",
+    "hunt": "Carisma + Furtividade (convidados) ou Destreza + Furtividade (intrusos)"
+  },
+  "animalism": {
+    "page": 22,
+    "description": "Comunique-se com animais, perceba a Besta e aprenda a influenciar seus instintos."
+  },
+  "auspex": {
+    "page": 30,
+    "description": "Aguce os sentidos, perceba presenças ocultas e leia emoções na aura de alguém."
+  },
+  "celerity": {
+    "page": 38,
+    "description": "Mova-se em um instante, reaja ao perigo e execute tarefas em velocidade sobrenatural."
+  },
+  "dominate": {
+    "page": 46,
+    "description": "Use o olhar e a voz para dar ordens ou alterar as lembranças de alguém."
+  },
+  "fortitude": {
+    "page": 54,
+    "description": "Resista a ferimentos e proteja a mente de influências externas."
+  },
+  "obfuscate": {
+    "page": 62,
+    "description": "Desvie a atenção das testemunhas, esconda seus passos ou assuma um rosto comum."
+  },
+  "potence": {
+    "page": 70,
+    "description": "Canalize força sobrenatural para saltar, imobilizar um alvo ou romper obstáculos."
+  },
+  "presence": {
+    "page": 78,
+    "description": "Desperte fascínio, medo ou devoção. A emoção muda, mas a pessoa ainda decide como agir."
+  },
+  "protean": {
+    "page": 86,
+    "description": "Transforme o próprio corpo, assuma formas animais ou encontre abrigo na terra."
+  },
+  "blood_sorcery": {
+    "page": 93,
+    "description": "Investigue o sangue, manipule a vitae e prepare rituais com ingredientes específicos."
+  },
+  "oblivion": {
+    "page": 99,
+    "description": "Manipule sombras, perceba aparições e interaja com os mortos por meio de cerimônias."
+  }
+}

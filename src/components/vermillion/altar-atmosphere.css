@@ -66,6 +66,12 @@
   opacity: 0.36;
 }
 @media (max-width: 760px) {
+  .altar-mist > span::before {
+    background-image: var(--mobile-mist);
+  }
+  .altar-mist > span::after {
+    background-image: var(--mobile-veil);
+  }
   .altar-mist {
     opacity: 0.68;
   }

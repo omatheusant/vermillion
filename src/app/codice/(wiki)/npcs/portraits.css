@@ -225,6 +225,7 @@
 .npc-se { right: -1.2%; bottom: -.8%; transform: rotate(180deg); }
 @media (prefers-reduced-motion: no-preference) {
   .npc-edge::before { animation: npc-glint 13s ease-in-out infinite alternate; }
+  .npc-art:not([data-in-view]) .npc-edge::before { animation-play-state: paused; }
   .npc-edge-left::before, .npc-edge-right::before { animation-name: npc-glint-side; }
   .npc-edge-right::before { animation-delay: -2s; }
 }

@@ -75,7 +75,9 @@ export function WizardStepReview({
               <ul className="mt-3 space-y-1.5 text-sm text-ink-muted">
                 {issues.map((issue, i) => (
                   <li key={i}>
-                    Etapa {issue.step}: {issue.message}
+                    <button type="button" className="text-left underline underline-offset-4" onClick={() => router.push(`/app/personagens/${characterId}/editar/${issue.step}`)}>
+                      Etapa {issue.step} · {issue.message}
+                    </button>
                   </li>
                 ))}
               </ul>

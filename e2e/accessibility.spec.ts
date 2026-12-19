@@ -25,6 +25,7 @@ async function assertNoViolations(page: Page, testInfo: TestInfo) {
 
 test.describe("Acessibilidade (WCAG 2.1 AA)", () => {
   let player: E2eUser;
+  let draftOwner: E2eUser;
   let narrator: E2eUser;
   let slug: string;
   let publishedCharacterId: string;
@@ -43,7 +44,10 @@ test.describe("Acessibilidade (WCAG 2.1 AA)", () => {
     publishedCharacterId = seeded.characterId;
     slug = seeded.slug;
 
-    const { data: draft, error } = await playerClient.rpc("create_character_draft", {
+    // A ficha publicada já ocupa o único slot inicial do primeiro jogador.
+    draftOwner = await createE2eUser("e2e-a11y-draft");
+    const draftClient = await signInClient(draftOwner);
+    const { data: draft, error } = await draftClient.rpc("create_character_draft", {
       p_chronicle_id: chronicleId,
       p_name: "Rascunho para auditoria",
     });
@@ -52,7 +56,7 @@ test.describe("Acessibilidade (WCAG 2.1 AA)", () => {
   });
 
   test.afterAll(async () => {
-    await Promise.all([deleteE2eUser(player.id), deleteE2eUser(narrator.id)]);
+    await Promise.all([player, narrator, draftOwner].filter(Boolean).map((user) => deleteE2eUser(user.id)));
   });
 
   test("landing", async ({ page }, testInfo) => {
@@ -103,7 +107,7 @@ test.describe("Acessibilidade (WCAG 2.1 AA)", () => {
   });
 
   test("etapa 1 do wizard (Identidade)", async ({ page }, testInfo) => {
-    await loginAs(page, player);
+    await loginAs(page, draftOwner);
     await page.goto(`/app/personagens/${draftCharacterId}/editar/1`);
     await assertNoViolations(page, testInfo);
   });

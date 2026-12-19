@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ClanSelector, type ClanOption, type LineageChoice } from "@/components/vermillion/clan-selector";
-import { VelvetCard } from "@/components/vermillion/velvet-card";
+import { calendar } from "@/domain/v5/creation";
+import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
 import { saveLineageStepAction, type Sect } from "@/lib/wizard-actions";
@@ -19,44 +20,41 @@ export function WizardStepLineage({
   characterId,
   initialVersion,
   clans,
-  hasSavedDisciplines,
+  savedIds, settings,
   initial,
 }: {
   characterId: string;
   initialVersion: number;
   clans: ClanOption[];
-  hasSavedDisciplines: boolean;
+  savedIds: string[];
+  settings: { reference: string; sabbat: boolean; sects: string[] | null };
   initial: {
     lineage: LineageChoice | null;
     sireName: string;
     embraceDate: string;
+    birth: string;
+    declared: string;
     sect: Sect | null;
   };
 }) {
   const [version, setVersion] = useState(initialVersion);
-  // Sem linhagem salva, o primeiro clã do carrossel já vem escolhido —
-  // ninguém avança a etapa sem clã (o destaque é sempre a escolha).
-  const [lineage, setLineage] = useState<LineageChoice | null>(
-    initial.lineage ?? (clans[0] ? { lineage: "clan", clanId: clans[0].id } : { lineage: "caitiff" })
-  );
+  const [lineage, setLineage] = useState(initial.lineage);
+  const [birth, setBirth] = useState(initial.birth);
+  const [declared, setDeclared] = useState(initial.declared);
   const [sireName, setSireName] = useState(initial.sireName);
   const [embraceDate, setEmbraceDate] = useState(initial.embraceDate);
   const [sect, setSect] = useState<Sect | null>(initial.sect);
-  const [confirmedChange, setConfirmedChange] = useState(false);
-
-  // Trocar de linhagem apaga as Disciplinas já salvas: em vez de perguntar a
-  // cada página do carrossel, o aviso fica visível enquanto a escolha
-  // difere da salva, e Continuar só libera com a confirmação marcada.
-  const changesSavedLineage =
-    initial.lineage !== null &&
-    lineage !== null &&
-    (initial.lineage.lineage !== lineage.lineage ||
-      (initial.lineage.lineage === "clan" && lineage.lineage === "clan" && initial.lineage.clanId !== lineage.clanId));
-  const needsConfirmation = hasSavedDisciplines && changesSavedLineage;
-
+  const { age, error } = calendar(birth, embraceDate, declared, settings.reference);
   function handleLineageChange(choice: LineageChoice) {
+    const allowed = choice.lineage === "clan" ? clans.find(c => c.id === choice.clanId)?.disciplines ?? [] : [];
+    const lost = savedIds.filter(id => choice.lineage === "thin_blood" || id === "thin_blood_alchemy" ||
+      (choice.lineage === "clan" && !allowed.includes(id)));
+    if (lineage && !window.confirm([
+      lost.length ? "Saem da distribuição inicial: " + lost.map(id => DISCIPLINE_LABELS[id]).join(", ") + "." : "",
+      "Confira poderes, predador e restrições da nova linhagem na etapa 5. Textos e XP são preservados.",
+      "Confirmar troca?",
+    ].filter(Boolean).join(" "))) return;
     setLineage(choice);
-    setConfirmedChange(false);
   }
 
   return (
@@ -73,24 +71,13 @@ export function WizardStepLineage({
           </div>
 
           <ClanSelector clans={clans} value={lineage} onChange={handleLineageChange} />
+          {lineage?.lineage === "clan" && lineage.clanId === "tzimisce" && (
+            <p className="mt-3 text-sm text-ink-muted">
+              Na V5, Vicissitude é um poder de Proteanismo (Metamorfose). Para aprendê-lo, você precisa
+              de Metamorfose 2 e Dominação 2.
+            </p>
+          )}
 
-          {needsConfirmation ? (
-            <VelvetCard className="border-accent-crimson-bright/50">
-              <p className="text-sm text-foreground">
-                Este não é o clã salvo. Trocar de linhagem/clã apaga as Disciplinas já escolhidas na Etapa 5 — sua
-                história e textos livres continuam intactos.
-              </p>
-              <label className="mt-3 flex items-center gap-2.5 text-sm text-foreground">
-                <input
-                  type="checkbox"
-                  checked={confirmedChange}
-                  onChange={(e) => setConfirmedChange(e.target.checked)}
-                  className="size-4 accent-[var(--accent-crimson-deep)]"
-                />
-                Confirmo a troca de clã
-              </label>
-            </VelvetCard>
-          ) : null}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -106,11 +93,17 @@ export function WizardStepLineage({
               >
                 <option value="">Sem filiação</option>
                 {SECTS.map((s) => (
-                  <option key={s.value} value={s.value}>
+                  <option key={s.value} value={s.value} disabled={
+                    (s.value === "sabbat" && !settings.sabbat) || Boolean(settings.sects && !settings.sects.includes(s.value))
+                  }>
                     {s.label}
                   </option>
                 ))}
               </select>
+              {!settings.sabbat && <p className="text-sm text-ink-muted">Sabá restrito à autorização da narração da crônica.</p>}
+            </FormField>
+            <FormField label="Data de nascimento" htmlFor="birth">
+              <input type="date" id="birth" value={birth} onChange={e => setBirth(e.target.value)} className={fieldInputClassName} />
             </FormField>
             <FormField label="Data do Abraço" htmlFor="embraceDate">
               <input
@@ -120,6 +113,12 @@ export function WizardStepLineage({
                 onChange={(e) => setEmbraceDate(e.target.value)}
                 className={fieldInputClassName}
               />
+            </FormField>
+            <FormField label="Idade ao ser Abraçado" htmlFor="declared">
+              <input id="declared" type="number" min={0} placeholder={age === null ? "Desconhecida" : String(age)}
+                value={declared} onChange={e => setDeclared(e.target.value)} className={fieldInputClassName} />
+              <p aria-live="polite" className="text-sm text-ink-muted">{age === null ? "Idade declarada opcional" : "Pelas datas · " + age + " anos completos"}</p>
+              {error && <p role="alert" className="text-sm text-accent-crimson-bright">{error}</p>}
             </FormField>
           </div>
 
@@ -134,13 +133,14 @@ export function WizardStepLineage({
           </FormField>
         </div>
       }
-      canContinue={lineage !== null && (!needsConfirmation || confirmedChange)}
+      canContinue={lineage !== null && !error}
       onSave={async () => {
         const result = await saveLineageStepAction(characterId, version, {
           lineage: lineage?.lineage ?? "clan",
           clanId: lineage?.lineage === "clan" ? lineage.clanId : null,
           sireName,
           embraceDate: embraceDate || null,
+          birthDate: birth, declared,
           sect,
         });
         if (result.version) setVersion(result.version);

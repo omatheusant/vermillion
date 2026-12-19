@@ -20,6 +20,11 @@ html:has([data-cinema]) {
   background: #000;
   font: 400 1rem/1.4 var(--dashboard-sans), sans-serif;
 }
+/* O diálogo modal fica acima do cursor animado da página. */
+.animated-cursor [data-cinema],
+.animated-cursor [data-cinema] * { cursor: auto !important; }
+.animated-cursor [data-cinema] :is(button, input[type="range"]):enabled,
+.animated-cursor [data-cinema] button:enabled * { cursor: pointer !important; }
 [data-cinema]::backdrop { background: transparent; }
 .cinema-stage {
   position: absolute;

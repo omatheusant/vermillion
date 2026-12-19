@@ -34,10 +34,12 @@ export function PdfReader({
   fileUrl,
   downloadUrl,
   downloadName,
+  initialPage = 1,
 }: {
   fileUrl: string;
   downloadUrl: string;
   downloadName: string;
+  initialPage?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [numPages, setNumPages] = useState(0);
@@ -257,6 +259,7 @@ export function PdfReader({
               onLoadSuccess={(pdf) => {
                 numPagesRef.current = pdf.numPages;
                 setNumPages(pdf.numPages);
+                if (initialPage > 1) goToPage(initialPage);
               }}
               onItemClick={({ pageNumber: targetPage }) => goToPage(targetPage)}
               loading={null}

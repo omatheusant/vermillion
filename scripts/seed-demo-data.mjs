@@ -14,6 +14,7 @@
  *   node scripts/seed-demo-data.mjs
  *   node scripts/seed-demo-data.mjs --clean
  */
+import { fixtureStep, fixtureTraits, fixtureAdvantages } from "./creation-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -165,45 +166,12 @@ async function seedCharacter({ playerClient, narratorClient, chronicleId, name, 
     "save_character_attributes",
   )).version;
 
-  const skills = [
-    { skill_id: "persuasion", value: 3 },
-    { skill_id: "insight", value: 2 },
-    { skill_id: "etiquette", value: 2 },
-    { skill_id: "academics", value: 2 },
-    { skill_id: "investigation", value: 2 },
-    { skill_id: "stealth", value: 2 },
-    { skill_id: "subterfuge", value: 2 },
-    { skill_id: "awareness", value: 2 },
-    { skill_id: "athletics", value: 2 },
-    { skill_id: "brawl", value: 1 },
-    { skill_id: "drive", value: 1 },
-    { skill_id: "firearms", value: 1 },
-    { skill_id: "larceny", value: 1 },
-    { skill_id: "melee", value: 1 },
-    { skill_id: "survival", value: 1 },
-    { skill_id: "craft", value: 1 },
-    { skill_id: "animal_ken", value: 1 },
-    { skill_id: "intimidation", value: 1 },
-    { skill_id: "leadership", value: 1 },
-  ];
-  version = (await rpcStep(
-    playerClient,
-    "save_character_skills",
-    { p_character_id: characterId, p_expected_version: version, p_skill_preset: "generalist", p_skills: skills, p_specializations: [] },
-    "save_character_skills",
-  )).version;
-
-  version = (await rpcStep(
-    playerClient,
-    "save_character_disciplines",
-    { p_character_id: characterId, p_expected_version: version, p_disciplines: disciplines },
-    "save_character_disciplines",
-  )).version;
+  version = await fixtureTraits(adminClient,draft,version,disciplines[0].discipline_id,disciplines[1].discipline_id);
 
   version = (await rpcStep(
     playerClient,
     "save_character_advantages",
-    { p_character_id: characterId, p_expected_version: version, p_merits: [], p_flaws: [] },
+    { p_character_id: characterId, p_expected_version: version, ...fixtureAdvantages },
     "save_character_advantages",
   )).version;
 
@@ -229,19 +197,18 @@ async function seedCharacter({ playerClient, narratorClient, chronicleId, name, 
     "save_character_humanity",
   )).version;
 
-  await rpcStep(
+  version = (await rpcStep(
     playerClient,
     "save_character_story",
     { p_character_id: characterId, p_expected_version: version, p_appearance: "Aparência típica de um personagem de demonstração — ajuste à vontade." },
     "save_character_story",
-  );
+  )).version;
 
   if (targetStatus === "submitted" || targetStatus === "published") {
-    await rpcStep(playerClient, "submit_character_for_review", { p_character_id: characterId }, "submit_character_for_review");
+    await fixtureStep(adminClient,draft,version,9);
   }
   if (targetStatus === "published") {
     await rpcStep(narratorClient, "approve_character", { p_character_id: characterId }, "approve_character");
-    await rpcStep(playerClient, "publish_character", { p_character_id: characterId }, "publish_character");
   }
 
   return characterId;
@@ -289,7 +256,7 @@ async function seed() {
       name: "Jonas Petrov (Demo)",
       lineage: "caitiff",
       clanId: null,
-      sect: "anarch",
+      sect: "independent",
       disciplines: [
         { discipline_id: "fortitude", value: 2, source: "caitiff" },
         { discipline_id: "potence", value: 1, source: "caitiff" },

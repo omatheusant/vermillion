@@ -9,7 +9,7 @@ import type { AdvantagePick, ValidationIssue } from "./types";
 export const MERIT_BUDGET = 7;
 export const FLAW_BUDGET = 2;
 
-export function validateAdvantages(merits: AdvantagePick[], flaws: AdvantagePick[]): ValidationIssue[] {
+export function validateAdvantages(merits: AdvantagePick[], flaws: AdvantagePick[], budget = { merits: MERIT_BUDGET, flaws: FLAW_BUDGET }): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
 
   const meritSpend = merits
@@ -19,19 +19,19 @@ export function validateAdvantages(merits: AdvantagePick[], flaws: AdvantagePick
     .filter((f) => f.source === "base_budget")
     .reduce((sum, f) => sum + f.dots, 0);
 
-  if (meritSpend > MERIT_BUDGET) {
+  if (meritSpend > budget.merits) {
     issues.push({
       step: 6,
       field: "merits",
-      message: `Orçamento de Vantagens excedido: ${meritSpend}/${MERIT_BUDGET} pontos.`,
+      message: `Orçamento de Vantagens excedido: ${meritSpend}/${budget.merits} pontos.`,
     });
   }
 
-  if (flawSpend > FLAW_BUDGET) {
+  if (flawSpend > budget.flaws) {
     issues.push({
       step: 6,
       field: "flaws",
-      message: `Orçamento de Defeitos excedido: ${flawSpend}/${FLAW_BUDGET} pontos.`,
+      message: `Orçamento de Defeitos excedido: ${flawSpend}/${budget.flaws} pontos.`,
     });
   }
 

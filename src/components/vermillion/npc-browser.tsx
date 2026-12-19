@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { NpcCarousel } from "./npc-carousel";
@@ -30,6 +30,19 @@ export function NpcBrowser({
   const groupsPresent = useMemo(() => NPC_GROUP_ORDER.filter((g) => npcs.some((n) => n.group === g)), [npcs]);
 
   const q = query.trim().toLowerCase();
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (council) return;
+    // O recorte do carrossel também conta na interseção, inclusive durante o arraste.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-in-view", entry.isIntersecting);
+      }
+    });
+    list.current?.querySelectorAll(".npc-art").forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [council, npcs, group, q]);
+
   const filtered = npcs.filter(
     (n) =>
       (group === "all" || n.group === group) &&
@@ -41,7 +54,7 @@ export function NpcBrowser({
   );
 
   return (
-    <div>
+    <div ref={list}>
       <div className={council ? "flex flex-col gap-3 lg:flex-row lg:items-center" : "npc-filters"}>
         <label className="relative flex-1 lg:max-w-sm">
           <span className="sr-only">Buscar por nome, cargo ou clã</span>
@@ -108,7 +121,7 @@ export function NpcBrowser({
               </ul>
             </section>
           ) : (
-            <NpcCarousel key={`${g}:${group}:${q}`} group={g} npcs={filtered.filter((npc) => npc.group === g)} hrefBase={hrefBase} />
+            <NpcCarousel key={g} resetKey={`${group}:${q}`} group={g} npcs={filtered.filter((npc) => npc.group === g)} hrefBase={hrefBase} />
           ))}
         </div>
       )}
