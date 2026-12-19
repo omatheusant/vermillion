@@ -1,3 +1,4 @@
+import { advantageName } from "@/domain/v5/advantages-guide";
 import { calendar, readCreation, resolveCreation, specialties, type Specialty } from "@/domain/v5/creation";
 import { normalize, type Points } from "@/domain/v5/predators";
 import { clans } from "@/domain/v5/catalog";
@@ -220,12 +221,12 @@ export async function getSubmissionIssues(supabase: Client, characterId: string)
   for (const item of [...merits, ...flaws]) {
     const ref = catalog.find(r => r.id === item.ref_id);
     if (!ref || item.source !== "base_budget") continue;
-    if (ref.lineage_restriction && ref.lineage_restriction !== character.lineage) add(6,ref.name + " exige outra linhagem.");
-    if (seen.has(ref.id) && !["Maldição Folclórica","Bloqueio Folclórico"].includes(ref.name)) add(6,ref.name + " não pode ser repetido.");
-    if (character.clan_id === "ventrue" && ["Vegano","Gula de Ferro"].includes(ref.name)) add(6,ref.name + " conflita com Ventrue.");
+    if (ref.lineage_restriction && ref.lineage_restriction !== character.lineage) add(6,advantageName(ref.name) + " exige outra linhagem.");
+    if (seen.has(ref.id) && !["Maldição Folclórica","Bloqueio Folclórico"].includes(ref.name)) add(6,advantageName(ref.name) + " não pode ser repetido.");
+    if (character.clan_id === "ventrue" && ["Vegano","Gula de Ferro"].includes(ref.name)) add(6,advantageName(ref.name) + " conflita com Ventrue.");
     seen.add(ref.id);
   }
-  if (result.totals.rebanho && flaws.some(f => f.custom_label === "Predador Óbvio")) add(6,"Predador Óbvio impede manter Rebanho.");
+  if (result.totals.rebanho && flaws.some(f => f.custom_label === "Predador Óbvio")) add(6,"Predador Manifesto impede manter Rebanho.");
   for (const [items, budget, label] of [[merits,settings.budget.merits,"Vantagens"],[flaws,settings.budget.flaws,"Defeitos"]] as const) {
     const spent = items.filter(m => m.source === "base_budget").reduce((sum,m) => sum + m.dots,0);
     if (spent < budget) add(6,label + " · faltam " + (budget-spent) + " pontos.");

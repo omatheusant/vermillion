@@ -59,11 +59,11 @@ export function DotsInput({
       onKeyDown={handleKeyDown}
       className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-sm"
     >
-      <span className="flex w-40 shrink-0 items-center gap-1 text-sm text-foreground">
+      <span className="flex w-40 min-w-0 items-center gap-1 text-sm text-foreground">
         <span className="truncate">{label}</span>
         {labelAddon}
       </span>
-      <div className="flex gap-1">
+      <div className="flex shrink-0 gap-1">
         {Array.from({ length: max }, (_, i) => i + 1).map((dot) => {
           const isBlocked = dot !== value && (blockedValues?.includes(dot) ?? false);
           const isDisabled = disabled || isBlocked;
@@ -86,7 +86,7 @@ export function DotsInput({
           );
         })}
       </div>
-      <span className="w-4 text-right font-badge text-xs text-ink-muted">{value}</span>
+      <span className="w-4 shrink-0 text-right font-badge text-xs text-ink-muted">{value}</span>
     </div>
   );
 }

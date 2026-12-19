@@ -1,6 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { advantageName } from "@/domain/v5/advantages-guide";
+import { normalize } from "@/domain/v5/predators";
+import { GuideLink } from "./guide-reference";
+import { AdvantageReference } from "./advantage-reference";
 import { Plus, X } from "lucide-react";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { Button } from "@/components/ui/button";
@@ -40,6 +44,7 @@ export interface AdvantagePickDraft {
 const REPEATABLE_ADVANTAGE_NAMES = new Set(["Maldição Folclórica", "Bloqueio Folclórico"]);
 
 function dotsLabel(item: AdvantageCatalogItem) {
+  if (item.dots_max === 0) return "Sem custo em pontos";
   if (item.dots_min === item.dots_max) return `${item.dots_min} ponto${item.dots_min === 1 ? "" : "s"}`;
   return `${item.dots_min}–${item.dots_max} pontos`;
 }
@@ -61,6 +66,7 @@ export function WizardStepAdvantages({
   budget: {merits:number;flaws:number};
   bonus: { merits: Record<string,number>; flaws: Record<string,number> };
 }) {
+  const [query, setQuery] = useState("");
   const [version, setVersion] = useState(initialVersion);
   const [merits, setMerits] = useState<AdvantagePickDraft[]>(initialMerits);
   const [flaws, setFlaws] = useState<AdvantagePickDraft[]>(initialFlaws);
@@ -105,7 +111,7 @@ export function WizardStepAdvantages({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   {catalogItem ? (
-                    <p className="font-badge text-xs uppercase tracking-[0.08em] text-foreground">{catalogItem.name}</p>
+                    <p className="font-badge text-xs uppercase tracking-[0.08em] text-foreground">{advantageName(catalogItem.name)}</p>
                   ) : (
                     <input
                       value={item.customLabel}
@@ -116,14 +122,7 @@ export function WizardStepAdvantages({
                       className={`${fieldInputClassName} py-1.5 text-sm`}
                     />
                   )}
-                  {catalogItem?.summary ? (
-                    <p className="mt-1 text-xs text-ink-muted">{catalogItem.summary}</p>
-                  ) : null}
-                  {catalogItem?.source_page ? (
-                    <p className="mt-1 text-[0.7rem] text-ink-muted/70">
-                      Fonte: {catalogItem.source_document ?? SOURCE_DOCUMENT}, p. {catalogItem.source_page}
-                    </p>
-                  ) : null}
+                  {catalogItem && <AdvantageReference name={catalogItem.name} summary={catalogItem.summary} />}
                   {!catalogItem ? (
                     <p className="mt-1 text-[0.7rem] text-accent-crimson-bright/80">
                       Item personalizado — fica sujeito à revisão do narrador (não está no catálogo verificado).
@@ -185,35 +184,30 @@ export function WizardStepAdvantages({
     setShowCustom: (v: boolean) => void,
   ) {
     const selectedIds = new Set(items.map((i) => i.refId).filter((id): id is string => id !== null));
-    const toOffer = catalogOptions.filter((c) => REPEATABLE_ADVANTAGE_NAMES.has(c.name) || !selectedIds.has(c.id));
+    const toOffer = catalogOptions.filter(c =>
+      (REPEATABLE_ADVANTAGE_NAMES.has(c.name) || !selectedIds.has(c.id)) &&
+      normalize(c.name + " " + advantageName(c.name)).includes(normalize(query))
+    ).sort((a, b) => advantageName(a.name).localeCompare(advantageName(b.name), "pt-BR"));
 
     return (
       <div className="mt-3">
         <p className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">Catálogo disponível</p>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {toOffer.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => addCatalogItem(setItems, c)}
-              className="flex flex-col gap-1 rounded-sm border border-border p-3 text-left transition-colors hover:border-ornament-gold/60"
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="text-sm text-foreground">{c.name}</span>
-                <span className="shrink-0 font-badge text-[0.6rem] uppercase tracking-[0.08em] text-ornament-gold">
-                  {dotsLabel(c)}
-                </span>
-              </span>
-              {c.summary ? <span className="text-xs text-ink-muted">{c.summary}</span> : null}
-            </button>
+        <div className="mt-2 max-h-96 divide-y divide-border overflow-y-auto rounded-sm border border-border">
+          {toOffer.length === 0 && <p className="p-3 text-sm text-ink-muted">Nenhuma opção disponível para esta busca.</p>}
+          {toOffer.map(c => (
+            <div key={c.id} className="flex items-start gap-2 p-3">
+              <div className="min-w-0 flex-1 wrap-anywhere">
+                <p className="text-sm font-medium">{advantageName(c.name)}</p>
+                <span className="text-xs text-ink-muted">{c.kind === "background" ? "Antecedente" : c.kind === "flaw" ? "Defeito" : "Qualidade"} · {dotsLabel(c)}</span>
+                <AdvantageReference name={c.name} summary={c.summary} compact />
+              </div>
+              <Button type="button" variant="outline" size="sm" aria-label={"Adicionar " + advantageName(c.name)}
+                onClick={() => addCatalogItem(setItems, c)}>
+                <Plus aria-hidden="true" /><span className="hidden sm:inline">Adicionar</span>
+              </Button>
+            </div>
           ))}
-          {toOffer.length === 0 ? (
-            <p className="text-xs text-ink-muted sm:col-span-2">
-              Todas as opções disponíveis já foram escolhidas.
-            </p>
-          ) : null}
         </div>
-
         <div className="mt-3">
           {showCustom ? (
             <Button type="button" variant="outline" size="sm" onClick={() => addCustomItem(setItems)}>
@@ -249,10 +243,18 @@ export function WizardStepAdvantages({
               sourcePage={ADVANTAGES_BUDGET_COPY.sourcePage}
             />
           </p>
+          <div className="mt-3">
+            <GuideLink volume="vantagens-e-defeitos" page={1} title="Vantagens e Defeitos · Abrir guia no Acervo" />
+            <p className="text-sm text-ink-muted">Consulte os efeitos antes de adicionar. O guia abre em outra aba e mantém a ficha aberta aqui.</p>
+          </div>
           <p className="mt-3 text-sm">Predador · fora do orçamento</p>
           {[bonus.merits,bonus.flaws].map((items,i) => <p key={i} className="text-sm text-ink-muted">
-            {i ? "Defeitos" : "Vantagens"} · {Object.entries(items).map(([k,n]) => k + " " + n).join(", ") || "—"}
+            {i ? "Defeitos" : "Vantagens"} · {Object.entries(items).map(([k,n]) => advantageName(k) + " " + n).join(", ") || "—"}
           </p>)}
+          <label className="mt-5 block text-sm">Buscar vantagens e defeitos
+            <input type="search" className={fieldInputClassName + " mt-1"} placeholder="Ex. Máscara, Rebanho ou Laço"
+              value={query} onChange={event => setQuery(event.target.value)} />
+          </label>
           <div className="mt-6">
             <h2 className="font-badge text-xs uppercase tracking-[0.12em] text-ink-muted">
               Vantagens ({meritSpend}/{budget.merits})

@@ -1,0 +1,397 @@
+{
+  "Adversário": {
+    "name": "Adversário",
+    "page": 4,
+    "description": "Um vampiro ou grupo de vampiros quer prejudicá-lo. Defina o motivo e o alcance desse rival. Um antigo patrono pode sabotar sua apresentação à corte."
+  },
+  "Afinidade com Disciplina": {
+    "name": "Afinidade com Disciplina",
+    "page": 16,
+    "description": "Comece com 1 ponto em uma Disciplina escolhida. Pode evoluí-la com experiência como uma Disciplina fora do clã. A Ressonância não concede pontos extras nela."
+  },
+  "Aliados": {
+    "name": "Aliados",
+    "page": 4,
+    "description": "Mortais que agem em seu favor dentro dos próprios limites. Some Efetividade e Confiabilidade. O médico pode sair de casa para atender alguém, desde que consiga chegar a tempo. No nível 1, atende metade das vezes. No 2, chega em 1 a 10 horas. No 3, vem o mais rápido possível. Respeite o limite total de 6 por Aliado."
+  },
+  "Analfabetismo": {
+    "name": "Analfabeto",
+    "page": 10,
+    "description": "Você não lê nem escreve. Erudição e Ciência ficam limitadas a 1 ponto cada, sem especializações que exijam conhecimentos modernos."
+  },
+  "Arcaico": {
+    "name": "Arcaico",
+    "page": 15,
+    "description": "Tecnologia fica em 0. Você não consegue usar computadores nem celulares. O Narrador pode tirar 1 dado em outros testes com tecnologia muito moderna."
+  },
+  "Arsenal Oculto": {
+    "name": "Arsenal Oculto",
+    "page": 9,
+    "description": "Cada ponto guarda uma pistola, uma arma longa e munição. A proteção contra descoberta acompanha a do refúgio."
+  },
+  "Belo": {
+    "name": "Belo",
+    "page": 10,
+    "description": "Belo dá +1 dado e Deslumbrante dá +2 em testes sociais apropriados. Escolha o nível que representa o personagem."
+  },
+  "Biblioteca": {
+    "name": "Biblioteca",
+    "page": 9,
+    "description": "Some 1 dado por ponto em pesquisas da especialização escolhida. Laboratório exige Base 2 ou 3 e serve a Ciência ou Tecnologia. Biblioteca cobre Erudição, Investigação ou Ocultismo e fica limitada a 1 ponto em local pequeno."
+  },
+  "Bloqueio Folclórico": {
+    "name": "Tabu Folclórico",
+    "page": 13,
+    "description": "Escolha uma barreira, como entrar em uma casa sem convite do dono. Você precisa recuar ou gastar 1 ponto de Força de Vontade para superá-la."
+  },
+  "Cadáver Conhecido": {
+    "name": "Cadáver Identificado",
+    "page": 5,
+    "description": "Sua morte recente é conhecida. Uma antiga vizinha pode reconhecê-lo no metrô, e uma busca em registros pode revelar o óbito."
+  },
+  "Carne Morta": {
+    "name": "Carne Morta",
+    "page": 16,
+    "description": "Seu corpo se decompõe. Exames revelam a morte e você perde 1 dado em testes sociais presenciais com mortais."
+  },
+  "Cela": {
+    "name": "Cela",
+    "page": 9,
+    "description": "Exige Base 2 ou 3. A Dificuldade inicial de fuga é 5. Cada ponto extra aumenta a capacidade ou eleva a Dificuldade em 1."
+  },
+  "Comer Comida": {
+    "name": "Ingerir Comida",
+    "page": 12,
+    "description": "Você consegue comer e apreciar comida comum. Ela não nutre nem sacia a Fome e precisa ser expelida antes do descanso diurno."
+  },
+  "Contatos": {
+    "name": "Contatos",
+    "page": 4,
+    "description": "Cada compra representa uma fonte. No nível 1 ela consegue algo comum, no 2 algo útil e no 3 algo caro ou difícil. Pode exigir pagamento ou troca. Um médico pode explicar uma lesão que viu no plantão."
+  },
+  "Dentes de Leite": {
+    "name": "Dente de Leite",
+    "page": 16,
+    "description": "Você não tem presas úteis. Precisa de outro meio de obter o sangue para se alimentar."
+  },
+  "Dependência Química": {
+    "name": "Dependência",
+    "page": 12,
+    "description": "Se a última pessoa de quem bebeu não estava sob efeito da substância escolhida, perca 1 dado com Dependência ou 2 com Vício Incurável em todas as paradas, exceto para obter a substância imediatamente."
+  },
+  "Deslumbrante": {
+    "name": "Deslumbrante",
+    "page": 10,
+    "description": "Belo dá +1 dado e Deslumbrante dá +2 em testes sociais apropriados. Escolha o nível que representa o personagem."
+  },
+  "Desprezado": {
+    "name": "Desprezado",
+    "page": 6,
+    "description": "Um grupo ou região age contra você. Perca 2 dados ao tentar convencer alguém neutro a apoiá-lo politicamente ou fazer um favor."
+  },
+  "Escravo do Vínculo": {
+    "name": "Viciado em Laço",
+    "page": 13,
+    "description": "Viciado em Laço tira 1 dado para agir contra o Laço."
+  },
+  "Estigma": {
+    "name": "Estigma",
+    "page": 13,
+    "description": "Ao atingir Fome 4, você sangra pelas mãos, pés e testa. Isso deixa rastros e pode prejudicar testes."
+  },
+  "Exclusão de Presa": {
+    "name": "Exclusão de Presa",
+    "page": 11,
+    "description": "Escolha um grupo que você se recusa a caçar. Alimentar-se dele causa Máculas como uma violação de Princípio da crônica. Ver outro vampiro fazer isso sem intervir também pode gerar Máculas, a critério do Narrador."
+  },
+  "Execrado": {
+    "name": "Segregado",
+    "page": 6,
+    "description": "Com Suspeito, perca 2 dados em testes sociais com a facção ofendida. Com Segregado, os membros dessa facção trabalham ativamente contra você."
+  },
+  "Fama": {
+    "name": "Fama",
+    "page": 6,
+    "description": "Mede quantas pessoas reconhecem você, de uma subcultura até o público mundial. Cada ponto reduz em 1 a Dificuldade social com fãs e pode ajudar na caça. Fica mais difícil passar despercebido. Defina o público e a razão da fama."
+  },
+  "Faro de Sangue": {
+    "name": "Sabujo de Sangue",
+    "page": 11,
+    "description": "Pelo cheiro, identifique a Ressonância, a marca emocional do sangue. Teste Determinação + Percepção com Dificuldade 3. Distância e perfume podem dificultar o teste."
+  },
+  "Feio": {
+    "name": "Feio",
+    "page": 10,
+    "description": "Feio tira 1 dado e Repulsivo tira 2 em testes sociais nos quais a aparência atrapalha."
+  },
+  "Gula de Ferro": {
+    "name": "Esôfago de Ferro",
+    "page": 11,
+    "description": "Permite consumir sangue frio, estragado ou plasma fracionado, sem Ressonância. Ventrue não podem escolher esta Qualidade."
+  },
+  "Identidade Falsa": {
+    "name": "Máscara",
+    "page": 5,
+    "description": "Uma identidade falsa. O nível 1 passa em verificações locais, com documentos e histórico coerentes. O 2 resiste a uma investigação nacional, como a da Scotland Yard. É possível manter mais de uma identidade."
+  },
+  "Indigente": {
+    "name": "Destituído",
+    "page": 5,
+    "description": "Você não tem dinheiro nem casa. Recursos 0, por si só, não impõe essa condição."
+  },
+  "Influência": {
+    "name": "Influência",
+    "page": 6,
+    "description": "Peso em uma região ou setor mortal, como imprensa, sindicatos ou prefeitura. Vai de conseguir uma audiência a ver outros anteciparem seus desejos. Na cidade como um todo, normalmente vale um ponto a menos."
+  },
+  "Infâmia": {
+    "name": "Infâmia",
+    "page": 6,
+    "description": "Você é conhecido por algo que provoca medo ou hostilidade. O valor pode aumentar a Dificuldade dos testes de reação. Uma denúncia pública de traição pode fechar portas na corte."
+  },
+  "Ingênue": {
+    "name": "Ar de Inocência",
+    "page": 10,
+    "description": "Ganhe 2 dados para evitar suspeitas ou desviar a culpa quando a sua aparência inocente puder ajudar, a critério do Narrador."
+  },
+  "Inimigos": {
+    "name": "Inimigos",
+    "page": 4,
+    "description": "Mortais que agem contra você. No cálculo do Livro Básico, subtraia 2 da Efetividade. Um mortal talentoso vale 1 e um mortífero vale 2. A frequência fica com o Narrador."
+  },
+  "Invinculável": {
+    "name": "À Prova de Laço",
+    "page": 13,
+    "description": "Você não pode ser submetido a um Laço de Sangue. Isso não dá imunidade a outras formas de controle."
+  },
+  "Isca para Estaca": {
+    "name": "Isca de Estaca",
+    "page": 13,
+    "description": "Uma estaca que atravessa seu coração provoca Morte Final. Avise o Narrador antes de resolver a cena."
+  },
+  "Laboratório": {
+    "name": "Laboratório",
+    "page": 9,
+    "description": "Some 1 dado por ponto em pesquisas da especialização escolhida. Laboratório exige Base 2 ou 3 e serve a Ciência ou Tecnologia. Biblioteca cobre Erudição, Investigação ou Ocultismo e fica limitada a 1 ponto em local pequeno."
+  },
+  "Lacaios": {
+    "name": "Lacaios",
+    "page": 4,
+    "description": "Prestam serviços regulares. No nível 1, o ajudante é limitado. No 2, é um mortal médio ou carniçal básico. No 3, resolve pequenos problemas sozinho. Defina o motivo da lealdade."
+  },
+  "Linguística": {
+    "name": "Linguística",
+    "page": 10,
+    "description": "Cada ponto permite falar, ler e escrever em mais um idioma além dos idiomas padrão, normalmente a língua materna e a predominante no cenário."
+  },
+  "Liquidator": {
+    "name": "Liquidador",
+    "page": 15,
+    "description": "Liquidador tira 2 dados sociais contra sangues-ralos, exceto Intimidação."
+  },
+  "Localização Privilegiada": {
+    "name": "Localização",
+    "page": 9,
+    "description": "Localização dá um benefício de 2 dados ligado ao endereço, como caçar na região, ou proteção equivalente. Luxo dá 2 dados sociais com hóspedes mortais no local."
+  },
+  "Luxo": {
+    "name": "Luxo",
+    "page": 9,
+    "description": "Localização dá um benefício de 2 dados ligado ao endereço, como caçar na região, ou proteção equivalente. Luxo dá 2 dados sociais com hóspedes mortais no local."
+  },
+  "Maldição Folclórica": {
+    "name": "Perdição Folclórica",
+    "page": 13,
+    "description": "Escolha uma fonte, como prata, água benta ou luz ultravioleta. Ela causa dano Agravado conforme a fonte. Com prata, até tocar uma moeda de prata causa 1 ponto de dano Agravado."
+  },
+  "Maldição do Clã": {
+    "name": "Maldição de Clã",
+    "page": 15,
+    "description": "Escolha uma Perdição de clã. Aplique metade da Gravidade, arredondada para baixo, com mínimo de 1."
+  },
+  "Malvisto": {
+    "name": "Malquisto",
+    "page": 6,
+    "description": "Perca 1 dado em testes sociais que envolvam grupos da cidade, salvo Contatos, Aliados e apoiadores explicitamente leais."
+  },
+  "Mawla": {
+    "name": "Mawla",
+    "page": 4,
+    "description": "Um vampiro ou grupo oferece conselho, informação ou apoio político ocasional. A escala vai de um neófito a um Príncipe ou Barão. Ele tem interesses próprios e espera reciprocidade."
+  },
+  "Organovoro": {
+    "name": "Organívoro",
+    "page": 12,
+    "description": "Só carne e órgãos humanos reduzem sua Fome. Apenas o coração pode fornecer Ressonância."
+  },
+  "Parece Vivo": {
+    "name": "Semblante de Vida",
+    "page": 16,
+    "description": "Você parece biologicamente vivo e consegue comer. À noite, apenas exames avançados podem revelar algo estranho. Incompatível com Carne Morta."
+  },
+  "Perseguidores": {
+    "name": "Perseguidores",
+    "page": 4,
+    "description": "Você atrai pessoas obsessivas. Quando se livra de uma, outra tende a ocupar o lugar dela. Pode ser um fã que publica onde viu você."
+  },
+  "Predador Óbvio": {
+    "name": "Predador Manifesto",
+    "page": 11,
+    "description": "Você não pode manter Rebanho. Perca 2 dados na caça, exceto ao espreitar, perseguir e matar por meios puramente físicos. Perca 1 dado social para tranquilizar humanos."
+  },
+  "Proteção Mística": {
+    "name": "Proteção",
+    "page": 9,
+    "description": "Proteção soma 1 dado por ponto contra vigilância sobrenatural e outras invasões acordadas. Furcus, de 1 a 3, soma 1 dado por ponto a Rituais de Feitiçaria de Sangue ou Cerimônias de Oblívio. Escolha uma categoria."
+  },
+  "Rebanho": {
+    "name": "Rebanho",
+    "page": 11,
+    "description": "Você pode se alimentar do grupo semanalmente sem teste de caça. Dividir ou explorar demais essa fonte pode afastar ou matar membros. Eles não têm a lealdade de Lacaios. No nível 1, são 1 a 3 pessoas. No 2, são 4 a 7. No 3, são 7 a 15. No 4, são 16 a 30. No 5, são 31 a 60. Grupos maiores oferecem mais escolha de Ressonâncias e exigem mais cuidados."
+  },
+  "Reconhecimento de Vaso": {
+    "name": "Reconhecer Presa",
+    "page": 11,
+    "description": "Com Determinação + Percepção, Dificuldade 2, sinta pelo cheiro se um mortal serviu de alimento recentemente. Um crítico revela se isso é recorrente."
+  },
+  "Recursos": {
+    "name": "Recursos",
+    "page": 5,
+    "description": "Indica padrão de vida e acesso à riqueza. Os níveis representam viver de salário, classe média, riqueza, patrimônio milionário e patrimônio bilionário. Imóveis e participações podem levar tempo para virar dinheiro."
+  },
+  "Refúgio": {
+    "name": "Refúgio Base",
+    "page": 8,
+    "description": "Um local pequeno e discreto, uma casa segura ou um espaço muito grande e protegido. Cada ponto aumenta em 1 a Dificuldade de localizar, invadir ou vigiar o lugar, ou soma 1 dado à resistência correspondente. O morador soma 1 dado por ponto de Refúgio Base para perceber perigo lá dentro, inclusive ao tentar despertar. Os pontos das melhorias não aumentam esse bônus."
+  },
+  "Refúgio Assombrado": {
+    "name": "Assombrado",
+    "page": 8,
+    "description": "Uma manifestação sobrenatural foge ao seu controle. Nos testes que ela atrapalha dentro do local, perca pelo menos 1 dado por ponto."
+  },
+  "Refúgio Comprometido": {
+    "name": "Comprometido",
+    "page": 8,
+    "description": "O local já foi invadido ou está sob observação. Invasores e espiões ganham 2 dados para entrar ou vigiar."
+  },
+  "Refúgio Sinistro": {
+    "name": "Assustador",
+    "page": 8,
+    "description": "O ambiente inquieta hóspedes humanos. Perca 2 dados em testes sociais para seduzi-los ou deixá-los à vontade ali."
+  },
+  "Registro de Risco": {
+    "name": "Corpo Frio Identificado",
+    "page": 5,
+    "description": "Agências de inteligência têm seus dados biométricos e identidades. A Segunda Inquisição pode identificá-lo como vampiro."
+  },
+  "Repulsivo": {
+    "name": "Repulsivo",
+    "page": 10,
+    "description": "Feio tira 1 dado e Repulsivo tira 2 em testes sociais nos quais a aparência atrapalha."
+  },
+  "Resistência ao Vínculo": {
+    "name": "Resistência ao Laço",
+    "page": 13,
+    "description": "Some 1 dado por ponto aos testes para resistir ao Laço de Sangue."
+  },
+  "Rosto Famoso": {
+    "name": "Rosto Famoso",
+    "page": 10,
+    "description": "Você se parece com uma celebridade. Ganhe 2 dados sociais ao explorar a semelhança e perca 2 ao tentar evitar reconhecimento, inclusive na multidão."
+  },
+  "Sala de Cirurgia": {
+    "name": "Sala de Operações",
+    "page": 9,
+    "description": "Exige Base 2 ou 3. Acrescenta 2 dados aos testes pertinentes no local, em geral de Medicina."
+  },
+  "Sangue Confuso": {
+    "name": "Sangue Confuso",
+    "page": 15,
+    "description": "Sangue Confuso exige provar Sangue de quem tenha a Disciplina antes de comprar pontos nela, mesmo se você já a possuir."
+  },
+  "Saída Secreta": {
+    "name": "Poterna",
+    "page": 9,
+    "description": "Uma saída discreta. Some 1 dado por ponto para fugir ou escapar da vigilância ao redor do local."
+  },
+  "Sede de Matusalém": {
+    "name": "Sede do Matusalém",
+    "page": 12,
+    "description": "Só o sangue de criaturas sobrenaturais pode saciar totalmente sua Fome. Com outras fontes, resta pelo menos 1 de Fome, ou mais conforme a Potência do Sangue."
+  },
+  "Segredo Sombrio": {
+    "name": "Segredo Sombrio",
+    "page": 6,
+    "description": "Poucos conhecem um fato que arruinaria sua reputação se viesse à tona. Defina a prova, quem a possui e o que aconteceria se fosse divulgada."
+  },
+  "Segredos da Cidade": {
+    "name": "Segredos da Cidade",
+    "page": 6,
+    "description": "Você conhece um segredo grave sobre o poder vampírico local. Combine quem sabe que você o conhece. Pode escolher até três segredos diferentes. Use a informação como proteção ou moeda de troca."
+  },
+  "Sem Refúgio Fixo": {
+    "name": "Nenhum Refúgio",
+    "page": 8,
+    "description": "A cada amanhecer, você precisa encontrar um local de descanso. Isso exige algum esforço e pelo menos um teste simples."
+  },
+  "Sistema de Segurança": {
+    "name": "Sistema de Segurança",
+    "page": 9,
+    "description": "Some 1 dado por ponto para detectar ou resistir a uma entrada não autorizada. Inclui recursos como alarmes e câmeras."
+  },
+  "Status": {
+    "name": "Status",
+    "page": 6,
+    "description": "Posição dentro de uma comunidade vampírica. Vai de conhecido a uma das figuras centrais da corte. Pode entrar em testes sociais a critério do Narrador. O respeito de uma seita não se transfere automaticamente a outra."
+  },
+  "Suspeito": {
+    "name": "Suspeito",
+    "page": 6,
+    "description": "Com Suspeito, perca 2 dados em testes sociais com a facção ofendida. Com Segregado, os membros dessa facção trabalham ativamente contra você."
+  },
+  "Tio Presas": {
+    "name": "Tio Presas",
+    "page": 15,
+    "description": "Você orienta de três a cinco sangues-ralos que atuam como Aliados. Incompatível com Liquidador."
+  },
+  "Traço Marcante": {
+    "name": "Traço Marcante",
+    "page": 10,
+    "description": "Um detalhe memorável dá 2 dados em interações sociais com desconhecidos. A novidade passa rápido. Perca 1 dado ao se disfarçar."
+  },
+  "Usuário Funcional": {
+    "name": "Viciado Funcional",
+    "page": 12,
+    "description": "Escolha a substância e uma categoria de testes. Ganhe 1 dado nessa categoria se a última pessoa de quem bebeu estava sob efeito da substância."
+  },
+  "Vegano": {
+    "name": "Fazendeiro",
+    "page": 12,
+    "description": "Você se alimenta de animais. Para beber sangue humano, gaste 2 pontos de Força de Vontade. Ventrue não podem escolher este Defeito."
+  },
+  "Vigias": {
+    "name": "Vigilância",
+    "page": 9,
+    "description": "Cada ponto fornece quatro guardas médios e um chefe talentoso. Guardas mortais podem chamar a polícia se algo estranho acontecer."
+  },
+  "Vivendo no Passado": {
+    "name": "Vivendo no Passado",
+    "page": 15,
+    "description": "Uma Convicção antiquada custa 1 dado em testes sociais que a envolvam, exceto com vampiros da sua idade ou mais velhos."
+  },
+  "Vício Incurável": {
+    "name": "Vício Incurável",
+    "page": 12,
+    "description": "Se a última pessoa de quem bebeu não estava sob efeito da substância escolhida, perca 1 dado com Dependência ou 2 com Vício Incurável em todas as paradas, exceto para obter a substância imediatamente."
+  },
+  "Vínculo Curto": {
+    "name": "Laço Curto",
+    "page": 13,
+    "description": "Sem reforço, a força do Laço cai 1 na lua cheia e 1 na lua nova, cerca de duas vezes ao mês."
+  },
+  "Vínculo Duradouro": {
+    "name": "Laço Longo",
+    "page": 13,
+    "description": "Laço Longo faz a força cair apenas 1 a cada três meses sem reforço."
+  }
+}

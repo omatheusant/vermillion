@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
+import { Camera, ImagePlus, LoaderCircle, UserRound } from "lucide-react";
 import { uploadCharacterPortraitAction } from "@/lib/media-actions";
 import { cropAndResizeToPortrait } from "@/lib/image-crop";
 
@@ -29,6 +29,10 @@ export function CharacterPortraitUploader({
   const [isPending, setIsPending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (previewUrl?.startsWith("blob:")) return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -37,8 +41,6 @@ export function CharacterPortraitUploader({
 
     try {
       const cropped = await cropAndResizeToPortrait(file);
-      const localUrl = URL.createObjectURL(cropped);
-      setPreviewUrl(localUrl);
 
       const formData = new FormData();
       formData.set("portrait", cropped, "retrato.jpg");
@@ -46,58 +48,62 @@ export function CharacterPortraitUploader({
       const result = await uploadCharacterPortraitAction(characterId, version, formData);
       if (result.error) {
         setError(result.error);
-        setPreviewUrl(currentUrl);
         return;
       }
+      setPreviewUrl(URL.createObjectURL(cropped));
       if (result.version) onVersionChange(result.version);
     } catch {
       setError("Não foi possível processar essa imagem. Tente outro arquivo.");
-      setPreviewUrl(currentUrl);
     } finally {
       setIsPending(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   }
 
+  const action = previewUrl ? "Trocar foto" : "Escolher foto";
   return (
-    <div className="flex items-start gap-4">
-      <div
-        aria-hidden="true"
-        className="aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-sm border border-border bg-surface-wine"
+    <div className="min-w-0">
+      <input
+        ref={inputRef}
+        id="portrait"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        disabled={isPending}
+        onChange={handleFileChange}
+        aria-label="Arquivo do retrato"
+        hidden
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={isPending}
+        aria-busy={isPending}
+        aria-label={action + " do personagem"}
+        aria-describedby="portrait-help"
+        className="group flex w-full cursor-pointer flex-wrap items-center gap-5 rounded-sm border border-dashed border-ornament-gold/60 bg-surface-wine/30 p-4 text-left transition-colors hover:border-ornament-gold hover:bg-surface-wine focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ornament-gold disabled:cursor-wait"
       >
-        {previewUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- URL assinada/efêmera ou local (blob), não compensa next/image
-          <img src={previewUrl} alt="" className="size-full object-cover" />
-        ) : (
-          <div className="flex size-full items-center justify-center font-display text-2xl text-ink-muted">?</div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="portrait" className="font-badge text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted">
-          Retrato do personagem
-        </label>
-        <p className="max-w-xs text-xs text-ink-muted">
-          A foto é recortada automaticamente na proporção 3:4. Envie uma imagem nítida do rosto/corpo do personagem.
-        </p>
-        <div className="flex items-center gap-2">
-          <input
-            ref={inputRef}
-            id="portrait"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleFileChange}
-            disabled={isPending}
-            className="text-xs text-ink-muted"
-          />
-          {isPending ? <Button type="button" size="sm" disabled>Enviando...</Button> : null}
-        </div>
-        {error ? (
-          <span role="alert" className="text-xs text-accent-crimson-bright">
-            {error}
+        <span className="flex aspect-[3/4] w-24 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-background/60">
+          {previewUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={previewUrl} alt="Retrato do personagem" className="size-full object-cover" />
+          ) : <UserRound aria-hidden="true" className="size-10 text-ink-muted" strokeWidth={1.25} />}
+        </span>
+        <span className="min-w-0 flex-1 basis-44">
+          <span className="block font-display text-lg">Retrato do personagem</span>
+          <span id="portrait-help" className="mt-1 block text-sm text-ink-muted">
+            JPG, PNG ou WebP. Centralize o rosto na imagem para o recorte automático em 3:4.
           </span>
-        ) : null}
-      </div>
+          <span className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm border border-ornament-gold bg-surface-wine px-4 py-2 text-sm font-medium text-foreground">
+            {isPending ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> :
+              previewUrl ? <Camera className="size-4" /> : <ImagePlus className="size-4" />}
+            {isPending ? "Enviando…" : action}
+          </span>
+        </span>
+      </button>
+      <p role="status" className="text-sm text-ink-muted">
+        {isPending ? "Processando o retrato…" : previewUrl?.startsWith("blob:") && !error ? "Foto salva." : ""}
+      </p>
+      {error && <p role="alert" className="mt-2 text-sm text-accent-crimson-bright">{error}</p>}
     </div>
   );
 }
