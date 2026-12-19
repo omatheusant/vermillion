@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { EyeOff } from "lucide-react";
@@ -32,7 +33,7 @@ function NpcSilverFrame() {
  * grade têm exatamente a mesma altura, sem vão entre os textos. O texto
  * completo do cargo fica no `title` e na página do NPC.
  */
-export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; href: string; showStatus?: boolean }) {
+export const NpcCard = memo(function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; href: string; showStatus?: boolean }) {
   if (!showStatus) {
     const portrait = npc.portraitUrl ?? npc.vampirePortraitUrl;
     return (
@@ -91,4 +92,4 @@ export function NpcCard({ npc, href, showStatus = false }: { npc: NpcCardData; h
       </div>
     </Link>
   );
-}
+});

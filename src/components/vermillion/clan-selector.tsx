@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VelvetCard } from "@/components/vermillion/velvet-card";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
+import { descriptions } from "@/domain/v5/catalog";
+import { Button } from "@/components/ui/button";
 import { clanImageUrl } from "@/lib/clan-images";
 import { publicAssetExists } from "@/lib/public-assets";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -104,13 +106,12 @@ export function ClanSelector({
       ? card.choice.clanId === value.clanId
       : card.choice.lineage === value.lineage);
 
-  /** Paginar já seleciona: o clã em destaque é sempre o escolhido. */
+  /** A navegação controla somente a prévia. */
   function goTo(nextIndex: number, dir: number) {
     if (disabled) return;
     const next = (nextIndex + cards.length) % cards.length;
     setDirection(dir);
     setIndex(next);
-    onChange(cards[next].choice);
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
@@ -126,13 +127,14 @@ export function ClanSelector({
       aria-labelledby={headingId}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="outline-none"
+      className="min-w-0"
     >
       <p id={headingId} className="sr-only">
-        Escolha de clã ou linhagem — {index + 1} de {cards.length}. Use as setas para trocar; o clã em destaque fica
-        escolhido.
+        Linhagem {index + 1} de {cards.length}. Use as setas para ver detalhes e confirme pelo botão.
       </p>
-
+      <p role="status" className="mb-3 text-center text-sm">
+        {value ? "Clã selecionado · " + cards[initialIndex].name : "Nenhuma linhagem confirmada"}
+      </p>
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -227,7 +229,17 @@ export function ClanSelector({
         </button>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+      <div className="mt-4 space-y-3 text-sm">
+        <details key={card.key} open>
+          <summary className="cursor-pointer font-badge">Ver detalhes · {card.name}</summary>
+          {card.disciplines.map(d => <p key={d} className="mt-2 text-ink-muted"><strong className="text-foreground">{DISCIPLINE_LABELS[d]}</strong> · {descriptions[d]}</p>)}
+          {!card.disciplines.length && <p>{card.summary}</p>}
+        </details>
+        {!isSelected && <Button disabled={disabled} type="button" onClick={() => onChange(card.choice)}>
+          {value ? "Trocar clã" : "Escolher este clã"} · {card.name}
+        </Button>}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         {cards.map((c, i) => (
           <button
             key={c.key}
@@ -237,7 +249,7 @@ export function ClanSelector({
             aria-label={`Ir para ${c.name}`}
             aria-current={i === index}
             className={cn(
-              "size-1.5 rounded-full transition-colors",
+              "size-3 rounded-full outline-offset-4 transition-colors",
               i === index ? "bg-ornament-gold" : "bg-border hover:bg-ornament-gold/50",
             )}
           />

@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-export function CodexCarousel({ label, children, heading, compact = false }: {
+export function CodexCarousel({ label, children, heading, compact = false, resetKey }: {
   label: string;
-  children: ReactNode[];
+  children: ReactElement[];
+  resetKey?: string;
   heading?: ReactNode;
   compact?: boolean;
 }) {
@@ -14,6 +15,11 @@ export function CodexCarousel({ label, children, heading, compact = false }: {
   const start = useRef<number | null>(null);
   const [visible, setVisible] = useState(4);
   const [index, setIndex] = useState(0);
+  const [previousKey, setPreviousKey] = useState(resetKey);
+  if (resetKey !== previousKey) {
+    setPreviousKey(resetKey);
+    setIndex(0);
+  }
   const last = Math.max(0, children.length - visible);
   const position = Math.min(index, last);
 
@@ -76,7 +82,7 @@ export function CodexCarousel({ label, children, heading, compact = false }: {
         >
           <ul style={{ transform: `translateX(calc(var(--drag, 0px) - ${position} * 100% / var(--visible)))` }}>
             {children.map((card, i) => (
-              <li key={i} inert={i < position || i >= position + visible}>
+              <li key={card.key} inert={i < position || i >= position + visible}>
                 {card}
               </li>
             ))}

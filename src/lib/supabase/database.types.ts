@@ -205,6 +205,11 @@ export type Database = {
       };
       character_details: {
         Row: {
+          birth_date: string | null;
+          embrace_age: number | null;
+          public_story: string | null;
+          creation_choices: Json | null;
+          creation_review: boolean;
           after_embrace: string | null;
           ambition: string | null;
           apparent_age: number | null;
@@ -231,6 +236,11 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          birth_date?: string | null;
+          embrace_age?: number | null;
+          public_story?: string | null;
+          creation_choices?: Json | null;
+          creation_review?: boolean;
           after_embrace?: string | null;
           ambition?: string | null;
           apparent_age?: number | null;
@@ -256,6 +266,11 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          birth_date?: string | null;
+          embrace_age?: number | null;
+          public_story?: string | null;
+          creation_choices?: Json | null;
+          creation_review?: boolean;
           after_embrace?: string | null;
           ambition?: string | null;
           apparent_age?: number | null;
@@ -762,6 +777,7 @@ export type Database = {
       };
       character_specializations: {
         Row: {
+          origin: string | null;
           character_id: string;
           created_at: string;
           id: string;
@@ -771,6 +787,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          origin?: string | null;
           character_id: string;
           created_at?: string;
           id?: string;
@@ -779,6 +796,7 @@ export type Database = {
           skill_id: string;
         };
         Update: {
+          origin?: string | null;
           character_id?: string;
           created_at?: string;
           id?: string;
@@ -3077,6 +3095,7 @@ export type Database = {
     Views: {
       public_characters: {
         Row: {
+          public_story: string | null;
           ambition: string | null;
           apparent_age: number | null;
           appearance: string | null;
@@ -3160,6 +3179,14 @@ export type Database = {
       };
     };
     Functions: {
+      commit_character_creation: {
+        Args: { p_character_id: string; p_owner: string; p_version: number; p_step: number; p_input: Json };
+        Returns: number;
+      };
+      update_character_profile: {
+        Args: { p_character_id: string; p_expected_version: number; p_occupation: string; p_public_story: string };
+        Returns: number;
+      };
       vm_whispers: { Args: { op: string; p: Json }; Returns: Json }
       vm_bonds: { Args: { op: string; p: Json }; Returns: Json }
       vm_portal: { Args: { op: string; p: Json }; Returns: Json }
@@ -3586,6 +3613,8 @@ export type Database = {
       };
       save_character_lineage: {
         Args: {
+          p_birth_date?: string;
+          p_embrace_age?: number;
           p_character_id: string;
           p_clan_id?: string;
           p_embrace_date?: string;
@@ -3692,6 +3721,7 @@ export type Database = {
       };
       save_character_story: {
         Args: {
+          p_public_story?: string;
           p_after_embrace?: string;
           p_appearance?: string;
           p_character_id: string;

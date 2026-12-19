@@ -28,7 +28,8 @@ async function completeIdentity(page: Page, name: string, concept: string) {
 }
 
 async function completeLineage(page: Page, clanName: string) {
-  await page.locator("button", { hasText: clanName }).first().click();
+  await page.getByRole("button", { name: `Ir para ${clanName}`, exact: true }).click();
+  await page.getByRole("button",{ name: "Escolher este clã · " + clanName }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.waitForURL(/\/editar\/3$/);
 }
@@ -38,7 +39,7 @@ async function completeAttributes(page: Page) {
   await fillDots(page, "Vigor", 3); // 1 -> 4
   await fillDots(page, "Destreza", 2); // 1 -> 3
   await fillDots(page, "Carisma", 2); // 1 -> 3
-  await fillDots(page, "Compostura", 2); // 1 -> 3
+  await fillDots(page, "Autocontrole", 2); // 1 -> 3
   await fillDots(page, "Força", 1); // 1 -> 2
   await fillDots(page, "Manipulação", 1); // 1 -> 2
   await fillDots(page, "Inteligência", 1); // 1 -> 2
@@ -52,38 +53,50 @@ async function completeAttributes(page: Page) {
 async function completeSkills(page: Page) {
   // Preset Generalista (padrão) — 1x3, 8x2, 10x1, todos partem de 0.
   await fillDots(page, "Atletismo", 3);
-  for (const skill of ["Briga", "Ofício", "Condução", "Armas de Fogo", "Roubo", "Luta Armada", "Furtividade", "Sobrevivência"]) {
+  for (const skill of ["Briga", "Ofícios", "Condução", "Armas de Fogo", "Ladroagem", "Armas Brancas", "Furtividade", "Sobrevivência"]) {
     await fillDots(page, skill, 2);
   }
   for (const skill of [
-    "Trato com Animais",
+    "Empatia com Animais",
     "Etiqueta",
-    "Percepção",
+    "Sagacidade",
     "Intimidação",
     "Liderança",
     "Performance",
     "Persuasão",
-    "Manha de Rua",
+    "Manha",
     "Subterfúgio",
-    "Acadêmicos",
+    "Erudição",
   ]) {
     await fillDots(page, skill, 1);
   }
-  await page.getByRole("button", { name: "Adicionar especialização" }).click();
-  await page.locator('input[placeholder="Ex.: Combate corpo a corpo"]').fill("Arte vampírica");
+  for (const skill of ["Ofícios","Performance","Erudição"]) {
+    await page.getByLabel(skill + " · gratuita obrigatória").fill("Arte vampírica");
+  }
+  await page.getByRole("button",{ name:"Adicionar gratuita" }).click();
+  await page.getByRole("textbox",{ name:"Especialização",exact:true }).fill("Corrida");
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.waitForURL(/\/editar\/5$/);
 }
 
 async function completeDisciplines(page: Page, disciplineLabels: [string, string]) {
-  await fillDots(page, disciplineLabels[0], 2);
-  await fillDots(page, disciplineLabels[1], 1);
+  const primary = page.getByRole("heading", { name: /Disciplina principal/ }).locator("..");
+  const secondary = page.getByRole("heading", { name: /Disciplina secundária/ }).locator("..");
+  await primary.getByRole("button", { name: disciplineLabels[0] }).click();
+  await secondary.getByRole("button", { name: disciplineLabels[1] }).click();
+  await page.getByLabel("Conhecer os métodos").selectOption("newborn");
+  await page.getByRole("button",{name:"Confirmar método"}).click();
+  for (const name of ["Graça Felina","Reflexos Rápidos","Fascínio"]) {
+    await page.getByRole("checkbox",{name:new RegExp(name)}).check();
+  }
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.waitForURL(/\/editar\/6$/);
 }
 
 async function completeAdvantages(page: Page) {
-  // Sem Vantagens/Defeitos (0/0) fica dentro do orçamento — válido.
+  for (const name of ["Invinculável","Biblioteca","Luxo","Desprezado"]) {
+    await page.getByRole("button",{ name:new RegExp("^"+name) }).click();
+  }
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.waitForURL(/\/editar\/7$/);
 }
@@ -97,6 +110,8 @@ async function completeHumanity(page: Page) {
 }
 
 async function completeStory(page: Page) {
+  await page.locator("#humanHistory").fill("SEGREDO-PRIVADO-7492");
+  await page.locator("#publicStory").fill("Colecionadora de retratos");
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.waitForURL(/\/editar\/9$/);
 }
@@ -104,7 +119,6 @@ async function completeStory(page: Page) {
 test.describe("Jornadas críticas", () => {
   let player: E2eUser;
   let narrator: E2eUser;
-  let slug: string | null = null;
 
   test.beforeAll(async () => {
     player = await createE2eUser("e2e-player");
@@ -119,6 +133,8 @@ test.describe("Jornadas críticas", () => {
   test("criar → submeter → aprovar → publicar → visível na galeria", async ({ page, browser }) => {
     await loginAs(page, player);
     await startEmbrace(page);
+    const characterId = new URL(page.url()).pathname.split("/")[3];
+    expect(characterId).toBeTruthy();
     await completeIdentity(page, "Lucrécia Valmont", "Curadora de galeria obcecada pela beleza que não envelhece");
     await completeLineage(page, "Toreador");
     await completeAttributes(page);
@@ -130,36 +146,38 @@ test.describe("Jornadas críticas", () => {
 
     await expect(page.getByText("Tudo pronto. Nenhuma pendência encontrada.")).toBeVisible();
     await page.getByRole("button", { name: "Enviar para aprovação" }).click();
-    await page.waitForURL(/\/app\/personagens$/);
-    await expect(page.getByText("Lucrécia Valmont")).toBeVisible();
+    await page.waitForURL(`**/app/personagens/${characterId}`);
+    await expect(page.getByRole("heading", { name: "Lucrécia Valmont" })).toBeVisible();
 
     // Narrador aprova numa sessão separada.
     const narratorContext = await browser.newContext();
     const narratorPage = await narratorContext.newPage();
     await loginAs(narratorPage, narrator);
-    await narratorPage.goto("/app/conselho");
-    await narratorPage.getByText("Lucrécia Valmont").click();
+    await narratorPage.goto("/app/conselho/fila");
+    await narratorPage.locator(`a[href="/app/conselho/${characterId}"]`).click();
     await narratorPage.getByRole("button", { name: "Aprovar" }).click();
     await expect(narratorPage.getByRole("list").getByText("Aprovado")).toBeVisible();
     await narratorContext.close();
 
     // Aprovação já publica (decisão de 2026-12-14) — dono só vê o link público.
     await page.goto("/app/personagens");
-    await page.getByText("Lucrécia Valmont").first().click();
+    await page.waitForURL(`**/app/personagens/${characterId}`);
     await expect(page.getByRole("button", { name: "Publicar" })).toHaveCount(0);
     await expect(page.getByText(/Público em/)).toBeVisible();
 
-    const slugText = await page.locator("text=/condenados\\//").textContent();
-    slug = slugText?.split("/codice/condenados/")[1]?.trim() ?? null;
-    expect(slug).toBeTruthy();
+    const publicPath = await page.getByText(/^\/codice\/condenados\//).innerText();
+    expect(publicPath).toMatch(/^\/codice\/condenados\/.+/);
 
     // Visitante anônimo enxerga na galeria pública.
     const visitorContext = await browser.newContext();
     const visitorPage = await visitorContext.newPage();
     await visitorPage.goto("/codice/condenados");
-    await expect(visitorPage.getByText("Lucrécia Valmont")).toBeVisible();
-    await visitorPage.getByText("Lucrécia Valmont").click();
+    const card = visitorPage.locator(`a[href="${publicPath}"]`);
+    await expect(card).toContainText("Lucrécia Valmont");
+    await card.click();
     await expect(visitorPage.getByText("Curadora de galeria obcecada")).toBeVisible();
+    expect(await visitorPage.content()).not.toContain("SEGREDO-PRIVADO-7492");
+    expect(await visitorPage.content()).not.toContain("Colecionadora de retratos");
     await visitorContext.close();
   });
 });

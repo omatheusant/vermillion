@@ -51,6 +51,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
   const longFields: [string, string | null | undefined][] = [
     ["Aparência", character.appearance],
     ["Personalidade", character.personality],
+    ["História pública", character.public_story],
   ];
 
   return (

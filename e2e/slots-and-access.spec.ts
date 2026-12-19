@@ -31,7 +31,7 @@ test.describe("Teto de 1 slot usável (2º bloqueado) e isolamento entre contas 
     await loginAs(page, playerA);
     await page.goto("/app/personagens/novo");
 
-    await expect(page.getByText("Seu único slot disponível já está ocupado.")).toBeVisible();
+    await expect(page.getByText("Você já tem um personagem ativo.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Começar meu Abraço" })).toHaveCount(0);
   });
 

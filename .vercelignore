@@ -2,3 +2,19 @@
 players_guide.pdf
 V5_Corebook_Extended.pdf
 docs/referencias/**/*.pdf
+
+# Dados locais, credenciais e arquivos de desenvolvimento
+.env*
+.claude/
+.impeccable/
+.mcp.json
+backups/
+exports/
+references/
+scripts/.*credentials.json
+supabase/.temp/
+supabase/.branches/
+*.log
+test-results/
+playwright-report/
+*.tsbuildinfo

@@ -1,8 +1,5 @@
-"use client";
-
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import styles from "./page-transition.module.css";
 
 /**
  * Fade + leve deslocamento vertical na entrada de seções dentro de uma
@@ -16,19 +13,9 @@ export function PageTransition({
   children: ReactNode;
   delay?: number;
 }) {
-  const reducedMotion = useReducedMotion();
-
-  if (reducedMotion) {
-    return <>{children}</>;
-  }
-
   return (
-    <motion.div
-      initial={{ opacity: 0, transform: "translateY(14px)", filter: "blur(6px)" }}
-      animate={{ opacity: 1, transform: "translateY(0px)", filter: "blur(0px)" }}
-      transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1], delay }}
-    >
+    <div className={styles.entry} style={{ animationDelay: `${delay}s` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }

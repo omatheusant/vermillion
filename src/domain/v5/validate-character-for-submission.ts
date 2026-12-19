@@ -26,6 +26,7 @@ export interface CharacterForSubmission {
   skills: SkillDots[];
   disciplines: DisciplinePick[];
   thinBloodAlchemy?: { level: number; note: string; maxLevel: number };
+  budget?: { merits:number; flaws:number };
   merits: AdvantagePick[];
   flaws: AdvantagePick[];
   convictions: ConvictionInput[];
@@ -62,7 +63,7 @@ export function validateCharacterForSubmission(character: CharacterForSubmission
     );
   }
 
-  issues.push(...validateAdvantages(character.merits, character.flaws));
+  issues.push(...validateAdvantages(character.merits, character.flaws, character.budget));
   issues.push(...validateConvictions(character.convictions, character.touchstones));
 
   return { valid: issues.length === 0, issues };

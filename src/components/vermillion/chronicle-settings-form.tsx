@@ -12,6 +12,7 @@ const SECTS = [
 ];
 
 interface Settings {
+  sabbat_players: boolean;
   clans_enabled: string[] | null;
   sects_enabled: string[];
   starting_budget: { merits: number; flaws: number; humanity: number };
@@ -27,6 +28,7 @@ export function ChronicleSettingsForm({
   clans: { id: string; name: string }[];
 }) {
   const [settings, setSettings] = useState<Settings>({
+    sabbat_players: initialSettings.sabbat_players === true,
     clans_enabled: (initialSettings.clans_enabled as string[] | null) ?? null,
     sects_enabled: (initialSettings.sects_enabled as string[]) ?? [],
     starting_budget: (initialSettings.starting_budget as Settings["starting_budget"]) ?? {
@@ -59,7 +61,7 @@ export function ChronicleSettingsForm({
 
   async function handleSave() {
     setStatus("saving");
-    const result = await updateChronicleSettingsAction(chronicleId, settings as unknown as Record<string, unknown>);
+    const result = await updateChronicleSettingsAction(chronicleId, { ...initialSettings, ...settings });
     if (result.error) {
       setStatus("error");
       setError(result.error);
@@ -84,6 +86,11 @@ export function ChronicleSettingsForm({
             </label>
           ))}
         </div>
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={settings.sabbat_players} disabled={!settings.sects_enabled.includes("sabbat")}
+            onChange={event => setSettings({ ...settings, sabbat_players:event.target.checked })} />
+          Autorizar Sabá para jogadores desta crônica
+        </label>
       </div>
 
       <div>

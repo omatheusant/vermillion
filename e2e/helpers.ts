@@ -1,3 +1,4 @@
+import { fixtureStep, fixtureTraits, fixtureAdvantages } from "../scripts/creation-fixture.mjs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
@@ -152,57 +153,14 @@ export async function seedPublishedCharacter(
     }),
   );
 
-  const skills = [
-    { skill_id: "persuasion", value: 3 },
-    { skill_id: "insight", value: 2 },
-    { skill_id: "etiquette", value: 2 },
-    { skill_id: "academics", value: 2 },
-    { skill_id: "investigation", value: 2 },
-    { skill_id: "stealth", value: 2 },
-    { skill_id: "subterfuge", value: 2 },
-    { skill_id: "awareness", value: 2 },
-    { skill_id: "athletics", value: 2 },
-    { skill_id: "brawl", value: 1 },
-    { skill_id: "drive", value: 1 },
-    { skill_id: "firearms", value: 1 },
-    { skill_id: "larceny", value: 1 },
-    { skill_id: "melee", value: 1 },
-    { skill_id: "survival", value: 1 },
-    { skill_id: "craft", value: 1 },
-    { skill_id: "animal_ken", value: 1 },
-    { skill_id: "intimidation", value: 1 },
-    { skill_id: "leadership", value: 1 },
-  ];
-  await step(
-    "save_character_skills",
-    await playerClient.rpc("save_character_skills", {
-      p_character_id: characterId,
-      p_expected_version: version,
-      p_skill_preset: "generalist",
-      p_skills: skills,
-      p_specializations: [],
-    }),
-  );
-
-  await step(
-    "save_character_disciplines",
-    await playerClient.rpc("save_character_disciplines", {
-      p_character_id: characterId,
-      p_expected_version: version,
-      p_disciplines: [
-        { discipline_id: "celerity", value: 2, source: "caitiff" },
-        { discipline_id: "potence", value: 1, source: "caitiff" },
-      ],
-    }),
-  );
+  version = await fixtureTraits(adminClient,draft,version,"celerity","potence");
 
   await step(
     "save_character_advantages",
     await playerClient.rpc("save_character_advantages", {
       p_character_id: characterId,
       p_expected_version: version,
-      p_merits: [],
-      p_flaws: [],
+      ...fixtureAdvantages,
     }),
   );
 
@@ -235,10 +193,7 @@ export async function seedPublishedCharacter(
     }),
   );
 
-  const { data: submitted, error: submitError } = await playerClient.rpc("submit_character_for_review", {
-    p_character_id: characterId,
-  });
-  if (submitError || !submitted) throw new Error(`submit_character_for_review: ${submitError?.message}`);
+  await fixtureStep(adminClient,draft,version,9);
 
   const { data: approved, error: approveError } = await narratorClient.rpc("approve_character", {
     p_character_id: characterId,

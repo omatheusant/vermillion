@@ -1,5 +1,10 @@
 "use client";
 
+import { calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
+import { predators, normalize } from "@/domain/v5/predators";
+import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
+import { GuideReference, guideEntry } from "./guide-reference";
+import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
 import { CourtStatus } from "./court-status";
 import { Brain, BicepsFlexed, UsersRound, ShieldAlert, ShieldCheck, Heart, Flame, Activity, Fingerprint, BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
@@ -17,6 +22,7 @@ import { ATTRIBUTE_CATEGORY, ATTRIBUTE_IDS, SKILL_IDS, type AttributeId, type Sk
 import type { Tables } from "@/lib/supabase/database.types";
 
 export interface CharacterSheetData {
+  budget?: {merits:number;flaws:number};
   character: Pick<Tables<"characters">, "id" | "name" | "clan_id" | "lineage" | "status" | "visibility" | "sect" | "ruleset_version" | "slug">;
   clanName: string | null;
   portraitUrl?: string | null;
@@ -24,10 +30,10 @@ export interface CharacterSheetData {
   details: Tables<"character_details"> | null;
   attributes: Pick<Tables<"character_attributes">, "attribute_id" | "value">[];
   skills: Pick<Tables<"character_skills">, "skill_id" | "value">[];
-  specializations: Pick<Tables<"character_specializations">, "id" | "skill_id" | "label" | "is_free">[];
+  specializations: Pick<Tables<"character_specializations">, "id" | "skill_id" | "label" | "is_free" | "origin">[];
   disciplines: Pick<Tables<"character_disciplines">, "id" | "discipline_id" | "value" | "source" | "notes">[];
-  merits: Pick<Tables<"character_advantages">, "id" | "kind" | "custom_label" | "dots" | "source">[];
-  flaws: Pick<Tables<"character_flaws">, "id" | "custom_label" | "dots" | "source">[];
+  merits: (Pick<Tables<"character_advantages">, "id" | "kind" | "custom_label" | "dots" | "source"> & {original_label?:string|null})[];
+  flaws: (Pick<Tables<"character_flaws">, "id" | "custom_label" | "dots" | "source"> & {original_label?:string|null})[];
   convictions: Pick<Tables<"character_convictions">, "id" | "label">[];
   touchstones: Pick<Tables<"character_touchstones">, "id" | "conviction_id" | "name" | "bond" | "meaning" | "is_private">[];
   tracks: Tables<"character_tracks"> | null;
@@ -61,15 +67,43 @@ const TABS: { value: string; label: string; icon: typeof UserRound }[] = [
  * (nunca "esconder visualmente" dado que já chegou ao client).
  */
 export function CharacterSheet({ data, altar = false }: { data: CharacterSheetData; altar?: boolean }) {
-  const { character, clanName, portraitUrl, details, attributes, skills, specializations, disciplines, merits, flaws, convictions, touchstones, tracks, xpEntries } = data;
+  const { character, clanName, portraitUrl, details, attributes, skills, merits, flaws, convictions, touchstones, xpEntries } = data;
+  const choices = readCreation(details?.creation_choices);
+  const creation = resolveCreation(choices, data.disciplines.map(d => ({disciplineId:d.discipline_id as DisciplineId, value:d.value})),
+    character.clan_id, data.tracks?.blood_potency ?? 1, {}, character.lineage === "thin_blood");
+  const { bonus } = creation;
+  const method = predators.find(p => p.id === choices.hunt.type);
+  const tracks = data.tracks && { ...data.tracks, humanity:data.tracks.humanity + bonus.humanity, blood_potency:data.tracks.blood_potency + bonus.potency };
+  const specializations = [...data.specializations];
+  if (bonus.specialty?.label) specializations.push({id:"predator",origin:"predator",is_free:true,skill_id:bonus.specialty.skillId,label:bonus.specialty.label});
+  const disciplines = [...data.disciplines];
+  if (bonus.discipline) {
+    const id = bonus.discipline;
+    const i = disciplines.findIndex(d => d.discipline_id === id);
+    if (i >= 0) disciplines[i] = { ...disciplines[i], value: disciplines[i].value+1,
+      notes: [disciplines[i].notes, disciplines[i].value + " de base + 1 do predador"].filter(Boolean).join(" · ") };
+    else disciplines.push({ id:"predator",discipline_id:id,value:1,notes:"1 do predador",
+      source:character.lineage === "caitiff" ? "caitiff" : clans[character.clan_id ?? ""]?.includes(id) ? "clan" : "out_of_clan" });
+  }
+  const powers = [...(data.powers ?? [])];
+  for (const p of creation.selected) {
+    if (!powers.some(row => row.discipline_id === p.discipline && [p.name, p.alias, guideEntry(p.id)?.previous].includes(row.reference_powers?.name ?? row.custom_name ?? "")))
+      powers.push({ id:p.id,discipline_id:p.discipline,custom_name:p.name,custom_level:p.level,custom_summary:bookReference(p.source),reference_powers:null });
+  }
+  const age = calendar(details?.birth_date ?? "", details?.embrace_date ?? "", "").age ?? details?.embrace_age;
+  const ritual = rituals.find(r => r.id === choices.ritual);
+  const ceremony = ceremonies.find(c => c.id === choices.ceremony);
 
   const attributeById = Object.fromEntries(attributes.map((a) => [a.attribute_id, a.value])) as Record<AttributeId, number>;
   const skillById = Object.fromEntries(skills.map((s) => [s.skill_id, s.value])) as Record<string, number>;
+  const granted = bonus.specialty && !skillById[bonus.specialty.skillId] ? bonus.specialty.skillId : null;
+  if (granted) skillById[granted] = 1;
   const lineageLabel = character.lineage === "clan" ? (clanName ?? character.clan_id ?? "—") : LINEAGE_LABELS[character.lineage];
 
   const historyFields = [
     { label: "Aparência", value: details?.appearance, isPrivate: false, dropCap: false },
     { label: "Personalidade", value: details?.personality, isPrivate: false, dropCap: false },
+    { label: "História pública", value: details?.public_story, isPrivate: false, dropCap: false },
     { label: "História humana", value: details?.human_history, isPrivate: true, dropCap: true },
     { label: "Relato do Abraço", value: details?.embrace_account, isPrivate: true, dropCap: false },
     { label: "Vida após o Abraço", value: details?.after_embrace, isPrivate: true, dropCap: false },
@@ -177,10 +211,18 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <Row label="Nome real" value={details?.real_name} />
               <Row label="Idade real" value={details?.real_age ? `${details.real_age} anos` : null} />
               <Row label="Senhor(a)" value={details?.sire_name} />
+              <Row label="Nascimento" value={details?.birth_date} />
               <Row label="Data do Abraço" value={details?.embrace_date} />
+              <Row label="Idade ao ser Abraçado" value={age == null ? "Desconhecida" : age + " anos"} />
             </dl>
           </SheetCard>
           {altar && <CourtStatus key={character.id} pc={character.id} score={data.courtScore ?? null} />}
+          {details?.creation_review && <p>Ficha legada · confira a origem dos totais com a narração.</p>}
+          {choices.hunt.type && <SheetCard title="Método de caça" framed={altar} isPrivate>
+            <p>{method?.name ?? "Recém-Abraçado sem método"}</p>
+            {method && <GuideReference id={method.id} />}
+            <dl>{Object.entries(bonus.fields).map(([id,title]) => <Row key={id} label={title} value={choices.hunt.answers[id]} />)}</dl>
+          </SheetCard>}
         </TabsContent>
 
         {/* Atributos */}
@@ -229,7 +271,8 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
                   <li key={spec.id}>
                     <Badge variant="outline" className="h-auto gap-1.5 px-2.5 py-1 text-sm font-normal">
                       <span className="text-ink-muted">{SKILL_LABELS[spec.skill_id as SkillId] ?? spec.skill_id}:</span>
-                      {spec.label}
+                      {spec.label} · {origins[(spec.origin ?? "legacy") as Specialty["origin"]]}
+                      {spec.origin === "predator" && granted && " · +1 ponto"}
                     </Badge>
                   </li>
                 ))}
@@ -240,27 +283,24 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Disciplinas */}
         <TabsContent value="disciplinas" data-sheet-tab="disciplinas" className="mt-6">
-          {altar ? <DisciplineCollection disciplines={disciplines} powers={data.powers} /> : disciplines.length === 0 ? (
-            <Empty>Nenhuma Disciplina registrada.</Empty>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {disciplines.map((d) => (
-                <Card key={d.id}>
-                  <CardContent className="flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="font-display text-2xl text-foreground">{DISCIPLINE_LABELS[d.discipline_id] ?? d.discipline_id}</p>
-                      {d.notes ? <p className="mt-1 text-xs text-ink-muted">{d.notes}</p> : null}
-                    </div>
-                    <DotRating value={d.value} />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+          <DisciplineCollection disciplines={disciplines} powers={powers} />
+          {data.powers === null && <p role="status">Não foi possível consultar os poderes da narração.</p>}
+          {ritual && <div>Ritual · {ritual.name}<GuideReference id={ritual.id} /></div>}
+          {ceremony && <div>Cerimônia · {ceremony.name}<GuideReference id={ceremony.id} /></div>}
         </TabsContent>
 
         {/* Vantagens e defeitos */}
         <TabsContent value="vantagens" data-sheet-tab="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
+          {([bonus.merits, bonus.flaws]).map((items,i) => {
+            const rows = i ? flaws : merits;
+            return <SheetCard key={i} title={i ? "Defeitos · distribuição" : "Vantagens · distribuição"} framed={altar}>
+              <p>Base {rows.filter(r => r.source === "base_budget").reduce((sum,r) => sum+r.dots,0)}{data.budget && "/" + (i ? data.budget.flaws : data.budget.merits)} · Predador +{Object.values(items).reduce((sum,n) => sum+n,0)} · XP +{rows.filter(r => r.source === "xp").reduce((sum,r) => sum+r.dots,0)}</p>
+              {Object.entries(items).map(([name,n]) => {
+                const base = rows.filter(r => normalize(r.custom_label ?? "") === normalize(name)).reduce((sum,r) => sum+r.dots,0);
+                return <p key={name}>{name} {base+n} · {base} + {n} do predador</p>;
+              })}
+            </SheetCard>;
+          })}
           <SheetCard framed={altar} icon={ShieldCheck} title="Vantagens">
             {merits.length === 0 ? (
               <p className="text-sm text-ink-muted">Nenhuma vantagem.</p>
@@ -268,7 +308,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <ul className="divide-y divide-border/40">
                 {merits.map((m) => (
                   <li key={m.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="text-foreground">{m.custom_label ?? "Vantagem"}</span>
+                    <span className="text-foreground">{m.custom_label ?? "Vantagem"}{m.original_label && m.original_label !== m.custom_label && " · " + m.original_label}</span>
                     <DotRating value={m.dots} />
                   </li>
                 ))}
@@ -282,7 +322,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <ul className="divide-y divide-border/40">
                 {flaws.map((f) => (
                   <li key={f.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="text-foreground">{f.custom_label ?? "Defeito"}</span>
+                    <span className="text-foreground">{f.custom_label ?? "Defeito"}{f.original_label && f.original_label !== f.custom_label && " · " + f.original_label}</span>
                     <DotRating value={f.dots} />
                   </li>
                 ))}
@@ -297,12 +337,14 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             <>
               <div className="grid gap-4 sm:grid-cols-3">
                 <Stat icon={altar ? Heart : undefined} label="Humanidade" value={tracks.humanity}>
+                  {bonus.humanity !== 0 && <p>{data.tracks?.humanity} de base · {bonus.humanity > 0 ? "+" : ""}{bonus.humanity} do predador</p>}
                   <DotRating value={tracks.humanity} max={10} className="flex-wrap gap-0.5" />
                 </Stat>
                 <Stat icon={altar ? Flame : undefined} label="Fome" value={tracks.hunger}>
                   <DotRating value={tracks.hunger} tone="crimson" />
                 </Stat>
                 <Stat icon={altar ? Droplet : undefined} label="Potência de Sangue" value={tracks.blood_potency} />
+                {bonus.potency > 0 && <p>{data.tracks?.blood_potency} de base + 1 do predador</p>}
               </div>
               <div className="grid gap-6 md:grid-cols-2">
                 <Card className={altar ? "silver-frame" : undefined}>
@@ -415,6 +457,7 @@ function DisciplineCollection({ disciplines, powers }: Pick<CharacterSheetData, 
           const records = powers?.filter(p => p.discipline_id === id) ?? [];
           return (
             <SheetCard framed key={id} title={DISCIPLINE_LABELS[id] ?? id}>
+              <GuideReference id={id} />
               {discipline && (
                 <div className="flex items-center justify-between gap-3">
                   <span>Nível {discipline.value}</span>
@@ -424,15 +467,20 @@ function DisciplineCollection({ disciplines, powers }: Pick<CharacterSheetData, 
               {discipline?.notes && <p className="mt-3 whitespace-pre-wrap text-ink-muted">{discipline.notes}</p>}
               {records.map(power => {
                 const reference = power.reference_powers;
+                const name = power.custom_name ?? reference?.name;
+                const known = name && catalog.find(p => p.discipline === power.discipline_id &&
+                  [p.name, p.alias, guideEntry(p.id)?.previous].includes(name));
                 const level = power.custom_level ?? reference?.level;
                 const summary = power.custom_summary ?? reference?.summary;
                 return (
                   <div key={power.id} className="power-record">
                     <div className="flex justify-between gap-3">
-                      <span className="font-medium">{power.custom_name ?? reference?.name ?? "Poder registrado"}</span>
+                      <span className="font-medium">{(known && known.name) || name || "Poder registrado"}</span>
                       {level != null && <small className="shrink-0">Nível {level}</small>}
                     </div>
-                    {summary && <p className="mt-2 whitespace-pre-wrap text-ink-muted">{summary}</p>}
+                    {known && <GuideReference id={known.id} />}
+                    {summary && (!known || (power.custom_summary && summary !== bookReference(known.source))) &&
+                      <p className="mt-2 whitespace-pre-wrap text-ink-muted">{summary}</p>}
                   </div>
                 );
               })}

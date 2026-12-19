@@ -1,3 +1,7 @@
+import { readCreation } from "@/domain/v5/creation";
+import { clans as trios } from "@/domain/v5/catalog";
+import { huntEffects } from "@/domain/v5/predators";
+import { creationSettings, specialtyRows, traitPoints } from "@/lib/wizard";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { WizardStepIdentity } from "@/components/vermillion/wizard-step-identity";
@@ -12,7 +16,7 @@ import { WizardStepStory } from "@/components/vermillion/wizard-step-story";
 import { WizardStepReview } from "@/components/vermillion/wizard-step-review";
 import {
   getOwnedCharacterOrNotFound,
-  getCharacterDetails,
+  getCharacterDetails, getSheetProgress,
   getClanCatalog,
   getCharacterDisciplines,
   getCharacterAttributes,
@@ -40,7 +44,15 @@ export default async function EditarPersonagemPage({
 
   const { supabase, character } = await getOwnedCharacterOrNotFound(id);
   const details = await getCharacterDetails(supabase, id);
-
+  const choices = readCreation(details?.creation_choices);
+  if (character.lineage === "thin_blood" && choices.hunt.type) {
+    choices.saved[choices.hunt.type] = choices.hunt;
+    choices.hunt = { type:"", specialty:"", discipline:"", answers:{} };
+    choices.powers = [];
+    choices.ritual = choices.ceremony = "";
+  }
+  const settings = await creationSettings(supabase, character.chronicle_id);
+  const bonus = huntEffects(choices.hunt,character.clan_id,1,character.lineage === "thin_blood");
   let stepContent;
 
   if (step === 1) {
@@ -80,12 +92,16 @@ export default async function EditarPersonagemPage({
       <WizardStepLineage
         characterId={id}
         initialVersion={character.version}
-        clans={clans.map((clan) => ({ ...clan, portraitUrl: portraits.get(clan.id) }))}
-        hasSavedDisciplines={disciplines.length > 0}
+        clans={clans.filter(c => c.id === character.clan_id || !settings.enabled || settings.enabled.includes(c.id))
+          .map(clan => ({ ...clan, disciplines: trios[clan.id] ?? clan.disciplines, portraitUrl: portraits.get(clan.id) }))}
+        settings={settings}
+        savedIds={disciplines.filter(d => d.source !== "out_of_clan").map(d => d.discipline_id)}
         initial={{
           lineage,
           sireName: details?.sire_name ?? "",
           embraceDate: details?.embrace_date ?? "",
+          birth: details?.birth_date ?? "",
+          declared: details?.embrace_age?.toString() ?? "",
           sect: (character.sect as Sect | null) ?? null,
         }}
       />
@@ -102,6 +118,7 @@ export default async function EditarPersonagemPage({
     stepContent = <WizardStepAttributes characterId={id} initialVersion={character.version} initial={initial} />;
   } else if (step === 4) {
     const { skills, specializations } = await getCharacterSkills(supabase, id);
+    const { data: ledger } = await supabase.from("xp_ledger").select("delta,applied_at").eq("character_id",id).throwOnError();
     const initial = Object.fromEntries(
       SKILL_IDS.map((skillId) => [skillId, skills.find((s) => s.skill_id === skillId)?.value ?? 0]),
     ) as Record<SkillId, number>;
@@ -112,30 +129,21 @@ export default async function EditarPersonagemPage({
         initialVersion={character.version}
         initialPreset={(character.skill_preset as "generalist" | "balanced" | "specialist") ?? "generalist"}
         initial={initial}
-        initialSpecializations={specializations.map((s) => ({
-          skillId: s.skill_id as SkillId,
-          label: s.label,
-          isFree: s.is_free,
-        }))}
+        initialSpecializations={specialtyRows(specializations)}
+        bonus={bonus.specialty}
+        xp={ledger.filter(row => row.applied_at || row.delta < 0).reduce((sum,row) => sum+row.delta,0)}
       />
     );
   } else if (step === 5) {
     const disciplineRows = await getCharacterDisciplines(supabase, id);
     const powers = await getPowersForDisciplines(supabase, [...DISCIPLINE_IDS]);
 
-    let clanDisciplineIds: DisciplineId[] = [];
-    if (character.lineage === "clan" && character.clan_id) {
-      const { data: clan } = await supabase
-        .from("reference_clans")
-        .select("disciplines")
-        .eq("id", character.clan_id)
-        .maybeSingle();
-      clanDisciplineIds = (clan?.disciplines ?? []) as DisciplineId[];
-    }
-
+    const clanDisciplineIds = trios[character.clan_id ?? ""] ?? [];
+    const { tracks } = await getCharacterHumanity(supabase,id);
+    const { merits } = await getCharacterAdvantages(supabase,id);
     const thinBloodRow = disciplineRows.find((d) => d.discipline_id === "thin_blood_alchemy");
     const initialPicks = disciplineRows
-      .filter((d) => d.discipline_id !== "thin_blood_alchemy")
+      .filter(d => d.discipline_id !== "thin_blood_alchemy" && d.source !== "out_of_clan")
       .map((d) => ({ disciplineId: d.discipline_id as DisciplineId, value: d.value }));
 
     stepContent = (
@@ -144,6 +152,11 @@ export default async function EditarPersonagemPage({
         initialVersion={character.version}
         lineage={character.lineage}
         clanDisciplineIds={clanDisciplineIds}
+        initialChoices={choices}
+        clan={character.clan_id}
+        traits={traitPoints(merits)}
+        needsReview={details?.creation_review ?? false}
+        potency={tracks?.blood_potency ?? 1}
         powers={powers.map((p) => ({ ...p, verification_status: p.verification_status }))}
         initialPicks={initialPicks}
         initialAlchemy={{ level: thinBloodRow?.value ?? 0, note: thinBloodRow?.notes ?? "" }}
@@ -159,17 +172,21 @@ export default async function EditarPersonagemPage({
         initialVersion={character.version}
         catalog={catalog}
         lineage={character.lineage}
-        initialMerits={merits.map((m) => ({ refId: m.ref_id, customLabel: m.custom_label ?? "", dots: m.dots }))}
-        initialFlaws={flaws.map((f) => ({ refId: f.ref_id, customLabel: f.custom_label ?? "", dots: f.dots }))}
+        budget={settings.budget}
+        bonus={bonus}
+        initialMerits={merits.filter(m => m.source === "base_budget").map(m => ({ refId:m.ref_id, customLabel:m.original_label ?? "", dots:m.dots }))}
+        initialFlaws={flaws.filter(f => f.source === "base_budget").map(f => ({ refId:f.ref_id, customLabel:f.original_label ?? "", dots:f.dots }))}
       />
     );
   } else if (step === 7) {
-    const { convictions, touchstones } = await getCharacterHumanity(supabase, id);
+    const { convictions, touchstones, tracks } = await getCharacterHumanity(supabase, id);
 
     stepContent = (
       <WizardStepHumanity
         characterId={id}
         initialVersion={character.version}
+        humanity={tracks?.humanity}
+        modifier={bonus.humanity}
         initialConvictions={convictions.map((c) => ({ clientId: c.id, label: c.label }))}
         initialTouchstones={touchstones.map((t) => ({
           convictionClientId: t.conviction_id ?? "",
@@ -191,6 +208,7 @@ export default async function EditarPersonagemPage({
         initial={{
           appearance: details?.appearance ?? "",
           personality: details?.personality ?? "",
+          publicStory: details?.public_story ?? "",
           humanHistory: details?.human_history ?? "",
           embraceAccount: details?.embrace_account ?? "",
           afterEmbrace: details?.after_embrace ?? "",
@@ -204,7 +222,7 @@ export default async function EditarPersonagemPage({
   } else if (step === 9) {
     const result = await getSubmissionIssues(supabase, id);
 
-    const [attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, clanName, portraitUrl] =
+    const [attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, clanName, portraitUrl, progress] =
       await Promise.all([
         getCharacterAttributes(supabase, id),
         getCharacterSkills(supabase, id),
@@ -215,6 +233,7 @@ export default async function EditarPersonagemPage({
           ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle().then((r) => r.data?.name ?? null)
           : Promise.resolve(null),
         getCharacterPortraitSignedUrl(supabase, id),
+        getSheetProgress(supabase,id),
       ]);
 
     stepContent = (
@@ -223,6 +242,8 @@ export default async function EditarPersonagemPage({
         characterName={character.name}
         initialIssues={result.issues}
         summary={{
+          ...progress,
+          budget:settings.budget,
           character,
           clanName,
           portraitUrl,
@@ -250,7 +271,7 @@ export default async function EditarPersonagemPage({
 
   return (
     <GothicShell navItems={NAV_ITEMS} homeHref="/app" actions={<AccountActions />}>
-      {stepContent}
+      <div key={id + "-" + step + "-" + character.version}>{stepContent}</div>
     </GothicShell>
   );
 }

@@ -19,7 +19,7 @@ export const WIZARD_STEP_TITLES = [
   "Linhagem e sociedade",
   "Atributos",
   "Perícias",
-  "Disciplinas e poderes",
+  "Disciplinas, predador e poderes",
   "Vantagens e Defeitos",
   "Humanidade e crenças",
   "História e aparência",

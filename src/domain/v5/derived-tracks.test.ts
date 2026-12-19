@@ -6,7 +6,7 @@ describe("derived tracks", () => {
     expect(calculateHealth([{ attributeId: "stamina", value: 3 }])).toBe(6);
   });
 
-  it("Força de Vontade = Compostura + Determinação", () => {
+  it("Força de Vontade = Autocontrole + Determinação", () => {
     const attrs = [
       { attributeId: "composure" as const, value: 2 },
       { attributeId: "resolve" as const, value: 4 },

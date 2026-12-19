@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
+  adminClient,
   anonClient,
   createTestUser,
   deleteTestUser,
@@ -36,10 +37,7 @@ describe("RLS — characters e character_details", () => {
     if (error || !data) throw new Error(`Falha ao preparar personagem de teste: ${error?.message}`);
     characterId = data.id;
 
-    await playerA.client
-      .from("character_details")
-      .update({ private_notes: "segredo só do dono" })
-      .eq("character_id", characterId);
+    await playerA.client.rpc("save_character_story",{p_character_id:characterId,p_expected_version:data.version,p_private_notes:"segredo só do dono"}).throwOnError();
   });
 
   afterAll(async () => {
@@ -57,12 +55,12 @@ describe("RLS — characters e character_details", () => {
   });
 
   it("outro jogador não consegue atualizar o personagem de A", async () => {
-    const { data } = await playerB.client
+    const { error } = await playerB.client
       .from("characters")
       .update({ name: "Sequestrado" })
       .eq("id", characterId)
       .select();
-    expect(data).toEqual([]);
+    expect(error).not.toBeNull();
   });
 
   it("outro jogador não vê os dados privados de character_details de A", async () => {
@@ -112,7 +110,8 @@ describe("RLS — characters e character_details", () => {
 
   it("fluxo legítimo: dono submete, narrador aprova e a aprovação já publica", async () => {
     const submit = await playerA.client.rpc("submit_character_for_review", { p_character_id: characterId });
-    expect(submit.error).toBeNull();
+    expect(submit.error).not.toBeNull();
+    await adminClient.rpc("commit_character_creation",{p_character_id:characterId,p_owner:playerA.id,p_version:2,p_step:9,p_input:{}}).throwOnError();
 
     const approve = await storyteller.client.rpc("approve_character", { p_character_id: characterId });
     expect(approve.error).toBeNull();

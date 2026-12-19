@@ -11,12 +11,12 @@ function clock(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
 
-type PremiereProps = { src: string } & (
+type PremiereProps = { src: string; playbackKey?: string } & (
   | { account: string; seconds: number; onPreviewEnd?: never }
   | { account?: never; seconds?: never; onPreviewEnd: () => void }
 );
 
-export function Premiere({ src, account, seconds = 0, onPreviewEnd }: PremiereProps) {
+export function Premiere({ src, account, playbackKey, seconds = 0, onPreviewEnd }: PremiereProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const lastSave = useRef(seconds);
@@ -62,7 +62,7 @@ export function Premiere({ src, account, seconds = 0, onPreviewEnd }: PremierePr
     document.addEventListener("fullscreenchange", fullscreen);
     const remember = () => {
       if (account && !ending.current && el.currentTime > 0) {
-        try { sessionStorage.setItem("intro:" + account, String(el.currentTime)); } catch {}
+        try { sessionStorage.setItem("intro:" + playbackKey, String(el.currentTime)); } catch {}
       }
     };
     window.addEventListener("pagehide", remember);
@@ -75,7 +75,7 @@ export function Premiere({ src, account, seconds = 0, onPreviewEnd }: PremierePr
       document.removeEventListener("fullscreenchange", fullscreen);
       window.removeEventListener("pagehide", remember);
     };
-  }, [done, src, account]);
+  }, [done, src, account, playbackKey]);
 
   useEffect(() => {
     if (phase !== "fade") return;
@@ -117,6 +117,7 @@ export function Premiere({ src, account, seconds = 0, onPreviewEnd }: PremierePr
       void document.exitFullscreen().catch(() => {});
     }
     if (!account) return;
+    try { sessionStorage.removeItem("intro:" + playbackKey); } catch {}
     // Idempotent. A slow or unavailable database must never block the dashboard.
     const save = () => createClient().rpc("vm_intro", { op: "finish", p: { account } })
       .abortSignal(AbortSignal.timeout(5000));
@@ -154,8 +155,8 @@ export function Premiere({ src, account, seconds = 0, onPreviewEnd }: PremierePr
                 setDuration(el.duration);
                 let resume = seconds;
                 try {
-                  resume = Number(sessionStorage.getItem("intro:" + account) ?? seconds);
-                  sessionStorage.removeItem("intro:" + account);
+                  resume = Number(sessionStorage.getItem("intro:" + playbackKey) ?? seconds);
+                  sessionStorage.removeItem("intro:" + playbackKey);
                 } catch {}
                 if (resume > 0 && resume < el.duration) el.currentTime = resume;
               }

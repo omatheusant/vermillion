@@ -6,7 +6,7 @@ export function calculateHealth(attributes: AttributeDots[]): number {
   return stamina + 3;
 }
 
-/** Força de Vontade = Compostura (composure) + Determinação (resolve). */
+/** Força de Vontade = Autocontrole (composure) + Determinação (resolve). */
 export function calculateWillpower(attributes: AttributeDots[]): number {
   const composure = attributes.find((a) => a.attributeId === "composure")?.value ?? 0;
   const resolve = attributes.find((a) => a.attributeId === "resolve")?.value ?? 0;

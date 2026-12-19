@@ -7,12 +7,7 @@ export interface XpLedgerEntry {
   created_at: string;
 }
 
-/**
- * Lista somente-leitura do histórico de XP. A compra/gasto de XP em si
- * (fluxo de aprovação do narrador) fica para uma rodada futura — aqui
- * só exibimos o que já está em xp_ledger, nunca subtraindo nada no
- * client (docs/V5_RULES_MATRIX.md §5).
- */
+/** Reservas de criação são efetivadas quando a narração aprova a ficha. */
 export function XpLedger({ entries, showUnit = false }: { entries: XpLedgerEntry[]; showUnit?: boolean }) {
   if (entries.length === 0) {
     return <p className="text-sm text-ink-muted">Nenhum lançamento de XP ainda.</p>;
@@ -25,7 +20,7 @@ export function XpLedger({ entries, showUnit = false }: { entries: XpLedgerEntry
           <div>
             <p className="text-foreground">{entry.reason}</p>
             <p className="text-xs text-ink-muted">
-              {entry.category} · {new Date(entry.created_at).toLocaleDateString("pt-BR")}
+              {entry.category === "creation_specialty" ? (entry.applied_at ? "Especialização aprovada" : "Reserva para aprovação") : entry.category} · {new Date(entry.created_at).toLocaleDateString("pt-BR")}
             </p>
           </div>
           <span className={entry.delta >= 0 ? "text-foreground" : "text-accent-crimson-bright"}>
