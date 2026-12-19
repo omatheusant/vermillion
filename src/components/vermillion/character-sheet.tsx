@@ -299,7 +299,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <p>Base {rows.filter(r => r.source === "base_budget").reduce((sum,r) => sum+r.dots,0)}{data.budget && "/" + (i ? data.budget.flaws : data.budget.merits)} · Predador +{Object.values(items).reduce((sum,n) => sum+n,0)} · XP +{rows.filter(r => r.source === "xp").reduce((sum,r) => sum+r.dots,0)}</p>
               {Object.entries(items).map(([name,n]) => {
                 const base = rows.filter(r => normalize(advantageName(r.custom_label ?? "")) === normalize(advantageName(name))).reduce((sum,r) => sum+r.dots,0);
-                return <div key={name}>{advantageName(name)} {base+n} · {base} + {n} do predador<AdvantageReference name={name} compact /></div>;
+                return <div key={name}>{advantageName(name)} {base+n} · {base} + {n} do predador<AdvantageReference name={name} /></div>;
               })}
             </SheetCard>;
           })}
@@ -314,7 +314,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
                       <span className="text-foreground">{advantageName(m.custom_label ?? "Vantagem")}{m.original_label && m.original_label !== m.custom_label && " · " + m.original_label}</span>
                       <DotRating value={m.dots} />
                     </div>
-                    {m.custom_label && <AdvantageReference name={m.custom_label} compact />}
+                    {m.custom_label && <AdvantageReference name={m.custom_label} />}
                   </li>
                 ))}
               </ul>
@@ -331,7 +331,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
                       <span className="text-foreground">{advantageName(f.custom_label ?? "Defeito")}{f.original_label && f.original_label !== f.custom_label && " · " + f.original_label}</span>
                       <DotRating value={f.dots} />
                     </div>
-                    {f.custom_label && <AdvantageReference name={f.custom_label} compact />}
+                    {f.custom_label && <AdvantageReference name={f.custom_label} />}
                   </li>
                 ))}
               </ul>

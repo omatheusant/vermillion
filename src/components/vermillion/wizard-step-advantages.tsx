@@ -199,7 +199,7 @@ export function WizardStepAdvantages({
               <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="text-sm font-medium">{advantageName(c.name)}</p>
                 <span className="text-xs text-ink-muted">{c.kind === "background" ? "Antecedente" : c.kind === "flaw" ? "Defeito" : "Qualidade"} · {dotsLabel(c)}</span>
-                <AdvantageReference name={c.name} summary={c.summary} compact />
+                <AdvantageReference name={c.name} summary={c.summary} />
               </div>
               <Button type="button" variant="outline" size="sm" aria-label={"Adicionar " + advantageName(c.name)}
                 onClick={() => addCatalogItem(setItems, c)}>

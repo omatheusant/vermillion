@@ -11,6 +11,7 @@ describe("Vantagens e Defeitos no Acervo", () => {
       expect(entry.page).toBeGreaterThanOrEqual(4);
       expect(entry.page).toBeLessThanOrEqual(16);
       expect(entry.description.length).toBeGreaterThan(30);
+      expect(entry.description.length).toBeLessThanOrEqual(120);
     }
   });
 
