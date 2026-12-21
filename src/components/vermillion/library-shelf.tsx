@@ -109,11 +109,15 @@ export function LibraryShelf({ sections }: { sections: Section[] }) {
         </div>
         {book ? (
           <div className="acervo-detail">
-            <div>
-              <h3>{book.title}</h3>
-              {book.subtitle && <p>{book.subtitle}</p>}
-              {book.description && <p>{book.description}</p>}
-              {book.pageCount != null && <p>{book.pageCount} pág.</p>}
+            <div className="acervo-descriptions">
+              {books.map((volume, i) => (
+                <div key={volume.slug} aria-hidden={i !== index}>
+                  <h3>{volume.title}</h3>
+                  {volume.subtitle && <p>{volume.subtitle}</p>}
+                  {volume.description && <p>{volume.description}</p>}
+                  {volume.pageCount != null && <p>{volume.pageCount} pág.</p>}
+                </div>
+              ))}
             </div>
             <Link href={volumeHref(book)}><BookOpen size={18} />Ler volume</Link>
           </div>

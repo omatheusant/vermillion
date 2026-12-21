@@ -236,6 +236,10 @@
 .acervo-info p { font-size: max(.86em, 13px); }
 .acervo-empty { text-align: center; font-style: italic; padding-top: 1.7em; }
 .acervo-empty svg { margin: 0 auto .65em; color: silver; }
+/* A sinopse mais alta da prateleira reserva espaço para todas as outras. */
+.acervo-descriptions { display: grid; min-width: 0; width: 100%; }
+.acervo-descriptions > div { grid-area: 1 / 1; }
+.acervo-descriptions > [aria-hidden="true"] { visibility: hidden; }
 .acervo-detail { padding-top: 1em; justify-content: space-between; gap: 1rem; }
 .acervo-detail a { gap: 10px; padding: 10px 20px; flex: none; color: white; border-radius: 4px; background: #50000d; border: 1px solid #aa5565; }
 .acervo :is(button,a):focus-visible { outline: 2px solid white; outline-offset: 2px; }

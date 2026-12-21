@@ -1,0 +1,397 @@
+{
+  "Adversário": {
+    "name": "Adversário",
+    "page": 4,
+    "description": "Um vampiro ou grupo rival usa seus recursos para prejudicar você."
+  },
+  "Afinidade com Disciplina": {
+    "name": "Afinidade com Disciplina",
+    "page": 16,
+    "description": "Comece com 1 ponto na Disciplina escolhida. Evolua pelo custo de fora do clã, sem bônus de Ressonância."
+  },
+  "Aliados": {
+    "name": "Aliados",
+    "page": 4,
+    "description": "Mortais agem em seu favor. Some Efetividade e Confiabilidade, até 6 pontos por aliado."
+  },
+  "Analfabetismo": {
+    "name": "Analfabeto",
+    "page": 10,
+    "description": "Você não lê nem escreve. Erudição e Ciência ficam limitadas a 1 ponto cada."
+  },
+  "Arcaico": {
+    "name": "Arcaico",
+    "page": 15,
+    "description": "Sua Tecnologia fica em 0. Você não consegue usar computadores ou celulares."
+  },
+  "Arsenal Oculto": {
+    "name": "Arsenal Oculto",
+    "page": 9,
+    "description": "Cada ponto acrescenta uma pistola, uma arma longa e munição ao refúgio."
+  },
+  "Belo": {
+    "name": "Belo",
+    "page": 10,
+    "description": "Ganhe 1 dado em testes sociais nos quais a beleza ajuda."
+  },
+  "Biblioteca": {
+    "name": "Biblioteca",
+    "page": 9,
+    "description": "Some 1 dado por ponto em pesquisas da especialização de Erudição, Investigação ou Ocultismo escolhida."
+  },
+  "Bloqueio Folclórico": {
+    "name": "Tabu Folclórico",
+    "page": 13,
+    "description": "Diante da barreira escolhida, recue ou gaste 1 ponto de Força de Vontade para superá-la."
+  },
+  "Cadáver Conhecido": {
+    "name": "Cadáver Identificado",
+    "page": 5,
+    "description": "Sua morte é conhecida. Testemunhas ou registros de óbito podem revelar sua identidade."
+  },
+  "Carne Morta": {
+    "name": "Carne Morta",
+    "page": 16,
+    "description": "Seu corpo se decompõe. Exames revelam a morte e você perde 1 dado em testes sociais presenciais com mortais."
+  },
+  "Cela": {
+    "name": "Cela",
+    "page": 9,
+    "description": "Exige Refúgio Base 2 ou 3. Fugir tem Dificuldade 5. Pontos extras melhoram a capacidade ou a segurança."
+  },
+  "Comer Comida": {
+    "name": "Ingerir Comida",
+    "page": 12,
+    "description": "Você pode comer, mas a comida não sacia a Fome e deve ser expelida antes do descanso diurno."
+  },
+  "Contatos": {
+    "name": "Contatos",
+    "page": 4,
+    "description": "Uma fonte fornece informações ou bens. Quanto maior o nível, mais difícil pode ser o pedido."
+  },
+  "Dentes de Leite": {
+    "name": "Dente de Leite",
+    "page": 16,
+    "description": "Você não tem presas úteis. Precisa de outro meio de obter o sangue para se alimentar."
+  },
+  "Dependência Química": {
+    "name": "Dependência",
+    "page": 12,
+    "description": "Se a última presa não usou a substância, perca 1 dado nos testes, exceto para obtê-la imediatamente."
+  },
+  "Deslumbrante": {
+    "name": "Deslumbrante",
+    "page": 10,
+    "description": "Ganhe 2 dados em testes sociais nos quais a beleza ajuda."
+  },
+  "Desprezado": {
+    "name": "Desprezado",
+    "page": 6,
+    "description": "Um grupo sabota você. Perca 2 dados para convencer alguém neutro a apoiá-lo ou fazer um favor."
+  },
+  "Escravo do Vínculo": {
+    "name": "Viciado em Laço",
+    "page": 13,
+    "description": "Viciado em Laço tira 1 dado para agir contra o Laço."
+  },
+  "Estigma": {
+    "name": "Estigma",
+    "page": 13,
+    "description": "Ao atingir Fome 4, você sangra pelas mãos, pés e testa. Isso deixa rastros e pode prejudicar testes."
+  },
+  "Exclusão de Presa": {
+    "name": "Exclusão de Presa",
+    "page": 11,
+    "description": "Escolha um grupo que se recusa a caçar. Alimentar-se dele causa Máculas."
+  },
+  "Execrado": {
+    "name": "Segregado",
+    "page": 6,
+    "description": "Os membros da facção ofendida agem para prejudicar você."
+  },
+  "Fama": {
+    "name": "Fama",
+    "page": 6,
+    "description": "Cada ponto reduz em 1 a Dificuldade social com fãs, mas torna mais difícil passar despercebido."
+  },
+  "Faro de Sangue": {
+    "name": "Sabujo de Sangue",
+    "page": 11,
+    "description": "Identifique a Ressonância pelo cheiro com Determinação + Percepção, Dificuldade 3."
+  },
+  "Feio": {
+    "name": "Feio",
+    "page": 10,
+    "description": "Perca 1 dado em testes sociais nos quais sua aparência atrapalha."
+  },
+  "Gula de Ferro": {
+    "name": "Esôfago de Ferro",
+    "page": 11,
+    "description": "Você pode consumir sangue frio, estragado ou fracionado, sem Ressonância. Indisponível para Ventrue."
+  },
+  "Identidade Falsa": {
+    "name": "Máscara",
+    "page": 5,
+    "description": "Sua identidade falsa resiste a verificações locais no nível 1 e a investigações nacionais no nível 2."
+  },
+  "Indigente": {
+    "name": "Destituído",
+    "page": 5,
+    "description": "Você não tem dinheiro nem casa. Recursos 0, por si só, não impõe essa condição."
+  },
+  "Influência": {
+    "name": "Influência",
+    "page": 6,
+    "description": "Você mobiliza um setor ou região mortal. Na cidade inteira, sua influência costuma valer 1 ponto a menos."
+  },
+  "Infâmia": {
+    "name": "Infâmia",
+    "page": 6,
+    "description": "Sua reputação provoca medo ou hostilidade e pode aumentar a Dificuldade dos testes de reação."
+  },
+  "Ingênue": {
+    "name": "Ar de Inocência",
+    "page": 10,
+    "description": "Ganhe 2 dados para evitar suspeitas ou desviar a culpa quando sua aparência ajudar."
+  },
+  "Inimigos": {
+    "name": "Inimigos",
+    "page": 4,
+    "description": "Mortais agem contra você. O valor de cada inimigo depende da capacidade dele de causar problemas."
+  },
+  "Invinculável": {
+    "name": "À Prova de Laço",
+    "page": 13,
+    "description": "Você não pode ser submetido a um Laço de Sangue. Isso não dá imunidade a outras formas de controle."
+  },
+  "Isca para Estaca": {
+    "name": "Isca de Estaca",
+    "page": 13,
+    "description": "Uma estaca que atravessa seu coração provoca Morte Final. Avise o Narrador antes de resolver a cena."
+  },
+  "Laboratório": {
+    "name": "Laboratório",
+    "page": 9,
+    "description": "Exige Refúgio Base 2 ou 3. Some 1 dado por ponto em pesquisas da especialização de Ciência ou Tecnologia."
+  },
+  "Lacaios": {
+    "name": "Lacaios",
+    "page": 4,
+    "description": "Ajudantes prestam serviços regulares. Níveis maiores permitem que resolvam problemas por conta própria."
+  },
+  "Linguística": {
+    "name": "Linguística",
+    "page": 10,
+    "description": "Cada ponto permite falar, ler e escrever em um idioma adicional."
+  },
+  "Liquidator": {
+    "name": "Liquidador",
+    "page": 15,
+    "description": "Liquidador tira 2 dados sociais contra sangues-ralos, exceto Intimidação."
+  },
+  "Localização Privilegiada": {
+    "name": "Localização",
+    "page": 9,
+    "description": "O endereço do refúgio dá 2 dados em uma atividade local, como caçar, ou proteção equivalente."
+  },
+  "Luxo": {
+    "name": "Luxo",
+    "page": 9,
+    "description": "Ganhe 2 dados em testes sociais com hóspedes mortais no refúgio."
+  },
+  "Maldição Folclórica": {
+    "name": "Perdição Folclórica",
+    "page": 13,
+    "description": "Escolha uma fonte, como prata ou água benta. A exposição a ela causa dano Agravado."
+  },
+  "Maldição do Clã": {
+    "name": "Maldição de Clã",
+    "page": 15,
+    "description": "Escolha uma Perdição de clã. Aplique metade da Gravidade, arredondada para baixo, com mínimo de 1."
+  },
+  "Malvisto": {
+    "name": "Malquisto",
+    "page": 6,
+    "description": "Perca 1 dado social com grupos da cidade, exceto Contatos, Aliados e apoiadores leais."
+  },
+  "Mawla": {
+    "name": "Mawla",
+    "page": 4,
+    "description": "Um vampiro ou grupo oferece conselhos, informações ou apoio político ocasional e espera reciprocidade."
+  },
+  "Organovoro": {
+    "name": "Organívoro",
+    "page": 12,
+    "description": "Só carne e órgãos humanos reduzem sua Fome. Apenas o coração pode fornecer Ressonância."
+  },
+  "Parece Vivo": {
+    "name": "Semblante de Vida",
+    "page": 16,
+    "description": "Você parece vivo e consegue comer. Apenas exames avançados revelam sinais à noite. Incompatível com Carne Morta."
+  },
+  "Perseguidores": {
+    "name": "Perseguidores",
+    "page": 4,
+    "description": "Você atrai pessoas obsessivas. Quando se livra de uma, outra costuma tomar o lugar dela."
+  },
+  "Predador Óbvio": {
+    "name": "Predador Manifesto",
+    "page": 11,
+    "description": "Sem Rebanho. Perca 1 dado para acalmar humanos e 2 na caça, salvo perseguição e abate puramente físicos."
+  },
+  "Proteção Mística": {
+    "name": "Proteção",
+    "page": 9,
+    "description": "Some 1 dado por ponto contra vigilância sobrenatural e outras invasões combinadas com o narrador."
+  },
+  "Rebanho": {
+    "name": "Rebanho",
+    "page": 11,
+    "description": "Você pode se alimentar do grupo toda semana sem teste de caça. O nível define o tamanho do grupo."
+  },
+  "Reconhecimento de Vaso": {
+    "name": "Reconhecer Presa",
+    "page": 11,
+    "description": "Detecte pelo cheiro se alguém se alimentou do mortal recentemente. Teste Determinação + Percepção, Dificuldade 2."
+  },
+  "Recursos": {
+    "name": "Recursos",
+    "page": 5,
+    "description": "Os pontos indicam seu padrão de vida e a riqueza a que tem acesso, de um salário a uma fortuna."
+  },
+  "Refúgio": {
+    "name": "Refúgio Base",
+    "page": 8,
+    "description": "Cada ponto dificulta localizar, invadir ou vigiar o refúgio e dá 1 dado para perceber perigo lá dentro."
+  },
+  "Refúgio Assombrado": {
+    "name": "Assombrado",
+    "page": 8,
+    "description": "Perca pelo menos 1 dado por ponto nos testes afetados pela manifestação sobrenatural do refúgio."
+  },
+  "Refúgio Comprometido": {
+    "name": "Comprometido",
+    "page": 8,
+    "description": "O local já foi invadido ou está sob observação. Invasores e espiões ganham 2 dados para entrar ou vigiar."
+  },
+  "Refúgio Sinistro": {
+    "name": "Assustador",
+    "page": 8,
+    "description": "O ambiente inquieta hóspedes humanos. Perca 2 dados em testes sociais para seduzi-los ou deixá-los à vontade ali."
+  },
+  "Registro de Risco": {
+    "name": "Corpo Frio Identificado",
+    "page": 5,
+    "description": "Agências de inteligência têm seus dados biométricos. A Segunda Inquisição pode identificar você."
+  },
+  "Repulsivo": {
+    "name": "Repulsivo",
+    "page": 10,
+    "description": "Perca 2 dados em testes sociais nos quais sua aparência atrapalha."
+  },
+  "Resistência ao Vínculo": {
+    "name": "Resistência ao Laço",
+    "page": 13,
+    "description": "Some 1 dado por ponto aos testes para resistir ao Laço de Sangue."
+  },
+  "Rosto Famoso": {
+    "name": "Rosto Famoso",
+    "page": 10,
+    "description": "Você lembra uma celebridade. Ganhe 2 dados ao explorar a semelhança e perca 2 ao evitar reconhecimento."
+  },
+  "Sala de Cirurgia": {
+    "name": "Sala de Operações",
+    "page": 9,
+    "description": "Exige Base 2 ou 3. Acrescenta 2 dados aos testes pertinentes no local, em geral de Medicina."
+  },
+  "Sangue Confuso": {
+    "name": "Sangue Confuso",
+    "page": 15,
+    "description": "Para comprar pontos em uma Disciplina, prove antes o sangue de alguém que a possua."
+  },
+  "Saída Secreta": {
+    "name": "Poterna",
+    "page": 9,
+    "description": "Uma saída discreta. Some 1 dado por ponto para fugir ou escapar da vigilância ao redor do local."
+  },
+  "Sede de Matusalém": {
+    "name": "Sede do Matusalém",
+    "page": 12,
+    "description": "Só sangue sobrenatural sacia completamente sua Fome. Outras fontes deixam pelo menos 1 ponto."
+  },
+  "Segredo Sombrio": {
+    "name": "Segredo Sombrio",
+    "page": 6,
+    "description": "Você esconde um fato que pode arruinar sua reputação. Defina quem tem provas."
+  },
+  "Segredos da Cidade": {
+    "name": "Segredos da Cidade",
+    "page": 6,
+    "description": "Você conhece um segredo sobre o poder vampírico local e pode usá-lo como moeda de troca."
+  },
+  "Sem Refúgio Fixo": {
+    "name": "Nenhum Refúgio",
+    "page": 8,
+    "description": "Você precisa encontrar onde dormir a cada amanhecer, com pelo menos um teste simples."
+  },
+  "Sistema de Segurança": {
+    "name": "Sistema de Segurança",
+    "page": 9,
+    "description": "Some 1 dado por ponto para detectar ou impedir uma entrada não autorizada."
+  },
+  "Status": {
+    "name": "Status",
+    "page": 6,
+    "description": "Sua posição na comunidade vampírica pode ajudar em testes sociais dentro daquela facção."
+  },
+  "Suspeito": {
+    "name": "Suspeito",
+    "page": 6,
+    "description": "Perca 2 dados em testes sociais com a facção ofendida."
+  },
+  "Tio Presas": {
+    "name": "Tio Presas",
+    "page": 15,
+    "description": "Você orienta de três a cinco sangues-ralos que atuam como Aliados. Incompatível com Liquidador."
+  },
+  "Traço Marcante": {
+    "name": "Traço Marcante",
+    "page": 10,
+    "description": "Ganhe 2 dados sociais com desconhecidos enquanto durar a novidade. Perca 1 dado ao se disfarçar."
+  },
+  "Usuário Funcional": {
+    "name": "Viciado Funcional",
+    "page": 12,
+    "description": "Ganhe 1 dado na categoria escolhida se a última presa estava sob efeito da substância definida."
+  },
+  "Vegano": {
+    "name": "Fazendeiro",
+    "page": 12,
+    "description": "Você bebe sangue animal. Beber de humanos custa 2 pontos de Força de Vontade. Indisponível para Ventrue."
+  },
+  "Vigias": {
+    "name": "Vigilância",
+    "page": 9,
+    "description": "Cada ponto acrescenta quatro guardas mortais e um chefe talentoso ao refúgio."
+  },
+  "Vivendo no Passado": {
+    "name": "Vivendo no Passado",
+    "page": 15,
+    "description": "Uma Convicção antiquada tira 1 dado social quando relevante, exceto com vampiros da sua idade ou mais velhos."
+  },
+  "Vício Incurável": {
+    "name": "Vício Incurável",
+    "page": 12,
+    "description": "Se a última presa não usou a substância, perca 2 dados nos testes, exceto para obtê-la imediatamente."
+  },
+  "Vínculo Curto": {
+    "name": "Laço Curto",
+    "page": 13,
+    "description": "Sem reforço, a força do Laço cai 1 na lua cheia e 1 na lua nova, cerca de duas vezes ao mês."
+  },
+  "Vínculo Duradouro": {
+    "name": "Laço Longo",
+    "page": 13,
+    "description": "Laço Longo faz a força cair apenas 1 a cada três meses sem reforço."
+  }
+}

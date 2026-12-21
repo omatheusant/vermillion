@@ -3,6 +3,8 @@
 import { calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
 import { predators, normalize } from "@/domain/v5/predators";
 import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
+import { AdvantageReference } from "./advantage-reference";
+import { advantageName } from "@/domain/v5/advantages-guide";
 import { GuideReference, guideEntry } from "./guide-reference";
 import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
@@ -296,8 +298,8 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             return <SheetCard key={i} title={i ? "Defeitos · distribuição" : "Vantagens · distribuição"} framed={altar}>
               <p>Base {rows.filter(r => r.source === "base_budget").reduce((sum,r) => sum+r.dots,0)}{data.budget && "/" + (i ? data.budget.flaws : data.budget.merits)} · Predador +{Object.values(items).reduce((sum,n) => sum+n,0)} · XP +{rows.filter(r => r.source === "xp").reduce((sum,r) => sum+r.dots,0)}</p>
               {Object.entries(items).map(([name,n]) => {
-                const base = rows.filter(r => normalize(r.custom_label ?? "") === normalize(name)).reduce((sum,r) => sum+r.dots,0);
-                return <p key={name}>{name} {base+n} · {base} + {n} do predador</p>;
+                const base = rows.filter(r => normalize(advantageName(r.custom_label ?? "")) === normalize(advantageName(name))).reduce((sum,r) => sum+r.dots,0);
+                return <div key={name}>{advantageName(name)} {base+n} · {base} + {n} do predador<AdvantageReference name={name} /></div>;
               })}
             </SheetCard>;
           })}
@@ -307,9 +309,12 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             ) : (
               <ul className="divide-y divide-border/40">
                 {merits.map((m) => (
-                  <li key={m.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="text-foreground">{m.custom_label ?? "Vantagem"}{m.original_label && m.original_label !== m.custom_label && " · " + m.original_label}</span>
-                    <DotRating value={m.dots} />
+                  <li key={m.id} className="py-2.5 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-foreground">{advantageName(m.custom_label ?? "Vantagem")}{m.original_label && m.original_label !== m.custom_label && " · " + m.original_label}</span>
+                      <DotRating value={m.dots} />
+                    </div>
+                    {m.custom_label && <AdvantageReference name={m.custom_label} />}
                   </li>
                 ))}
               </ul>
@@ -321,9 +326,12 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             ) : (
               <ul className="divide-y divide-border/40">
                 {flaws.map((f) => (
-                  <li key={f.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="text-foreground">{f.custom_label ?? "Defeito"}{f.original_label && f.original_label !== f.custom_label && " · " + f.original_label}</span>
-                    <DotRating value={f.dots} />
+                  <li key={f.id} className="py-2.5 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-foreground">{advantageName(f.custom_label ?? "Defeito")}{f.original_label && f.original_label !== f.custom_label && " · " + f.original_label}</span>
+                      <DotRating value={f.dots} />
+                    </div>
+                    {f.custom_label && <AdvantageReference name={f.custom_label} />}
                   </li>
                 ))}
               </ul>

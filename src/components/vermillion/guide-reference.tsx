@@ -14,9 +14,13 @@ export function guideEntry(id: string): Entry | undefined {
   return Object.hasOwn(entries, id) ? entries[id as keyof typeof entries] : undefined;
 }
 
-export function GuideLink({ page, title }: { page: number; title?: string }) {
+export function GuideLink({ page, title, volume = "disciplina-predador-e-poderes" }: {
+  page: number;
+  title?: string;
+  volume?: "disciplina-predador-e-poderes" | "vantagens-e-defeitos";
+}) {
   return (
-    <a href={"/app/acervo/disciplina-predador-e-poderes?pagina=" + page}
+    <a href={"/app/acervo/" + volume + "?pagina=" + page}
       target="_blank" rel="noopener noreferrer"
       className="inline-block py-1 text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
       {title ?? "Ler no Acervo"} · p. {page}
