@@ -12,7 +12,17 @@
   "Aliados": {
     "name": "Aliados",
     "page": 4,
-    "description": "Mortais agem em seu favor. Some Efetividade e Confiabilidade, até 6 pontos por aliado."
+    "description": "Some Efetividade (1–4) e Confiabilidade (1–3), até 6 por aliado. Esses mortais agem em seu favor."
+  },
+  "Alimentação Reservada": {
+    "name": "Alimentação Reservada",
+    "page": 11,
+    "description": "Você precisa de privacidade para beber de mortais. Não consegue se alimentar enquanto alguém observa."
+  },
+  "Alimentação Rápida": {
+    "name": "Alimentação Rápida",
+    "page": 16,
+    "description": "Uma vez por cena, sacie 1 de Fome em um turno, incluindo o tempo de fechar a ferida."
   },
   "Analfabetismo": {
     "name": "Analfabeto",
@@ -28,6 +38,11 @@
     "name": "Arsenal Oculto",
     "page": 9,
     "description": "Cada ponto acrescenta uma pistola, uma arma longa e munição ao refúgio."
+  },
+  "Atração pelo Risco": {
+    "name": "Atração pelo Risco",
+    "page": 14,
+    "description": "Diante de uma tentação arriscada e inédita, perca 2 dados em todas as ações até ceder ou encerrar a cena."
   },
   "Belo": {
     "name": "Belo",
@@ -64,10 +79,20 @@
     "page": 12,
     "description": "Você pode comer, mas a comida não sacia a Fome e deve ser expelida antes do descanso diurno."
   },
+  "Compartilhado": {
+    "name": "Compartilhado",
+    "page": 8,
+    "description": "No nível 1, você divide o local ou está de passagem. No 2, outro vampiro controla o imóvel e as reformas."
+  },
   "Contatos": {
     "name": "Contatos",
     "page": 4,
     "description": "Uma fonte fornece informações ou bens. Quanto maior o nível, mais difícil pode ser o pedido."
+  },
+  "Decomposição pela Fome": {
+    "name": "Decomposição pela Fome",
+    "page": 12,
+    "description": "Com Fome 3 ou mais, perca 2 dados em testes físicos e interações sociais com mortais. Seu corpo começa a apodrecer."
   },
   "Dentes de Leite": {
     "name": "Dente de Leite",
@@ -89,10 +114,30 @@
     "page": 6,
     "description": "Um grupo sabota você. Perca 2 dados para convencer alguém neutro a apoiá-lo ou fazer um favor."
   },
+  "Dupla Maldição": {
+    "name": "Dupla Maldição",
+    "page": 13,
+    "description": "Você sofre a Perdição do clã e sua variante. Confirme ambas com a narração."
+  },
+  "Dívidas de Favores": {
+    "name": "Dívidas de Favores",
+    "page": 7,
+    "description": "Você deve dois favores menores. Cada credor ganha 1 dado em conflitos sociais contra você, mesmo após o pagamento."
+  },
+  "Escravo do Laço": {
+    "name": "Escravo do Laço",
+    "page": 13,
+    "description": "Uma única prova da vitae de outro vampiro cria o Laço completo. Combine com a narração o Laço do seu Senhor."
+  },
   "Escravo do Vínculo": {
     "name": "Viciado em Laço",
     "page": 13,
     "description": "Viciado em Laço tira 1 dado para agir contra o Laço."
+  },
+  "Estabelecimento Comercial": {
+    "name": "Estabelecimento Comercial",
+    "page": 9,
+    "description": "Gera renda e dá 2 dados em tarefas do ramo. Reduz a privacidade ou proteção e não se soma a Recursos."
   },
   "Estigma": {
     "name": "Estigma",
@@ -119,10 +164,35 @@
     "page": 11,
     "description": "Identifique a Ressonância pelo cheiro com Determinação + Percepção, Dificuldade 3."
   },
+  "Favor Menor": {
+    "name": "Favor Menor",
+    "page": 7,
+    "description": "Um vampiro deve um serviço a você. Pague metade do Mawla equivalente, arredondada para cima."
+  },
+  "Favor de vida": {
+    "name": "Favor de vida",
+    "page": 7,
+    "description": "Com autorização da narração, alguém deve a vida a você. Custa 3 pontos além do Favor Menor correspondente."
+  },
+  "Fedor": {
+    "name": "Fedor",
+    "page": 10,
+    "description": "Perca 1 dado na sedução e 2 em Furtividade contra quem puder sentir seu cheiro."
+  },
   "Feio": {
     "name": "Feio",
     "page": 10,
     "description": "Perca 1 dado em testes sociais nos quais sua aparência atrapalha."
+  },
+  "Fome sem Fim": {
+    "name": "Fome sem Fim",
+    "page": 16,
+    "description": "Uma vez por cena, ao se alimentar, você sacia 1 de Fome a menos."
+  },
+  "Furcus": {
+    "name": "Furcus",
+    "page": 9,
+    "description": "Escolha Rituais de Feitiçaria de Sangue ou Cerimônias de Oblívio. Some 1 dado por ponto à categoria no local."
   },
   "Gula de Ferro": {
     "name": "Esôfago de Ferro",
@@ -133,6 +203,11 @@
     "name": "Máscara",
     "page": 5,
     "description": "Sua identidade falsa resiste a verificações locais no nível 1 e a investigações nacionais no nível 2."
+  },
+  "Imitador": {
+    "name": "Imitador",
+    "page": 15,
+    "description": "Ao beber 1 de Fome de um vampiro, copie um poder e sua Perdição por uma noite, até o nível da sua maior Disciplina."
   },
   "Indigente": {
     "name": "Destituído",
@@ -158,6 +233,11 @@
     "name": "Inimigos",
     "page": 4,
     "description": "Mortais agem contra você. O valor de cada inimigo depende da capacidade dele de causar problemas."
+  },
+  "Intocável": {
+    "name": "Intocável",
+    "page": 14,
+    "description": "Uma vez por história, evite punição oficial de expulsão ou destruição. Ainda pode haver retaliação privada."
   },
   "Invinculável": {
     "name": "À Prova de Laço",
@@ -214,10 +294,35 @@
     "page": 6,
     "description": "Perca 1 dado social com grupos da cidade, exceto Contatos, Aliados e apoiadores leais."
   },
+  "Marca de Caim": {
+    "name": "Marca de Caim",
+    "page": 15,
+    "description": "Ganhe 2 dados ao intimidar quem crê em Caim. Na diablerie contra você, o agressor perde o bônus de Potência do Sangue."
+  },
+  "Marcado pelo Sol": {
+    "name": "Marcado pelo Sol",
+    "page": 15,
+    "description": "No primeiro turno ao sol, sofra 1 dano Agravado de Força de Vontade. Depois, o dano solar é Superficial na cena."
+  },
   "Mawla": {
     "name": "Mawla",
     "page": 4,
     "description": "Um vampiro ou grupo oferece conselhos, informações ou apoio político ocasional e espera reciprocidade."
+  },
+  "Mordida Descuidada": {
+    "name": "Mordida Descuidada",
+    "page": 16,
+    "description": "Para fechar a ferida, teste Destreza + Medicina com Dificuldade igual à Fome saciada. Se falhar, a vítima corre perigo."
+  },
+  "Nuit Mode": {
+    "name": "Nuit Mode",
+    "page": 14,
+    "description": "Com Potência do Sangue 0 ou 1, mantenha tatuagens e outras alterações ao despertar. Acima de 1, o efeito é suspenso."
+  },
+  "Oficina": {
+    "name": "Oficina",
+    "page": 9,
+    "description": "Some 1 dado por ponto para construir, reparar ou desmontar equipamentos. Em local pequeno, escolha uma especialização."
   },
   "Organovoro": {
     "name": "Organívoro",
@@ -259,10 +364,15 @@
     "page": 5,
     "description": "Os pontos indicam seu padrão de vida e a riqueza a que tem acesso, de um salário a uma fortuna."
   },
+  "Rede de Bicos": {
+    "name": "Rede de Bicos",
+    "page": 14,
+    "description": "Uma vez por sessão, consiga um item, informação ou acesso como se tivesse Recursos, Contatos ou Influência 2."
+  },
   "Refúgio": {
-    "name": "Refúgio Base",
+    "name": "Refúgio",
     "page": 8,
-    "description": "Cada ponto dificulta localizar, invadir ou vigiar o refúgio e dá 1 dado para perceber perigo lá dentro."
+    "description": "Refúgio Base mede espaço e segurança. Cada ponto dificulta invasões e dá 1 dado para perceber perigo no local."
   },
   "Refúgio Assombrado": {
     "name": "Assombrado",
@@ -309,10 +419,25 @@
     "page": 15,
     "description": "Para comprar pontos em uma Disciplina, prove antes o sangue de alguém que a possua."
   },
+  "Sangue Favorecido": {
+    "name": "Sangue Favorecido",
+    "page": 15,
+    "description": "Compre Disciplinas sem provar o sangue de quem as possui. O custo de XP permanece. Incompatível com Sangue Confuso."
+  },
+  "Sapateiro": {
+    "name": "Sapateiro",
+    "page": 5,
+    "description": "Exige Máscara 2. Crie identidades em três dias por ponto ou encomende em um dia por ponto, em troca de um favor."
+  },
   "Saída Secreta": {
     "name": "Poterna",
     "page": 9,
     "description": "Uma saída discreta. Some 1 dado por ponto para fugir ou escapar da vigilância ao redor do local."
+  },
+  "Sede de Conhecimento": {
+    "name": "Sede de Conhecimento",
+    "page": 14,
+    "description": "Escolha um assunto. Ao poder estudá-lo, teste Força de Vontade com Dificuldade 3 para resistir à obsessão."
   },
   "Sede de Matusalém": {
     "name": "Sede do Matusalém",
@@ -334,10 +459,25 @@
     "page": 8,
     "description": "Você precisa encontrar onde dormir a cada amanhecer, com pelo menos um teste simples."
   },
+  "Sempre Preparado": {
+    "name": "Sempre Preparado",
+    "page": 14,
+    "description": "Com acesso ao seu estoque, ganhe 2 dados para verificar se já tem uma ferramenta ou item de até Recursos 2."
+  },
   "Sistema de Segurança": {
     "name": "Sistema de Segurança",
     "page": 9,
     "description": "Some 1 dado por ponto para detectar ou impedir uma entrada não autorizada."
+  },
+  "Sonhador Lúcido": {
+    "name": "Sonhador Lúcido",
+    "page": 16,
+    "description": "Uma vez por sessão, peça uma pista durante o sono diurno com base nas lembranças da noite ou em um sonho."
+  },
+  "Sorte do Diabo": {
+    "name": "Sorte do Diabo",
+    "page": 14,
+    "description": "Uma vez por sessão, com aval da narração, transfira um infortúnio a alguém próximo que possa assumir a culpa."
   },
   "Status": {
     "name": "Status",
@@ -349,10 +489,20 @@
     "page": 6,
     "description": "Perca 2 dados em testes sociais com a facção ofendida."
   },
+  "Terror Noturno": {
+    "name": "Terror Noturno",
+    "page": 16,
+    "description": "Uma vez por sessão, pesadelos invadem sua percepção. Perca 1 dado em todas as ações até o fim da cena."
+  },
   "Tio Presas": {
     "name": "Tio Presas",
     "page": 15,
     "description": "Você orienta de três a cinco sangues-ralos que atuam como Aliados. Incompatível com Liquidador."
+  },
+  "Transparente": {
+    "name": "Transparente",
+    "page": 10,
+    "description": "Perca 1 dado em testes de Subterfúgio. Você não pode adquirir pontos nessa Habilidade."
   },
   "Traço Marcante": {
     "name": "Traço Marcante",
@@ -379,6 +529,16 @@
     "page": 15,
     "description": "Uma Convicção antiquada tira 1 dado social quando relevante, exceto com vampiros da sua idade ou mais velhos."
   },
+  "Vontade Fraca": {
+    "name": "Vontade Fraca",
+    "page": 14,
+    "description": "Perca 1 dado social contra superiores. Você não pode resistir ativamente à influência mental ou emocional."
+  },
+  "Vontade Temperada": {
+    "name": "Vontade Temperada",
+    "page": 14,
+    "description": "Exige Dominação e Presença 0. Perceba seu uso contra você e ganhe 2 dados para resistir uma vez por sessão."
+  },
   "Vício Incurável": {
     "name": "Vício Incurável",
     "page": 12,
@@ -393,5 +553,10 @@
     "name": "Laço Longo",
     "page": 13,
     "description": "Laço Longo faz a força cair apenas 1 a cada três meses sem reforço."
+  },
+  "Zerado": {
+    "name": "Zerado",
+    "page": 5,
+    "description": "Exige Máscara 2. Seus registros verdadeiros foram apagados e você deixou de existir oficialmente."
   }
 }

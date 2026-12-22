@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import guide from "./guide.json";
+import { displayedTraits, draftTraits, purchasedDots } from "./advantage-rules";
+import { validateAdvantages } from "./validate-advantages";
 import { clans, rituals, powers, ceremonies, type Power } from "./catalog";
 import { DISCIPLINE_IDS, SKILL_IDS } from "./types";
 import { eligible, huntEffects, predators, restriction, specKey, type Hunt } from "./predators";
@@ -106,6 +108,73 @@ describe("Catálogos do Abraço", () => {
     expect(result.levels.medicine).toBe(1);
     expect(specialties([{skillId:"medicine",value:2}],[],bonus).levels.medicine).toBe(2);
     expect(specialties([{skillId:"medicine",value:2}],[{skillId:"medicine",origin:"free",label:" ANESTÉSICOS "}],bonus).issues.join()).toContain("repetida");
+  });
+
+  it("Sandman com Belo 2, Refúgio 2, Recursos 3 e Fama 1 gasta exatamente 7", () => {
+    const bonus = huntEffects(hunt("sandman"), "brujah", 1).merits;
+    const paid = purchasedDots(3, bonus.Recursos, 1);
+    const merits = [2, 2, paid, 1].map(dots => ({dots, source:"base_budget" as const}));
+    expect(merits.reduce((sum, row) => sum + row.dots, 0)).toBe(7);
+    expect(validateAdvantages(merits, [])).toEqual([]);
+    const catalog = [{id:"r", name:"Recursos", kind:"background", dots_min:1, dots_max:5, lineage_restriction:null}];
+    expect(draftTraits(catalog, [{refId:"r", customLabel:null, dots:paid}], bonus))
+      .toMatchObject([{dots:3, predatorDots:1}]);
+    expect(purchasedDots(4, bonus.Recursos, 1)).toBe(3);
+  });
+
+  it.each(predators)("desconta apenas o que foi concedido por $id ao editar o total", p => {
+    const answers: Record<string,string> = {};
+    for (const [key] of p.choices ?? []) answers[key] = "0";
+    for (const [key,,, total] of p.splits ?? []) answers[key + "Other"] = String(total);
+    const effects = huntEffects(hunt(p.id, answers), "brujah", 1);
+    for (const points of [effects.merits, effects.flaws]) {
+      for (const granted of Object.values(points)) {
+        expect(purchasedDots(granted, granted, 1)).toBe(0);
+        expect(purchasedDots(granted - 1, granted, 1)).toBe(0);
+        expect(purchasedDots(granted + 1, granted, 1)).toBe(1);
+      }
+    }
+  });
+
+  it("mostra Recursos do Sandman uma vez e mantém os pontos comprados ao trocar de predador", () => {
+    const bonus = huntEffects(hunt("sandman"), "brujah", 1).merits;
+    expect(displayedTraits([], bonus)).toMatchObject([{ custom_label: "Recursos", dots: 1, predatorDots: 1 }]);
+    const bought = [{ id: "1", custom_label: "Recursos", dots: 2 }];
+    expect(displayedTraits(bought, bonus)).toMatchObject([{ dots: 3, predatorDots: 1 }]);
+    expect(displayedTraits(bought, {})).toMatchObject([{ dots: 2, predatorDots: 0 }]);
+  });
+
+  it.each(predators)("exibe todos os pontos de $id nas listas, inclusive escolhas e divisões", p => {
+    const answers: Record<string, string> = {};
+    for (const [key] of p.choices ?? []) answers[key] = "0";
+    for (const [key,,, dots] of p.splits ?? []) {
+      answers[key] = "1";
+      answers[key + "Other"] = String(dots - 1);
+    }
+    const effects = huntEffects(hunt(p.id, answers), "brujah", 1);
+    for (const bonus of [effects.merits, effects.flaws]) {
+      expect(displayedTraits([], bonus)).toMatchObject(
+        Object.entries(bonus).map(([custom_label, dots]) => ({ custom_label, dots, predatorDots: dots }))
+      );
+    }
+  });
+
+  it("soma orçamento, XP e Extorsionista sem duplicar o pacote antigo", () => {
+    const bonus = huntEffects(hunt("extortionist", {contacts:"1", contactsOther:"2"}), "brujah", 1);
+    const rows = ["base_budget","xp","predator_type"].map(source =>
+      ({id:source, custom_label:"Recursos", dots:1, source}));
+    expect(displayedTraits(rows, bonus.merits)).toMatchObject([
+      {custom_label:"Recursos", dots:4, predatorDots:2},
+      {custom_label:"Contatos", dots:1, predatorDots:1},
+    ]);
+    expect(displayedTraits(rows, {}, false)).toMatchObject([{dots:3, predatorDots:1}]);
+    expect(displayedTraits(rows, {})).toMatchObject([{dots:2, predatorDots:0}]);
+  });
+
+  it("preserva pessoas e identidades distintas, inclusive com nomes antigos", () => {
+    const rows = ["Contatos","Aliados","Identidade Falsa","Identidade Falsa"].map((custom_label, i) =>
+      ({id:String(i), custom_label, dots:2, original_label:"Pessoa " + i}));
+    expect(displayedTraits(rows, {Contatos:3, Aliados:1}).map(r => r.dots)).toEqual([2,2,2,2,3,1]);
   });
 
   it("trocas reversíveis, pontos fora do clã e Potência de Sangue", () => {

@@ -13,6 +13,7 @@ import { getCodexClans } from "@/lib/codex";
 import { getPublicGallery } from "@/lib/public-gallery";
 import { DISCIPLINE_LABELS, LINEAGE_LABELS } from "@/lib/v5-labels";
 
+import { npcImageUrl } from "@/lib/npc-groups";
 import { publicPortraits } from "@/lib/clan-portraits";
 import { NightCarousel, NightMotion } from "./night-carousel";
 import "./night.css";
@@ -114,6 +115,10 @@ const secondaryCta = "landing-cta";
 
 export default async function LandingPage() {
   const [clans, gallery, portraits] = await Promise.all([getCodexClans(), getPublicGallery(), publicPortraits()]);
+  for (const clan of clans) {
+    if (clan.portrait) portraits.set(clan.id, npcImageUrl(clan.portrait)!);
+    else if (clan.portrait === "") portraits.delete(clan.id);
+  }
   const featured = gallery.slice(0, 4);
   const order = [
     "banu_haqim",

@@ -10,15 +10,12 @@ import {
   ScrollText,
   Users,
   UserPlus,
-  Ghost,
   History,
   SlidersHorizontal,
   LibraryBig,
-  Castle,
   Drama,
   Bot,
   Flag,
-  MapPin,
   Newspaper,
   Mail,
 } from "lucide-react";
@@ -43,11 +40,8 @@ const groups = [
   {
     title: "Universo e narrativa",
     items: [
-      { href: "/app/conselho/clas", label: "Clãs", icon: Castle },
       { href: "/app/conselho/acervo", label: "O Acervo", icon: LibraryBig },
       { href: "/app/conselho/narracoes", label: "Narrações", icon: Drama },
-      { href: "/app/conselho/npcs", label: "NPCs", icon: Ghost },
-      { href: "/app/conselho/locais", label: "Locais", icon: MapPin },
     ],
   },
   {

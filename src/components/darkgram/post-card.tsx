@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import {
   ChevronLeft,
+  CalendarClock,
   ChevronRight,
   Flag,
   Heart,
@@ -33,8 +34,9 @@ import {
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
 import { ReportDialog } from "@/components/darkgram/report-dialog";
 import { RichCaption } from "@/components/darkgram/rich-caption";
-import { deletePostAction, setPostPinnedAction, toggleLikeAction } from "@/lib/darkgram-actions";
-import { relativeTime, type DarkgramPost } from "@/lib/darkgram-types";
+import { deletePostAction, setPostDateAction, setPostPinnedAction, toggleLikeAction } from "@/lib/darkgram-actions";
+import type { DarkgramPost } from "@/lib/darkgram-types";
+import { localMinute, postInstant, PostDateField } from "./post-date";
 import { cn } from "@/lib/utils";
 
 export function PostCard({
@@ -59,6 +61,9 @@ export function PostCard({
   const [expanded, setExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [date, setDate] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<string>();
+  const [savingDate, startDate] = useTransition();
   const [copied, setCopied] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
@@ -133,8 +138,8 @@ export function PostCard({
             ) : null}
           </span>
         </div>
-        <time suppressHydrationWarning dateTime={post.createdAt} className="shrink-0 text-xs text-ink-muted">
-          {relativeTime(post.createdAt)}
+        <time suppressHydrationWarning dateTime={post.publishedAt} className="shrink-0 text-xs text-ink-muted">
+          {new Date(post.publishedAt).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"})}
         </time>
         <div className="relative">
           <button
@@ -172,7 +177,17 @@ export function PostCard({
                 >
                   <Flag className="size-4" /> Denunciar
                 </button>
-                {post.canPin ? (
+                {post.canEdit && (
+                  <button type="button" className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-foreground hover:bg-surface-wine"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setDateError(undefined);
+                      setDate(localMinute(new Date(post.publishedAt)));
+                    }}>
+                    <CalendarClock className="size-4" aria-hidden /> Alterar data e hora
+                  </button>
+                )}
+                {post.canEdit ? (
                   <button
                     type="button"
                     disabled={pinning}
@@ -305,6 +320,28 @@ export function PostCard({
       </div>
 
       <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetKind="post" targetId={post.id} />
+      <Dialog open={date !== null} onOpenChange={open => { if (!open) setDate(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Alterar data e hora</DialogTitle>
+            <DialogDescription>A alteração vale para esta publicação no Darkgram.</DialogDescription>
+          </DialogHeader>
+          <PostDateField value={date ?? ""} onChange={setDate} />
+          {dateError && <p role="alert" className="text-sm text-accent-crimson-bright">{dateError}</p>}
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="ghost">Cancelar</Button></DialogClose>
+            <Button type="button" disabled={savingDate || !date} onClick={() => {
+              const instant = postInstant(date ?? "");
+              if (!instant) return setDateError("Confira a data e a hora.");
+              startDate(async () => {
+                const result = await setPostDateAction(post.id, post.publishedAt, instant);
+                if (result.error) return setDateError(result.error);
+                setDate(null);
+              });
+            }}>{savingDate ? "Salvando…" : "Salvar"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>

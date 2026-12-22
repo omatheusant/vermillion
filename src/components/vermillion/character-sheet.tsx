@@ -1,10 +1,11 @@
 "use client";
 
 import { calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
-import { predators, normalize } from "@/domain/v5/predators";
+import { predators } from "@/domain/v5/predators";
 import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
 import { AdvantageReference } from "./advantage-reference";
 import { advantageName } from "@/domain/v5/advantages-guide";
+import { displayedTraits } from "@/domain/v5/advantage-rules";
 import { GuideReference, guideEntry } from "./guide-reference";
 import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
@@ -74,6 +75,16 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
   const creation = resolveCreation(choices, data.disciplines.map(d => ({disciplineId:d.discipline_id as DisciplineId, value:d.value})),
     character.clan_id, data.tracks?.blood_potency ?? 1, {}, character.lineage === "thin_blood");
   const { bonus } = creation;
+  const hasChoices = details?.creation_choices != null;
+  const meritRows = displayedTraits(merits, bonus.merits, hasChoices);
+  const flawRows = displayedTraits(flaws, bonus.flaws, hasChoices);
+  const { answers } = choices.hunt;
+  const predatorDetails = new Map([
+    ["Aliados", answers.who],
+    ["Inimigos", answers.enemyName],
+    ["Exclusão de Presa", answers.excluded],
+    ["Fama", choices.hunt.type === "osiris" ? answers.audience : answers.scene],
+  ]);
   const method = predators.find(p => p.id === choices.hunt.type);
   const tracks = data.tracks && { ...data.tracks, humanity:data.tracks.humanity + bonus.humanity, blood_potency:data.tracks.blood_potency + bonus.potency };
   const specializations = [...data.specializations];
@@ -293,50 +304,51 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Vantagens e defeitos */}
         <TabsContent value="vantagens" data-sheet-tab="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
-          {([bonus.merits, bonus.flaws]).map((items,i) => {
-            const rows = i ? flaws : merits;
-            return <SheetCard key={i} title={i ? "Defeitos · distribuição" : "Vantagens · distribuição"} framed={altar}>
-              <p>Base {rows.filter(r => r.source === "base_budget").reduce((sum,r) => sum+r.dots,0)}{data.budget && "/" + (i ? data.budget.flaws : data.budget.merits)} · Predador +{Object.values(items).reduce((sum,n) => sum+n,0)} · XP +{rows.filter(r => r.source === "xp").reduce((sum,r) => sum+r.dots,0)}</p>
-              {Object.entries(items).map(([name,n]) => {
-                const base = rows.filter(r => normalize(advantageName(r.custom_label ?? "")) === normalize(advantageName(name))).reduce((sum,r) => sum+r.dots,0);
-                return <div key={name}>{advantageName(name)} {base+n} · {base} + {n} do predador<AdvantageReference name={name} /></div>;
-              })}
-            </SheetCard>;
-          })}
-          <SheetCard framed={altar} icon={ShieldCheck} title="Vantagens">
-            {merits.length === 0 ? (
-              <p className="text-sm text-ink-muted">Nenhuma vantagem.</p>
-            ) : (
+          {[
+            { title: "Vantagens", rows: merits, traits: meritRows, budget: data.budget?.merits },
+            { title: "Defeitos", rows: flaws, traits: flawRows, budget: data.budget?.flaws },
+          ].map(({title, rows, traits, budget}) => (
+            <SheetCard key={title} title={title + " · distribuição"} framed={altar}>
+              <p>
+                Base {rows.filter(r => r.source === "base_budget").reduce((sum,r) => sum+r.dots,0)}{budget != null && "/" + budget}
+                {" · "}Predador +{traits.reduce((sum,r) => sum+r.predatorDots,0)}
+                {" · "}XP +{rows.filter(r => r.source === "xp").reduce((sum,r) => sum+r.dots,0)}
+              </p>
+            </SheetCard>
+          ))}
+          {[
+            { title: "Vantagens", icon: ShieldCheck, traits: meritRows, empty: "Nenhuma vantagem.", lineageFlaw: false },
+            { title: "Defeitos", icon: ShieldAlert, traits: flawRows, empty: "Nenhum defeito.",
+              lineageFlaw: character.lineage === "caitiff" && !flawRows.some(f => f.custom_label === "Suspeito") },
+          ].map(({title, icon, traits, empty, lineageFlaw}) => (
+            <SheetCard key={title} framed={altar} icon={icon} title={title}>
+              {lineageFlaw && (
+                <div className="py-2.5 text-sm">
+                  Suspeito · {details?.suspect_sect || "Seita não informada"} · 1 ponto de linhagem, fora do orçamento
+                  <AdvantageReference name="Suspeito" />
+                </div>
+              )}
+              {!traits.length && !lineageFlaw && <p className="text-sm text-ink-muted">{empty}</p>}
               <ul className="divide-y divide-border/40">
-                {merits.map((m) => (
-                  <li key={m.id} className="py-2.5 text-sm">
+                {traits.map(row => (
+                  <li key={row.id} className="py-2.5 text-sm">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-foreground">{advantageName(m.custom_label ?? "Vantagem")}{m.original_label && m.original_label !== m.custom_label && " · " + m.original_label}</span>
-                      <DotRating value={m.dots} />
+                      <span>{advantageName(row.custom_label ?? "Personalizado")}{row.original_label && row.original_label !== row.custom_label && " · " + row.original_label}</span>
+                      <DotRating value={row.dots} max={Math.max(5, row.dots)} />
                     </div>
-                    {m.custom_label && <AdvantageReference name={m.custom_label} />}
+                    {row.predatorDots > 0 && (
+                      <p className="text-ink-muted">
+                        Inclui +{row.predatorDots} do predador
+                        {predatorDetails.get(advantageName(row.custom_label ?? "")) &&
+                          " · " + predatorDetails.get(advantageName(row.custom_label ?? ""))}
+                      </p>
+                    )}
+                    {row.custom_label && <AdvantageReference name={row.custom_label} />}
                   </li>
                 ))}
               </ul>
-            )}
-          </SheetCard>
-          <SheetCard framed={altar} icon={ShieldAlert} title="Defeitos">
-            {flaws.length === 0 ? (
-              <p className="text-sm text-ink-muted">Nenhum defeito.</p>
-            ) : (
-              <ul className="divide-y divide-border/40">
-                {flaws.map((f) => (
-                  <li key={f.id} className="py-2.5 text-sm">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-foreground">{advantageName(f.custom_label ?? "Defeito")}{f.original_label && f.original_label !== f.custom_label && " · " + f.original_label}</span>
-                      <DotRating value={f.dots} />
-                    </div>
-                    {f.custom_label && <AdvantageReference name={f.custom_label} />}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SheetCard>
+            </SheetCard>
+          ))}
         </TabsContent>
 
         {/* Condição */}

@@ -212,7 +212,7 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
   try {
     const { data: post } = await admin
       .from("social_posts")
-      .select("id, caption, created_at, profile_id, location_id, location_name")
+      .select("id, caption, feed_at, profile_id, location_id, location_name")
       .eq("id", postId)
       .single();
     if (!post) return;
@@ -247,7 +247,7 @@ export async function publishDarkgramPost(postId: string, siteUrl: string): Prom
             author: { name: `@${profile.handle}`, url: profileUrl },
             ...(caption ? { description: truncate(caption, 1500) } : {}),
             footer: { text: locationName ? `Darkgram · 📍 ${locationName}` : "Darkgram" },
-            timestamp: post.created_at,
+            timestamp: post.feed_at,
           }
         : {}),
       image: { url: `attachment://${file.name}` },

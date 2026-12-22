@@ -13,7 +13,7 @@ export default async function DarkgramFeedPage({ searchParams }: { searchParams:
   const ctx = await getDarkgramContext();
   if (!ctx) notFound();
   const { antes } = await searchParams;
-  const before = antes && !Number.isNaN(Date.parse(antes)) ? antes : undefined;
+  const before = typeof antes === "string" && !Number.isNaN(Date.parse(antes.split("|")[0])) ? antes : undefined;
 
   // Tudo independente entre si: uma rodada só (antes, as contagens do
   // perfil vinham em fila depois do feed).

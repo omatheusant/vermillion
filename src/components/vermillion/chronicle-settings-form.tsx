@@ -13,6 +13,8 @@ const SECTS = [
 
 interface Settings {
   sabbat_players: boolean;
+  ancilla_creation: boolean;
+  allow_life_boon: boolean;
   clans_enabled: string[] | null;
   sects_enabled: string[];
   starting_budget: { merits: number; flaws: number; humanity: number };
@@ -28,6 +30,8 @@ export function ChronicleSettingsForm({
   clans: { id: string; name: string }[];
 }) {
   const [settings, setSettings] = useState<Settings>({
+    ancilla_creation: initialSettings.ancilla_creation === true,
+    allow_life_boon: initialSettings.allow_life_boon === true,
     sabbat_players: initialSettings.sabbat_players === true,
     clans_enabled: (initialSettings.clans_enabled as string[] | null) ?? null,
     sects_enabled: (initialSettings.sects_enabled as string[]) ?? [],
@@ -112,6 +116,21 @@ export function ChronicleSettingsForm({
 
       <div>
         <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Orçamento inicial</h3>
+        <label className="mt-3 block text-sm">
+          <input type="checkbox" checked={settings.ancilla_creation} onChange={event => {
+            const active = event.target.checked;
+            const adjustment = active ? 2 : -2;
+            setSettings({ ...settings, ancilla_creation: active, starting_budget: {
+              ...settings.starting_budget,
+              merits: Math.max(0, settings.starting_budget.merits + adjustment),
+              flaws: Math.max(0, settings.starting_budget.flaws + adjustment),
+            } });
+          }} /> Criação ancilla ou mais antiga · acrescenta 2 a cada orçamento e libera Arcaico e Vivendo no Passado
+        </label>
+        <label className="mt-2 block text-sm">
+          <input type="checkbox" checked={settings.allow_life_boon}
+            onChange={event => setSettings({ ...settings, allow_life_boon: event.target.checked })} /> Autorizar Favor de vida na criação desta crônica
+        </label>
         <div className="mt-2 grid grid-cols-3 gap-3">
           <label className="text-xs text-ink-muted">
             Vantagens

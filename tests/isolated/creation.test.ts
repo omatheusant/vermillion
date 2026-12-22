@@ -1,6 +1,8 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import entries from "../../src/domain/v5/advantages-guide.json";
+import { advantageIssues, matchesAdvantage } from "../../src/domain/v5/advantage-rules";
 
 const db = new PGlite();
 const person = (n:number) => "abcde00" + n + "-0000-4000-8000-000000000000";
@@ -18,7 +20,19 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on tables to authenticated,anon;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) {
-    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261122110001|20261216000004)/.test(file)) continue;
+    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001)/.test(file)) continue;
+    if (file.startsWith("20261220000001")) await db.exec(`
+      create schema storage;
+      create table storage.objects(bucket_id text, name text);
+      alter table storage.objects enable row level security;
+      create policy media_storage_select_portrait on storage.objects for select using (false);
+      grant usage on schema storage to authenticated;
+      grant select on storage.objects to authenticated;
+      create table social_profiles(id uuid, character_id uuid, chronicle_id uuid);
+      create function is_chronicle_member(uuid) returns boolean language sql security definer as $$
+        select exists(select from chronicle_memberships where chronicle_id=$1 and user_id=auth.uid())
+      $$;
+    `);
     await db.exec(readFileSync("supabase/migrations/"+file,"utf8").replace("create extension if not exists pgcrypto;",""));
   }
   await db.exec(`
@@ -33,6 +47,100 @@ beforeAll(async () => {
   id = (await db.query<{id:string}>("select (create_character_draft(id,'Kayn')).id from chronicles where slug='vermillion'")).rows[0].id;
 });
 afterAll(() => db.close());
+
+it("Caitiff mantém a linhagem privada e escolhe como aparece na galeria e no Darkgram", async () => {
+  for (const mask of [null, "brujah"]) {
+    await db.exec("begin");
+    try {
+      await login(1);
+      await db.query(`select save_character_lineage($1,1,'caitiff',p_public_clan_id=>$2,p_suspect_sect=>' Camarilla ')`, [id, mask]);
+      expect(await sql("select suspect_sect from character_details")).toEqual([{suspect_sect:"Camarilla"}]);
+      expect(await sql("select lineage, clan_id from characters")).toEqual([{lineage:"caitiff", clan_id:null}]);
+      await db.exec(`reset role; set vermillion.via_rpc='on';
+        update characters set status='published', visibility='public';
+        insert into media_assets(owner_id,character_id,storage_path,mime_type,kind)
+          select owner_id,id,'avatar.png','image/png','portrait' from characters;
+        insert into storage.objects values ('media','avatar.png');
+        insert into social_profiles select id,id,chronicle_id from characters;`);
+      await login(3);
+      expect(await sql("select * from characters")).toEqual([]);
+      expect(await sql("select suspect_sect from character_details")).toEqual([]);
+      expect((await sql("select * from public_characters"))[0]).not.toHaveProperty("suspect_sect");
+      expect(await sql("select name from storage.objects")).toEqual([{name:"avatar.png"}]);
+      expect(await sql("select lineage,clan_id from public_characters")).toEqual([
+        {lineage: mask ? "clan" : "caitiff", clan_id: mask}
+      ]);
+      expect(await sql(`select clan_id from darkgram_profile_meta(array['${id}']::uuid[])`))
+        .toEqual([{clan_id:mask ?? "caitiff"}]);
+    } finally {
+      await db.exec("rollback");
+    }
+  }
+});
+
+it("oferece todos os verbetes do guia na ficha do jogador", async () => {
+  const { rows } = await db.query<{name:string; kind:string; dots_min:number; dots_max:number}>(
+    "select name,kind,dots_min,dots_max from reference_advantages"
+  );
+  const names = rows.map(row => row.name);
+  for (const name of Object.keys(entries)) {
+    expect(names.filter(n => n === name), name).toHaveLength(1);
+  }
+  expect(rows).toContainEqual({name:"Vínculo Curto", kind:"merit", dots_min:2, dots_max:2});
+  expect(rows).toContainEqual({name:"Aliados", kind:"background", dots_min:2, dots_max:6});
+});
+
+it("aplica os requisitos do guia com o catálogo real e os bônus de predação", async () => {
+  const { rows } = await db.query<Parameters<typeof advantageIssues>[0][number]>(
+    "select id,name,kind,dots_min,dots_max,lineage_restriction from reference_advantages"
+  );
+  const pick = (name: string, dots: number) => ({
+    refId: rows.find(row => row.name === name)!.id, dots, customLabel: name === "Fama" ? "Músicos" : null,
+  });
+  const context = {
+    lineage: "clan", clan: "brujah", ancilla: false, lifeBoon: false,
+    skills: {}, disciplines: {}, bonus: { merits: {}, flaws: {} },
+  };
+  expect(matchesAdvantage("Identidade Falsa", "mascara")).toBe(true);
+  expect(matchesAdvantage("Laboratório", "refugio")).toBe(true);
+  const masks = [pick("Identidade Falsa", 1), pick("Zerado", 1)];
+  for (const name of ["Aliados", "Inimigos", "Fama", "Suspeito", "Exclusão de Presa"]) {
+    const ref = rows.find(row => row.name === name)!;
+    const check = (customLabel: string) => {
+      const items = [{ ...pick(name, ref.dots_min), customLabel }];
+      return ref.kind === "flaw" ? advantageIssues(rows, [], items, context) : advantageIssues(rows, items, [], context);
+    };
+    expect(check("   ").join()).toContain(name);
+    expect(check(name).join()).toContain(name);
+    expect(check("Camarilla")).toEqual([]);
+  }
+  for (const [name, extra] of [["Recursos",2],["Fama",1],["Rebanho",2],["Lacaios",1],["Refúgio",2],["Influência",1]] as const) {
+    const max = rows.find(row => row.name === name)!.dots_max;
+    const ctx = {...context, bonus:{merits:{[name]:extra}, flaws:{}}};
+    expect(advantageIssues(rows, [pick(name,max-extra)], [], ctx)).toEqual([]);
+    expect(advantageIssues(rows, [pick(name,max-extra+1)], [], ctx).join()).toContain("limite");
+  }
+  expect(advantageIssues(rows, [pick("Gula de Ferro",3)], [], {
+    ...context, bonus:{merits:{"Esôfago de Ferro":3}, flaws:{}},
+  }).join()).toContain("limite");
+  expect(advantageIssues(rows, [pick("Deslumbrante",4)], [], {
+    ...context, bonus:{merits:{"Visual Belo":2}, flaws:{}},
+  }).join()).toContain("aparência");
+  expect(advantageIssues(rows, [], [pick("Inimigos",1)], {
+    ...context, bonus:{merits:{}, flaws:{Inimigo:2}},
+  }).join()).toContain("limite");
+  expect(advantageIssues(rows, masks, [], context)).toEqual(["Zerado exige Máscara 2."]);
+  expect(advantageIssues(rows, [...masks, pick("Identidade Falsa", 2)], [], context)).toEqual([]);
+  const haven = [pick("Refúgio", 1), pick("Laboratório", 1)];
+  expect(advantageIssues(rows, haven, [], context)).toEqual(["Laboratório exige Refúgio 2 ou 3."]);
+  expect(advantageIssues(rows, haven, [], {
+    ...context, bonus: { merits: { "Refúgio": 1 }, flaws: {} },
+  })).toEqual([]);
+  const thin = { ...context, lineage: "thin_blood" };
+  const merits = [pick("Alimentação Rápida", 0)];
+  expect(advantageIssues(rows, merits, [], thin)).toHaveLength(1);
+  expect(advantageIssues(rows, merits, [pick("Mordida Descuidada", 0)], thin)).toEqual([]);
+});
 
 it("protege o clã confirmado e as origens de XP mesmo em chamadas diretas", async () => {
   const line = (version:number,clan:string,sect="independent") =>

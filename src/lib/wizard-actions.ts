@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { schedulePortalDelivery } from "@/lib/portal-delivery";
 import { requireUser } from "@/lib/characters";
 import { getSubmissionIssues, getOwnedCharacterOrNotFound, getCharacterDetails, getCharacterSkills, specialtyRows, creationSettings } from "@/lib/wizard";
 import { commitCreation } from "@/lib/creation-commit";
@@ -57,7 +56,6 @@ export async function saveIdentityStepAction(
   });
 
   if (error) return { error: mapRpcError(error) };
-  schedulePortalDelivery();
   revalidatePath(`/app/personagens/${characterId}`);
   return { version: data?.version };
 }
@@ -70,6 +68,8 @@ export async function saveLineageStepAction(
   input: {
     lineage: CharacterLineage;
     clanId: string | null;
+    publicClanId: string | null;
+    suspectSect: string | null;
     sireName: string;
     embraceDate: string | null;
     birthDate: string;
@@ -82,11 +82,15 @@ export async function saveLineageStepAction(
   const dates = calendar(input.birthDate, input.embraceDate ?? "", input.declared, settings.reference);
   if (dates.error) return { error: dates.error };
   if (input.clanId && !Object.hasOwn(clans, input.clanId)) return { error: "Clã inválido." };
+  if (input.publicClanId && (input.lineage !== "caitiff" || !Object.hasOwn(clans, input.publicClanId)))
+    return { error: "Clã público inválido." };
   const { data, error } = await supabase.rpc("save_character_lineage", {
     p_character_id: characterId,
     p_expected_version: expectedVersion,
     p_lineage: input.lineage,
     p_clan_id: input.clanId ?? undefined,
+    p_public_clan_id: input.publicClanId ?? undefined,
+    p_suspect_sect: input.lineage === "caitiff" ? input.suspectSect?.trim() || undefined : undefined,
     p_sire_name: input.sireName || undefined,
     p_embrace_date: input.embraceDate ?? undefined,
     p_birth_date: input.birthDate || undefined,

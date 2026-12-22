@@ -4,6 +4,10 @@ import entries from "./advantages-guide.json";
 const byName = new Map(Object.entries(entries));
 for (const entry of byName.values()) byName.set(entry.name, entry);
 
+byName.set("Refúgio Base", entries.Refúgio);
+byName.set("Visual Belo", entries.Belo);
+byName.set("Inimigo", entries.Inimigos);
+
 export function advantageEntry(name: string) {
   return byName.get(name);
 }

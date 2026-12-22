@@ -54,7 +54,7 @@ export const predators: Predator[] = [
     humanity: 0,
     merits: {},
     flaws: {},
-    fields: {"audience": "Público ou devotos"},
+    fields: {"audience": "Público ou grupo de devotos que conhece você"},
     splits: [["fame", "Fama", "Rebanho", 3], ["enemy", "Inimigo", "Defeitos Míticos", 2,true]],
   },
   {
@@ -108,7 +108,7 @@ export const predators: Predator[] = [
     humanity: 0,
     merits: {"Fama": 1, "Contatos": 1},
     flaws: {},
-    fields: {"scene": "Cena ou subcultura"},
+    fields: {"scene": "Cena ou subcultura em que você é famoso"},
     splits: [],
     choices: [["flaw", ["Rejeitado (Influência fora da cena)", "Exclusão de Presa"], 1,true]],
   },

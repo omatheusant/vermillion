@@ -209,6 +209,8 @@ export type Database = {
           embrace_age: number | null;
           public_story: string | null;
           creation_choices: Json | null;
+          suspect_sect: string | null;
+          public_clan_id: string | null;
           creation_review: boolean;
           after_embrace: string | null;
           ambition: string | null;
@@ -240,6 +242,8 @@ export type Database = {
           embrace_age?: number | null;
           public_story?: string | null;
           creation_choices?: Json | null;
+          suspect_sect?: string | null;
+          public_clan_id?: string | null;
           creation_review?: boolean;
           after_embrace?: string | null;
           ambition?: string | null;
@@ -270,6 +274,8 @@ export type Database = {
           embrace_age?: number | null;
           public_story?: string | null;
           creation_choices?: Json | null;
+          suspect_sect?: string | null;
+          public_clan_id?: string | null;
           creation_review?: boolean;
           after_embrace?: string | null;
           ambition?: string | null;
@@ -301,6 +307,13 @@ export type Database = {
             columns: ["character_id"];
             isOneToOne: true;
             referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_details_public_clan_id_fkey";
+            columns: ["public_clan_id"];
+            isOneToOne: false;
+            referencedRelation: "reference_clans";
             referencedColumns: ["id"];
           },
           {
@@ -2054,6 +2067,7 @@ export type Database = {
       };
       reference_clans: {
         Row: {
+          portrait_path: string | null;
           bane_summary: string | null;
           compulsion_summary: string | null;
           created_at: string;
@@ -2069,6 +2083,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          portrait_path?: string | null;
           bane_summary?: string | null;
           compulsion_summary?: string | null;
           created_at?: string;
@@ -2083,6 +2098,7 @@ export type Database = {
           typical_affiliations?: string[];
         };
         Update: {
+          portrait_path?: string | null;
           bane_summary?: string | null;
           compulsion_summary?: string | null;
           created_at?: string;
@@ -2608,6 +2624,8 @@ export type Database = {
           caption: string | null;
           chronicle_id: string;
           created_at: string;
+          post_date: string | null;
+          feed_at: string;
           discord_channel_id: string | null;
           discord_message_id: string | null;
           discord_status: string;
@@ -2625,6 +2643,8 @@ export type Database = {
           caption?: string | null;
           chronicle_id: string;
           created_at?: string;
+          post_date?: string | null;
+          feed_at?: string;
           discord_channel_id?: string | null;
           discord_message_id?: string | null;
           discord_status?: string;
@@ -2641,6 +2661,8 @@ export type Database = {
           caption?: string | null;
           chronicle_id?: string;
           created_at?: string;
+          post_date?: string | null;
+          feed_at?: string;
           discord_channel_id?: string | null;
           discord_message_id?: string | null;
           discord_status?: string;
@@ -3190,7 +3212,7 @@ export type Database = {
       vm_whispers: { Args: { op: string; p: Json }; Returns: Json }
       vm_bonds: { Args: { op: string; p: Json }; Returns: Json }
       vm_portal: { Args: { op: string; p: Json }; Returns: Json }
-      portal_delivery: { Args: { acknowledged: string[] }; Returns: Json }
+      vm_catalog: { Args: { op: string; p: Json }; Returns: Json }
       vm_court_status: { Args: { op: string; p: Json }; Returns: Json }
       vm_intro: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal_categories: { Args: { op: string; p: Json }; Returns: Json }
@@ -3324,6 +3346,18 @@ export type Database = {
       dg_post_count: {Args:{author:string}; Returns:number};
       create_social_post: {
         Args: {
+          p_caption: string;
+          p_location_id?: string;
+          p_location_name?: string;
+          p_media: Json;
+          p_profile_id: string;
+          p_tagged?: string[];
+        };
+        Returns: string;
+      };
+      create_dated_social_post: {
+        Args: {
+          p_post_date: string;
           p_caption: string;
           p_location_id?: string;
           p_location_name?: string;
@@ -3617,6 +3651,8 @@ export type Database = {
           p_embrace_age?: number;
           p_character_id: string;
           p_clan_id?: string;
+          p_public_clan_id?: string;
+          p_suspect_sect?: string;
           p_embrace_date?: string;
           p_expected_version: number;
           p_lineage: Database["public"]["Enums"]["character_lineage"];

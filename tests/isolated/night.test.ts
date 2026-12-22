@@ -20,9 +20,14 @@ async function call(actor: string, task: string, p: Record<string, unknown> = {}
 }
 beforeAll(async () => {
   await db.exec(readFileSync("tests/isolated/schema.sql", "utf8"));
+  await db.exec("create schema storage; create table storage.objects(bucket_id text); alter table npcs add gallery_paths text[], add vampire_portrait_path text, add slug text unique, add clan_id text, add quote text, add sort_order int;");
+  for (const file of ["20261116120002_reference_content", "20261213000007_locations"]) {
+    const sql = readFileSync("supabase/migrations/" + file + ".sql", "utf8");
+    await db.exec(sql.match(/create table (?:reference_clans|locations) [^]*?\n\);/)![0]);
+  }
   await db.query("insert into profiles values($1,'existing')", [uid(100)]);
   for (const f of readdirSync("supabase/migrations")
-    .filter((s) => s.includes("_vm_") || s.endsWith("_portal_delivery.sql") || /_(character_notes|player_notes|note_categories_and_entries|player_notes_title)\.sql$/.test(s))
+    .filter((s) => s.includes("_vm_") || s.endsWith("_portal_delivery.sql") || s.endsWith("_catalog_portal.sql") || /_(character_notes|player_notes|note_categories_and_entries|player_notes_title)\.sql$/.test(s))
     .sort())
     await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
   await db.exec(readFileSync("tests/isolated/whispers-demo.sql", "utf8"));
@@ -79,29 +84,32 @@ describe("Estreia por conta", () => {
   });
 });
 describe("Portal da narração", () => {
-  it("enfileira criações e alterações sem descartar revisões posteriores", async () => {
-    const pending = async (ack: string[]) => (await db.query<{ rows: {revision:string; source:string; create:boolean; name:string}[] }>(
-      "select public.portal_delivery($1::text[]) as rows",[ack])).rows[0].rows;
-    await expect(pending([])).rejects.toThrow();
-    await db.exec("reset role");
+  it("restringe o catálogo, preserva imagens e recusa versões antigas", async () => {
+    await expect(call(admin, "catalog.catalog", {kind:"npcs"})).rejects.toThrow();
+    await db.exec("set role service_role");
     try {
-      const original = await pending([]);
-      expect(original).toEqual(expect.arrayContaining([
-        expect.objectContaining({ source: pc, create: true }),
-        expect.objectContaining({ source: npc, create: true }),
-      ]));
-      await db.query("update characters set name='Amélia' where id=$1", [pc]);
-      const latest = await pending(original.map(row => row.revision));
-      expect(latest).toEqual([expect.objectContaining({ source: pc, create: true, name: "Amélia" })]);
-      expect(await pending([latest[0].revision])).toEqual([]);
-      await db.query("update characters set name=$2 where id=$1", [pc, pc.slice(-2)]);
-      expect((await pending([]))[0].create).toBe(false);
+      await expect(db.query("select portal_delivery('{}')")).rejects.toThrow();
       expect(await call("", "portal.read", { npc })).toMatchObject({ name: "Visível" });
-    } finally {
-      await db.exec("set role authenticated");
-    }
+      for (const [kind,item] of Object.entries({
+        clans:{id:"teste", name:"Teste", disciplines:[], typical_affiliations:[], source_document:"Teste"},
+        npcs:{id:uid(64),name:"Teste",slug:"teste",status:"draft",npc_group:"gerais",sort_order:0},
+        locations:{id:uid(65),name:"Teste",slug:"teste",status:"draft",category:"ruas",facts:[],sort_order:0},
+      })) {
+        const create={kind,item,revision:null};
+        await call("", "catalog.saveCatalog", create);
+        await expect(call("", "catalog.saveCatalog", create)).rejects.toThrow();
+        const rows=await call("", "catalog.catalog", {kind}) as {id:string;revision:string}[];
+        const revision=rows.find(row=>row.id===item.id)!.revision;
+        const image={kind,id:item.id,revision,slot:"portrait",path:"foto.webp"};
+        await call("", "catalog.catalogImage", image);
+        await expect(call("", "catalog.catalogImage", image)).rejects.toThrow();
+        const fresh=await call("", "catalog.catalog", {kind}) as {id:string;revision:string}[];
+        const update={kind,item:{...item,name:"Outro"},revision:fresh.find(row=>row.id===item.id)!.revision};
+        await call("", "catalog.saveCatalog", update);
+        await expect(call("", "catalog.saveCatalog", update)).rejects.toThrow();
+      }
+    } finally { await db.exec("set role authenticated"); }
   });
-
   const actor = { id: "vermillion-owner", name: "Chel" };
   const target = { pc, account: a };
   const change = { ...target, actor, score: -2, revision: "0", reason: "Quebra de protocolo" };

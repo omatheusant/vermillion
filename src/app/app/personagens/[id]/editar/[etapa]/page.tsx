@@ -23,6 +23,7 @@ import {
   getCharacterSkills,
   getPowersForDisciplines,
   getAdvantageCatalog,
+  advantageContext,
   getCharacterAdvantages,
   getCharacterHumanity,
   getSubmissionIssues,
@@ -98,6 +99,8 @@ export default async function EditarPersonagemPage({
         savedIds={disciplines.filter(d => d.source !== "out_of_clan").map(d => d.discipline_id)}
         initial={{
           lineage,
+          publicClanId: details?.public_clan_id ?? null,
+          suspectSect: details?.suspect_sect ?? "",
           sireName: details?.sire_name ?? "",
           embraceDate: details?.embrace_date ?? "",
           birth: details?.birth_date ?? "",
@@ -163,7 +166,10 @@ export default async function EditarPersonagemPage({
       />
     );
   } else if (step === 6) {
-    const catalog = await getAdvantageCatalog(supabase);
+    const [catalog, { tracks }] = await Promise.all([
+      getAdvantageCatalog(supabase), getCharacterHumanity(supabase, id),
+    ]);
+    const context = await advantageContext(supabase, character, settings, choices, tracks?.blood_potency ?? 1);
     const { merits, flaws } = await getCharacterAdvantages(supabase, id);
 
     stepContent = (
@@ -173,7 +179,7 @@ export default async function EditarPersonagemPage({
         catalog={catalog}
         lineage={character.lineage}
         budget={settings.budget}
-        bonus={bonus}
+        context={context}
         initialMerits={merits.filter(m => m.source === "base_budget").map(m => ({ refId:m.ref_id, customLabel:m.original_label ?? "", dots:m.dots }))}
         initialFlaws={flaws.filter(f => f.source === "base_budget").map(f => ({ refId:f.ref_id, customLabel:f.original_label ?? "", dots:f.dots }))}
       />

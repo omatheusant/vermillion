@@ -58,3 +58,4 @@ scripts/.test-credentials.json
 
 # Backups locais de dados (podem conter segredos de NPC) — nunca versionar
 backups/
+.env*

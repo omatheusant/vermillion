@@ -80,6 +80,7 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
   ]);
 
   const clanName = new Map(clans.map((c) => [c.id, c.name]));
+  clanName.set("caitiff", "Caitiff");
   const metaById = new Map(meta.map((m) => [m.profile_id, m]));
   const covers = new Map(locations.map((l) => [l.id, l.cover_path]));
   const npcById = new Map(npcs.map((n) => [n.id, n]));
@@ -196,14 +197,14 @@ export const getDarkgramContext = cache(async (): Promise<DarkgramContext | null
 // Posts
 // ---------------------------------------------------------------
 
-const POST_COLUMNS = "id, profile_id, caption, created_at, extra_likes, location_id, location_name, is_pinned";
+const POST_COLUMNS = "id, profile_id, caption, feed_at, extra_likes, location_id, location_name, is_pinned";
 
 type PostRow = {
   is_pinned: boolean;
   id: string;
   profile_id: string;
   caption: string | null;
-  created_at: string;
+  feed_at: string;
   extra_likes: number;
   location_id: string | null;
   location_name: string | null;
@@ -255,7 +256,7 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
       return {
         id: r.id,
         caption: r.caption,
-        createdAt: r.created_at,
+        publishedAt: r.feed_at,
         author: authors.get(r.profile_id)!,
         media: (media.data ?? [])
           .filter((m) => m.post_id === r.id)
@@ -264,7 +265,7 @@ async function hydratePosts(ctx: DarkgramContext, rows: PostRow[]): Promise<Dark
         likeCount: postLikes.length + r.extra_likes,
         extraLikes: r.extra_likes,
         isPinned: r.is_pinned,
-        canPin: activeId === r.profile_id && !ctx.active?.memorial,
+        canEdit: activeId === r.profile_id && !ctx.active?.memorial,
         likedByActive: !!activeId && postLikes.some((l) => l.profile_id === activeId),
         commentCount: (comments.data ?? []).filter((c) => c.post_id === r.id).length,
         location: postLocation(r, locationsById),
@@ -312,15 +313,22 @@ export async function getFeed(ctx: DarkgramContext, before?: string) {
     .from("social_posts")
     .select(POST_COLUMNS)
     .eq("chronicle_id", ctx.chronicleId)
-    .order("created_at", { ascending: false })
+    .order("feed_at", { ascending: false }).order("id", { ascending: false })
     .limit(FEED_PAGE + 1);
   if (authorIds) query = query.in("profile_id", authorIds);
-  if (before) query = query.lt("created_at", before);
+  if (before) {
+    const [date, id] = before.split("|");
+    if (/^[0-9T:.+Z-]+$/.test(date) && Number.isFinite(Date.parse(date))) {
+      query = id && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+        ? query.or(`feed_at.lt.${date},and(feed_at.eq.${date},id.lt.${id})`)
+        : query.lt("feed_at", date);
+    }
+  }
   const { data } = await query;
   const rows = data ?? [];
   return {
     posts: await hydratePosts(ctx, rows.slice(0, FEED_PAGE)),
-    nextCursor: rows.length > FEED_PAGE ? rows[FEED_PAGE - 1].created_at : null,
+    nextCursor: rows.length > FEED_PAGE ? rows[FEED_PAGE - 1].feed_at + "|" + rows[FEED_PAGE - 1].id : null,
     following: authorIds !== null,
   };
 }
@@ -331,7 +339,7 @@ export async function getExplore(ctx: DarkgramContext, limit = 60) {
     .from("social_posts")
     .select(POST_COLUMNS)
     .eq("chronicle_id", ctx.chronicleId)
-    .order("created_at", { ascending: false })
+    .order("feed_at", { ascending: false }).order("id", { ascending: false })
     .limit(limit);
   return hydratePosts(ctx, data ?? []);
 }
@@ -394,7 +402,7 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
       .select(POST_COLUMNS)
       .eq("profile_id", data.id)
       .order("is_pinned", { ascending: false })
-      .order("created_at", { ascending: false }),
+      .order("feed_at", { ascending: false }).order("id", { ascending: false }),
     ctx.supabase.from("social_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", data.id),
     ctx.supabase.from("social_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", data.id),
     ctx.active
@@ -812,7 +820,7 @@ export async function getPostsByTag(ctx: DarkgramContext, tag: string) {
     .from("social_posts")
     .select(POST_COLUMNS)
     .in("id", ids)
-    .order("created_at", { ascending: false });
+    .order("feed_at", { ascending: false }).order("id", { ascending: false });
   return hydratePosts(ctx, data ?? []);
 }
 

@@ -1,4 +1,4 @@
-import { advantageName } from "@/domain/v5/advantages-guide";
+import { advantageIssues, type AdvantageContext } from "@/domain/v5/advantage-rules";
 import { calendar, readCreation, resolveCreation, specialties, type Specialty } from "@/domain/v5/creation";
 import { normalize, type Points } from "@/domain/v5/predators";
 import { clans } from "@/domain/v5/catalog";
@@ -148,6 +148,8 @@ export async function creationSettings(supabase: Client, id: string) {
   const cfg = data.settings as Record<string, unknown>;
   const budget = cfg.starting_budget as { merits?:number; flaws?:number } | undefined;
   return {
+    ancilla: cfg.ancilla_creation === true,
+    lifeBoon: cfg.allow_life_boon === true,
     budget: { merits: budget?.merits ?? 7, flaws: budget?.flaws ?? 2 },
     reference: typeof cfg.reference_date === "string" ? cfg.reference_date : "",
     sabbat: cfg.sabbat_players === true,
@@ -156,9 +158,29 @@ export async function creationSettings(supabase: Client, id: string) {
   };
 }
 
-export function traitPoints(items: { custom_label: string | null; dots: number }[]) {
+export async function advantageContext(
+  supabase: Client, character: { id: string; clan_id: string | null; lineage: string | null },
+  settings: Awaited<ReturnType<typeof creationSettings>>,
+  choices: ReturnType<typeof readCreation>, potency: number,
+): Promise<AdvantageContext> {
+  const [{ skills }, disciplines] = await Promise.all([
+    getCharacterSkills(supabase, character.id), getCharacterDisciplines(supabase, character.id),
+  ]);
+  const result = resolveCreation(choices, disciplines.filter(d => d.source !== "out_of_clan")
+    .map(d => ({ disciplineId: d.discipline_id as DisciplineId, value: d.value })),
+    character.clan_id, potency, {}, character.lineage === "thin_blood");
+  return {
+    lineage: character.lineage ?? "clan", clan: character.clan_id,
+    ancilla: settings.ancilla, lifeBoon: settings.lifeBoon,
+    skills: Object.fromEntries(skills.map(s => [s.skill_id, s.value])),
+    disciplines: result.levels, bonus: { merits: result.bonus.merits, flaws: result.bonus.flaws },
+  };
+}
+
+export function traitPoints(items: { custom_label: string | null; dots: number; source: string }[]) {
   const points: Points = {};
   for (const item of items) {
+    if (item.source === "predator_type") continue;
     const id = normalize(item.custom_label ?? "");
     points[id] = (points[id] ?? 0) + item.dots;
   }
@@ -215,23 +237,21 @@ export async function getSubmissionIssues(supabase: Client, characterId: string)
   if (!SKILL_PRESETS.some(p => p === character.skill_preset)) add(4,"Confirme a distribuição de Habilidades.");
   for (const message of spec.issues) add(4,message);
   if (details?.creation_review) add(5,"Confira a origem dos totais antigos.");
+  if (character.lineage === "caitiff" && !details?.suspect_sect?.trim())
+    add(2,"Suspeito · informe em qual seita você é suspeito.");
   for (const message of result.issues) add(5,message);
   const catalog = await getAdvantageCatalog(supabase);
-  const seen = new Set<string>();
-  for (const item of [...merits, ...flaws]) {
-    const ref = catalog.find(r => r.id === item.ref_id);
-    if (!ref || item.source !== "base_budget") continue;
-    if (ref.lineage_restriction && ref.lineage_restriction !== character.lineage) add(6,advantageName(ref.name) + " exige outra linhagem.");
-    if (seen.has(ref.id) && !["Maldição Folclórica","Bloqueio Folclórico"].includes(ref.name)) add(6,advantageName(ref.name) + " não pode ser repetido.");
-    if (character.clan_id === "ventrue" && ["Vegano","Gula de Ferro"].includes(ref.name)) add(6,advantageName(ref.name) + " conflita com Ventrue.");
-    seen.add(ref.id);
-  }
-  if (result.totals.rebanho && flaws.some(f => f.custom_label === "Predador Óbvio")) add(6,"Predador Manifesto impede manter Rebanho.");
+  const draft = (rows: typeof flaws) => rows.filter(r => r.source === "base_budget")
+    .map(r => ({ refId: r.ref_id, dots: r.dots, customLabel: r.original_label }));
+  for (const message of advantageIssues(catalog, draft(merits), draft(flaws), {
+    lineage: character.lineage ?? "clan", clan: character.clan_id, lifeBoon: settings.lifeBoon, ancilla: settings.ancilla,
+    skills: Object.fromEntries(skills.map(s => [s.skill_id, s.value])),
+    disciplines: result.levels, bonus: result.bonus,
+  })) add(6, message);
   for (const [items, budget, label] of [[merits,settings.budget.merits,"Vantagens"],[flaws,settings.budget.flaws,"Defeitos"]] as const) {
     const spent = items.filter(m => m.source === "base_budget").reduce((sum,m) => sum + m.dots,0);
     if (spent < budget) add(6,label + " · faltam " + (budget-spent) + " pontos.");
     if (items.some(m => !m.custom_label?.trim())) add(6,"Identifique cada escolha de " + label + ".");
   }
-  if (merits.filter(m => m.dots === 0).length !== flaws.filter(f => f.dots === 0).length) add(6,"Equilibre Qualidades e Defeitos de Sangue-Ralo.");
   return { valid: !issues.length, issues: issues.sort((a,b) => a.step-b.step), version: character.version };
 }

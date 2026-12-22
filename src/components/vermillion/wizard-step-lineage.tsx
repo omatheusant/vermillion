@@ -30,6 +30,8 @@ export function WizardStepLineage({
   settings: { reference: string; sabbat: boolean; sects: string[] | null };
   initial: {
     lineage: LineageChoice | null;
+    publicClanId: string | null;
+    suspectSect: string;
     sireName: string;
     embraceDate: string;
     birth: string;
@@ -39,6 +41,8 @@ export function WizardStepLineage({
 }) {
   const [version, setVersion] = useState(initialVersion);
   const [lineage, setLineage] = useState(initial.lineage);
+  const [publicClanId, setPublicClanId] = useState(initial.publicClanId);
+  const [suspectSect, setSuspectSect] = useState(initial.suspectSect);
   const [birth, setBirth] = useState(initial.birth);
   const [declared, setDeclared] = useState(initial.declared);
   const [sireName, setSireName] = useState(initial.sireName);
@@ -71,6 +75,27 @@ export function WizardStepLineage({
           </div>
 
           <ClanSelector clans={clans} value={lineage} onChange={handleLineageChange} />
+          {lineage?.lineage === "caitiff" && (
+            <FormField label="Suspeito · Em qual seita você é suspeito?" htmlFor="suspectSect">
+              <input id="suspectSect" className={fieldInputClassName} required maxLength={200}
+                value={suspectSect} onChange={event => setSuspectSect(event.target.value)} />
+            </FormField>
+          )}
+          {lineage?.lineage === "caitiff" && (
+            <FormField label="Clã exibido em público" htmlFor="publicClan">
+              <select id="publicClan" className={fieldInputClassName} value={publicClanId ?? ""}
+                onChange={event => setPublicClanId(event.target.value || null)} aria-describedby="publicClanHint">
+                <option value="">Caitiff</option>
+                {publicClanId && !clans.some(c => c.id === publicClanId) && (
+                  <option value={publicClanId}>{publicClanId} (atual)</option>
+                )}
+                {clans.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <p className="mt-2 text-sm text-ink-muted" id="publicClanHint">
+                Escolha como se apresentar na galeria e no Darkgram. Você e a narração continuam vendo Caitiff na ficha.
+              </p>
+            </FormField>
+          )}
           {lineage?.lineage === "clan" && lineage.clanId === "tzimisce" && (
             <p className="mt-3 text-sm text-ink-muted">
               Na V5, Vicissitude é um poder de Proteanismo (Metamorfose). Para aprendê-lo, você precisa
@@ -133,11 +158,13 @@ export function WizardStepLineage({
           </FormField>
         </div>
       }
-      canContinue={lineage !== null && !error}
+      canContinue={lineage !== null && !error && (lineage.lineage !== "caitiff" || !!suspectSect.trim())}
       onSave={async () => {
         const result = await saveLineageStepAction(characterId, version, {
           lineage: lineage?.lineage ?? "clan",
           clanId: lineage?.lineage === "clan" ? lineage.clanId : null,
+          publicClanId: lineage?.lineage === "caitiff" ? publicClanId : null,
+          suspectSect: lineage?.lineage === "caitiff" ? suspectSect.trim() : null,
           sireName,
           embraceDate: embraceDate || null,
           birthDate: birth, declared,

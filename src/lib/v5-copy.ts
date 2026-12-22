@@ -88,9 +88,10 @@ export const DESIRE_COPY: SourcedCopy = {
   sourcePage: "173-174",
 };
 
-export const ADVANTAGES_BUDGET_COPY: SourcedCopy = {
-  summary: "Vantagens (Méritos/Antecedentes) custam pontos de um orçamento; Defeitos custam pontos de outro orçamento separado e menor — escolher um Defeito não libera mais pontos de Vantagem.",
-  sourcePage: "179",
+export const ADVANTAGES_BUDGET_COPY = {
+  summary: "Na criação padrão, distribua 7 pontos em Qualidades e Antecedentes e 2 em Defeitos. Para ancillae, são 9 e 4. A crônica pode ajustar esses valores. Conte os efeitos do clã e da predação à parte.",
+  sourceDocument: "Vermillion-Vantagens-e-Defeitos.pdf",
+  sourcePage: "2",
 };
 
 export const SECT_COPY: SourcedCopy = {

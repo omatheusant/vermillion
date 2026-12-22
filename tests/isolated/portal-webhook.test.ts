@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/webhooks/portal/route";
-import { deliverPortalRecords } from "@/lib/portal-delivery";
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
@@ -45,17 +44,15 @@ it("aceita comandos assinados e sinaliza conflitos sem expor erros internos", as
   expect(rpc).toHaveBeenLastCalledWith("vm_portal", { op, p });
 });
 
-it("retém o lote após falha e confirma somente as revisões entregues", async () => {
-  vi.stubEnv("NARRATORS_WEBHOOK_URL", "https://narrators.test/api/webhooks/portal");
-  vi.stubEnv("NARRATORS_WEBHOOK_SECRET", secret);
-  const batch = { data: [{ source: pc, revision: "3", name: "Bea" }] };
-  rpc.mockResolvedValueOnce(batch).mockResolvedValueOnce(batch).mockResolvedValueOnce({ data: [] });
-  const send = vi.fn().mockResolvedValueOnce(new Response(null, { status: 503 }))
-    .mockResolvedValueOnce(Response.json({ received: "3" }));
-  vi.stubGlobal("fetch", send);
-  await expect(deliverPortalRecords()).rejects.toThrow();
-  expect(rpc).toHaveBeenCalledTimes(1);
-  await deliverPortalRecords();
-  expect(rpc).toHaveBeenLastCalledWith("portal_delivery", { acknowledged: ["3"] });
-  expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(batch.data);
+it("aceita só campos públicos do catálogo e rejeita caminhos de imagem do cliente", async () => {
+  vi.stubEnv("PORTAL_WEBHOOK_SECRET", secret);
+  const item = { id: change.pc, name: "Soho", slug: "soho", category: "ruas", facts: [],
+    status: "draft", area: null, type_label: null, summary: null, quote: null, sort_order: 0 };
+  const p = { kind: "locations", revision: null, item };
+  for (const extra of [{ notes: "privado" }, { cover_path: "externo" }, { status: "other" }]) {
+    expect((await POST(signed({ op: "saveCatalog", ...p, item: { ...item, ...extra } }))).status).toBe(400);
+  }
+  rpc.mockResolvedValueOnce({data:{ok:true}});
+  expect((await POST(signed({ op: "saveCatalog", ...p }))).status).toBe(200);
+  expect(rpc).toHaveBeenLastCalledWith("vm_catalog", {op:"saveCatalog",p});
 });

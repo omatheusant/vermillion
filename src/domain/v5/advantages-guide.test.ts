@@ -4,7 +4,7 @@ import entries from "./advantages-guide.json";
 
 describe("Vantagens e Defeitos no Acervo", () => {
   it("localiza as entradas pelos nomes antigos e pelos nomes do guia", () => {
-    expect(Object.keys(entries)).toHaveLength(79);
+    expect(new Set(Object.values(entries).map(entry => entry.name)).size).toBe(112);
     for (const [legacy, entry] of Object.entries(entries)) {
       expect(advantageName(legacy)).toBe(entry.name);
       expect(advantageEntry(entry.name)).toEqual(entry);

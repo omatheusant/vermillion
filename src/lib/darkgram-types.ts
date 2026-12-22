@@ -50,13 +50,13 @@ export interface DarkgramMedia {
 export interface DarkgramPost {
   id: string;
   caption: string | null;
-  createdAt: string;
+  publishedAt: string;
   author: DarkgramProfile;
   media: DarkgramMedia[];
   /** Real + extras de cenário (posts de NPC). */
   likeCount: number;
   isPinned: boolean;
-  canPin: boolean;
+  canEdit: boolean;
   extraLikes: number;
   likedByActive: boolean;
   commentCount: number;

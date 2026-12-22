@@ -20,6 +20,7 @@ import {
   type TaggableLocation,
 } from "@/lib/darkgram-types";
 import { fieldInputClassName } from "@/components/vermillion/form-field";
+import { PostDateField, postInstant } from "./post-date";
 import { cn } from "@/lib/utils";
 
 type Aspect = "4:5" | "1:1";
@@ -88,6 +89,7 @@ export function PostComposer({
   const [selected, setSelected] = useState(0);
   const [aspect, setAspect] = useState<Aspect>("4:5");
   const [caption, setCaption] = useState("");
+  const [date, setDate] = useState("");
   const [tagged, setTagged] = useState<string[]>([]);
   const [location, setLocation] = useState<PickedLocation>(null);
   // Só perfis de NPC (operados pela staff) recebem curtidas de cenário.
@@ -161,6 +163,8 @@ export function PostComposer({
   }
 
   async function publish() {
+    const postDate = postInstant(date);
+    if (date && !postDate) return setError("Confira a data e a hora da postagem.");
     if (items.length === 0) return setError("Escolha uma foto ou um vídeo.");
     setError(undefined);
     setProgress(null);
@@ -184,7 +188,7 @@ export function PostComposer({
         uploaded.push({ path, width, height });
       }
       setStatus("saving");
-      const result = await createPostAction({ profileId: profile.id, caption, media: uploaded, tagged, location });
+      const result = await createPostAction({ profileId: profile.id, caption, media: uploaded, tagged, location, postDate });
       if (result.error || !result.id) throw new Error(result.error ?? "Não foi possível publicar.");
       if (profile.kind !== "character" && Number(likes) > 0) await setPostLikesAction(result.id, Number(likes));
       router.push(`/app/darkgram/p/${result.id}`);
@@ -375,6 +379,7 @@ export function PostComposer({
           </p>
         </div>
 
+        <PostDateField value={date} onChange={setDate} optional />
         <LocationPicker locations={locations} value={location} onChange={setLocation} disabled={busy} />
 
         <PhotoTagPicker following={following} selected={tagged} onChange={setTagged} disabled={busy} />

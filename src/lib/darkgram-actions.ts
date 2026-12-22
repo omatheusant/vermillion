@@ -221,6 +221,7 @@ const mediaSchema = z
  * roda depois da resposta.
  */
 export async function createPostAction(input: {
+  postDate?: string;
   profileId: string;
   caption: string;
   media: { path: string; width: number; height: number }[];
@@ -230,6 +231,8 @@ export async function createPostAction(input: {
   location?: { id?: string; name?: string } | null;
 }): Promise<DarkgramActionState> {
   const media = mediaSchema.safeParse(input.media);
+  if (input.postDate !== undefined && !z.iso.datetime().safeParse(input.postDate).success)
+    return { error: "Data ou hora inválida." };
   if (!media.success) return { error: media.error.issues[0]?.message };
   const tagged = z
     .array(uuid)
@@ -246,14 +249,17 @@ export async function createPostAction(input: {
   } catch {
     return { error: "Mídia inválida. Confira formato, tamanho e duração e tente novamente." };
   }
-  const { data: postId, error } = await ctx.supabase.rpc("create_social_post", {
+  const args = {
     p_profile_id: input.profileId,
     p_caption: input.caption,
     p_media: media.data,
     p_tagged: tagged.data,
     p_location_id: locationId ?? undefined,
     p_location_name: locationName ?? undefined,
-  });
+  };
+  const { data: postId, error } = input.postDate
+    ? await ctx.supabase.rpc("create_dated_social_post", { ...args, p_post_date: input.postDate })
+    : await ctx.supabase.rpc("create_social_post", args);
   if (error || !postId) {
     await ctx.supabase.storage.from(DARKGRAM_BUCKET).remove(media.data.map((m) => m.path));
     return { error: friendly(error, "Não foi possível publicar.") };
@@ -264,6 +270,18 @@ export async function createPostAction(input: {
 
   revalidatePath("/app/darkgram", "layout");
   return { success: true, id: postId };
+}
+
+export async function setPostDateAction(postId: string, previous: string, date: string): Promise<DarkgramActionState> {
+  if (!uuid.safeParse(postId).success || !z.iso.datetime({offset:true}).safeParse(previous).success ||
+      !z.iso.datetime().safeParse(date).success) return { error: "Data ou hora inválida." };
+  const ctx = await requireContext();
+  if (!ctx.active || ctx.active.memorial) return { error: "Selecione o perfil da publicação." };
+  const { data, error } = await ctx.supabase.from("social_posts").update({ post_date: date })
+    .eq("id", postId).eq("profile_id", ctx.active.id).eq("feed_at", previous).select("id").maybeSingle();
+  if (error || !data) return { error: "Não foi possível alterar a data. Atualize a página e confira o perfil ativo." };
+  revalidatePath("/app/darkgram", "layout");
+  return { success: true };
 }
 
 export async function setPostPinnedAction(postId: string, pinned: boolean): Promise<DarkgramActionState> {

@@ -108,9 +108,7 @@ export function resolveCreation(c: Creation, base: BasePick[], clan: string | nu
   for (const [key, dots] of Object.entries(bonus.merits)) {
     const id = normalize(key);
     totals[id] = (totals[id] ?? 0) + dots;
-    if (totals[id] > 5) issues.push(key + " ultrapassa 5 pontos.");
   }
-  if (bonus.flaws["Predador Manifesto"] && totals.rebanho) issues.push("Predador Manifesto impede manter Rebanho.");
   const unbondable = Boolean(totals["a prova de laco"] || totals.unbondable || totals.invinculavel);
   const selected = powers.filter(p => c.powers.includes(p.id));
   if (selected.length !== c.powers.length) issues.push("Há poderes repetidos ou desconhecidos.");
