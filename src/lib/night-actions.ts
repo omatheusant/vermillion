@@ -5,7 +5,6 @@ import { admin, queryNight, myCharacter } from "./night-server";
 import { relations, categories, type Fields } from "./night";
 const id = z.uuid();
 const text = (max: number) => z.string().trim().min(1).max(max);
-const rating = z.object({ pc: id, target: id, reason: text(2000) });
 const entry = z.object({ pc: id, id, revision: z.number().int().min(0) });
 const mailbox = z.object({ team: z.boolean(), pc: id.optional(), thread: id });
 const operations = {
@@ -23,8 +22,6 @@ const operations = {
     pinned: z.boolean(),
   }),
   "journal.delete": entry,
-  "bonds.rate": rating.extend({ score: z.number().int().min(-5).max(5) }),
-  "bonds.remove": rating,
   "bonds.link": z.object({
     pc: id,
     target: id,
@@ -51,9 +48,7 @@ export async function changeNight(action: string, values: Fields) {
   const [section, op] = action.split(".");
   if (
     action === "mail.assign" ||
-    section === "whispers" ||
-    action === "bonds.rate" ||
-    action === "bonds.remove"
+    section === "whispers"
   )
     await admin();
   else if ("team" in parsed.data && parsed.data.team) await requireCouncilStaff();

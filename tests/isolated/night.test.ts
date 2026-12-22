@@ -84,6 +84,23 @@ describe("Estreia por conta", () => {
   });
 });
 describe("Portal da narração", () => {
+  it("importa só fichas públicas antigas e inclui os novos rascunhos", async () => {
+    await db.exec("reset role");
+    try {
+      await db.query("insert into vm_private.portal_waiting_for_publication values ($1)",[other]);
+      await db.query("update characters set status='draft' where id in ($1,$2)",[pc,other]);
+      await db.query("update characters set status='archived' where id=$1",[third]);
+      const read = async () => await call("", "portal.syncCharacters") as {pc:string}[];
+      expect((await read()).map(r=>r.pc)).toEqual([pc]);
+      await db.query("update characters set status='published', visibility='private' where id=$1",[other]);
+      expect((await read()).map(r=>r.pc)).toEqual([pc]);
+      await db.query("update characters set visibility='public' where id=$1",[other]);
+      expect((await read()).map(r=>r.pc)).toEqual([pc,other]);
+    } finally {
+      await db.query("update characters set status='published',visibility='public' where id in ($1,$2,$3)",[pc,other,third]);
+      await db.exec("delete from vm_private.portal_waiting_for_publication; set role authenticated");
+    }
+  });
   it("restringe o catálogo, preserva imagens e recusa versões antigas", async () => {
     await expect(call(admin, "catalog.catalog", {kind:"npcs"})).rejects.toThrow();
     await db.exec("set role service_role");
@@ -199,22 +216,38 @@ describe("Isolamento da crônica", () => {
   });
   it("valida os onze níveis, o motivo, os retratos públicos e a auditoria", async () => {
     const link = { pc, target: npc, reason: "motivo interno", score: 1 };
-    for (const user of [a, narrator]) await expect(call(user, "bonds.rate", link)).rejects.toThrow();
-    for (const diff of [{ score: -6 }, { score: 6 }, { score: 0.1 }, { reason: "  " }, { target: secret }])
-      await expect(call(admin, "bonds.rate", { ...link, ...diff })).rejects.toThrow();
-    for (let score = -5; score <= 5; score++) {
+    for (const user of [a, narrator, admin]) {
+      await expect(call(user, "bonds.rate", link)).rejects.toThrow();
+      await expect(call(user, "bonds.admin", { pc })).rejects.toThrow();
+      await expect(call(user, "portal.affinity", link)).rejects.toThrow();
+    }
+    const command = { ...link, actor: {id:"narrador",name:"Bea"}, account:a };
+    const asWorker = async (op:string, values:Record<string,unknown>) => {
+      await db.exec("set role service_role");
+      try { return await call("", "portal."+op, values); }
+      finally { await db.exec("set role authenticated"); }
+    };
+    const read = async () => await asWorker("read",{pc, account:a}) as {
+      affinities:{id:string;revision:string|null}[]; affinityHistory:object[];
+    };
+    for (const diff of [{ score:-6 },{score:6},{score:0.1},{reason:"  "},{target:secret},{account:b}])
+      await expect(asWorker("affinity",{...command,revision:null,...diff})).rejects.toThrow();
+    let revision:string|null=null;
+    for (let score=-5;score<=5;score++) {
       expect(trustLabel(score)).toContain(String(score));
-      await call(admin, "bonds.rate", { ...link, score });
+      const update={...command,score,revision};
+      await asWorker("affinity",update);
+      await expect(asWorker("affinity",update)).rejects.toThrow();
+      revision=(await read()).affinities.find(n=>n.id===npc)!.revision;
       const data = (await call(a, "bonds.list", { pc })) as { npcs: object[] };
       expect(data.npcs).toEqual([{ score, id: npc, name: "Visível", path: "foto.webp" }]);
     }
     await expect(call(b, "bonds.list", { pc })).rejects.toThrow();
-    await expect(call(narrator, "bonds.admin", { pc })).rejects.toThrow();
-    expect(await call(b, "bonds.list", { pc: other })).toMatchObject({ npcs: [] });
-    await call(admin, "bonds.remove", link);
-    const audit = (await call(admin, "bonds.admin", { pc })) as { history: object[] };
-    expect(audit.history).toHaveLength(12);
-    expect(audit.history[0]).toMatchObject({ previous: 5, score: null, changed_by: admin });
+    await asWorker("affinity",{...command,score:null,revision});
+    expect(await call(a,"bonds.list",{pc})).toMatchObject({npcs:[]});
+    const audit=(await read()).affinityHistory;
+    expect(audit).toHaveLength(12);
+    expect(audit[0]).toMatchObject({previous:5,score:null,author:"Bea",reason:"motivo interno"});
   });
   it("mantém relações unilaterais", async () => {
     const data = { pc, target: other, note: "privado", kind: "Aliado" };

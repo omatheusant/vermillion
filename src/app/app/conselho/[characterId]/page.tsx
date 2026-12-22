@@ -1,7 +1,3 @@
-import {Trust} from "../trust";
-import {queryNight} from "@/lib/night-server";
-import type {TrustData} from "@/lib/night";
-import {Unavailable} from "@/components/vermillion/night-shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CharacterSheet } from "@/components/vermillion/character-sheet";
@@ -25,7 +21,7 @@ export default async function ConselhoReviewPage({
   params: Promise<{ characterId: string }>;
 }) {
   const { characterId } = await params;
-  const { supabase, chronicle, role } = await requireCouncilStaff();
+  const { supabase, chronicle } = await requireCouncilStaff();
 
   const { character, ownerUsername, clanName } = await getCharacterForReview(supabase, characterId);
   if (character.chronicle_id !== chronicle.id) notFound();
@@ -42,7 +38,6 @@ export default async function ConselhoReviewPage({
       getSheetProgress(supabase, characterId),
     ]);
 
-  const trust=role==="admin"?await queryNight<TrustData>("bonds","admin",{pc:characterId}):null;
   return (
     <div>
       <Link href="/app/conselho" className="text-xs text-ink-muted hover:text-foreground">
@@ -50,7 +45,6 @@ export default async function ConselhoReviewPage({
       </Link>
       <p className="mt-2 text-xs text-ink-muted">Enviado por {ownerUsername}</p>
 
-      {role==="admin"&&(trust?<Trust data={trust} pc={characterId}/>:<Unavailable/>)}
       <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
         <CharacterSheet
           data={{

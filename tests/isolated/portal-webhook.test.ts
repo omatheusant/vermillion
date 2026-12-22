@@ -56,3 +56,15 @@ it("aceita só campos públicos do catálogo e rejeita caminhos de imagem do cli
   expect((await POST(signed({ op: "saveCatalog", ...p }))).status).toBe(200);
   expect(rpc).toHaveBeenLastCalledWith("vm_catalog", {op:"saveCatalog",p});
 });
+
+it("valida o NPC, a revisão e o intervalo de afinidade", async () => {
+  vi.stubEnv("PORTAL_WEBHOOK_SECRET", secret);
+  const affinity = { ...change, op: "affinity", target: pc, revision: null, score: 0 };
+  for (const extra of [{score:6},{score:0.5},{target:"inválido"},{revision:"1"},{reason:" "}])
+    expect((await POST(signed({...affinity,...extra}))).status).toBe(400);
+  expect(rpc).not.toHaveBeenCalled();
+  for (const score of [0,null]) {
+    rpc.mockResolvedValueOnce({ data:{ok:true} });
+    expect((await POST(signed({...affinity,score}))).status).toBe(200);
+  }
+});

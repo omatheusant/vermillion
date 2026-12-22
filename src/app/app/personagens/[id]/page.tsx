@@ -1,3 +1,4 @@
+import type { Bonds } from "@/lib/night";
 import { ProfileEditor } from "@/components/vermillion/profile-editor";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { Cinzel } from "next/font/google";
@@ -39,7 +40,7 @@ export default async function FichaVivaPage({
   const isOwner = character.owner_id === user.id;
   if (!isOwner && !(await supabase.rpc("is_character_owner_or_staff", { p_character_id: id })).data) notFound();
 
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, progress, clan, portraitUrl, courtScore] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, progress, clan, portraitUrl, courtScore, bonds] =
     await Promise.all([
       getCharacterDetails(supabase, id),
       getCharacterAttributes(supabase, id),
@@ -53,6 +54,7 @@ export default async function FichaVivaPage({
         : Promise.resolve(null),
       getCharacterPortraitSignedUrl(supabase, id),
       queryNight<number>("court_status", "read", { pc: id }),
+      isOwner && character.status !== "archived" ? queryNight<Bonds>("bonds", "list", { pc: id }) : null,
     ]);
 
   const sheet = (
@@ -63,6 +65,7 @@ export default async function FichaVivaPage({
         clanName: clan,
         portraitUrl,
         courtScore,
+        npcLinks: bonds?.npcs,
         details,
         attributes,
         skills,

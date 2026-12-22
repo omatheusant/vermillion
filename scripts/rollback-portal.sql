@@ -1,5 +1,13 @@
 -- Roll back access and triggers while retaining notes, history, pending deliveries and authors.
 begin;
+-- Restore legacy editing only if the affinity migration was applied.
+do $ begin
+  if to_regprocedure('vm_private.vm_bonds(text,jsonb)') is not null then
+    drop function public.vm_bonds(text,jsonb);
+    alter function vm_private.vm_bonds(text,jsonb) set schema public;
+    grant execute on function public.vm_bonds(text,jsonb) to authenticated;
+  end if;
+end $;
 drop trigger if exists portal_character on public.characters;
 drop trigger if exists portal_npc on public.npcs;
 revoke execute on function public.vm_portal(text,jsonb) from service_role;

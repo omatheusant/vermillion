@@ -10,6 +10,9 @@ import { GuideReference, guideEntry } from "./guide-reference";
 import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
 import "./vitae.css";
+import { trustLabel, type NpcLink } from "@/lib/night";
+import { npcImageUrl } from "@/lib/npc-groups";
+import Image from "next/image";
 import { CourtStatus } from "./court-status";
 import { Brain, BicepsFlexed, UsersRound, ShieldAlert, ShieldCheck, Heart, Flame, Activity, Fingerprint, BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,6 +33,7 @@ export interface CharacterSheetData {
   character: Pick<Tables<"characters">, "id" | "name" | "clan_id" | "lineage" | "status" | "visibility" | "sect" | "ruleset_version" | "slug">;
   clanName: string | null;
   portraitUrl?: string | null;
+  npcLinks?: NpcLink[];
   courtScore?: number | null;
   details: Tables<"character_details"> | null;
   attributes: Pick<Tables<"character_attributes">, "attribute_id" | "value">[];
@@ -228,6 +232,22 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               {character.sect ? <Row label="Seita" value={SECT_LABELS[character.sect]} /> : null}
             </dl>
           </SheetCard>
+          {altar && !!data.npcLinks?.length && (
+            <SheetCard title="Vínculos com NPCs" framed isPrivate>
+              <ul className="divide-y divide-border/40">
+                {data.npcLinks.map(({ id, name, path, score }) => (
+                  <li key={id} className="flex items-center gap-3 py-2">
+                    {path ? <Image unoptimized src={npcImageUrl(path)!} alt="" width={44} height={52}
+                      className="h-13 w-11 rounded-sm object-cover object-top" /> : <UserRound aria-hidden className="w-11 text-ink-muted" />}
+                    <div className="min-w-0 break-words">
+                      <strong>{name}</strong>
+                      <p className="text-sm text-ink-muted">{trustLabel(score)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </SheetCard>
+          )}
           <SheetCard title="Segredos" framed={altar} isPrivate>
             <dl className="divide-y divide-border/40">
               <Row label="Nome real" value={details?.real_name} />

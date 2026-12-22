@@ -37,6 +37,11 @@ const image = z.strictObject({
 });
 const command = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("catalog"), kind: z.enum(["npcs","locations","clans"]) }),
+  z.strictObject({
+    op: z.literal("affinity"), account: z.uuid(), pc: z.uuid(), actor, target: z.uuid(),
+    revision: z.uuid().nullable(), score: z.int().min(-5).max(5).nullable(), reason: required(2000),
+  }),
+  z.strictObject({ op: z.literal("syncCharacters") }),
   z.strictObject({ op: z.literal("characters") }),
   z.strictObject({ op: z.literal("players") }),
   z.strictObject({ op: z.literal("npcs") }),
