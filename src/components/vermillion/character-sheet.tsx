@@ -8,6 +8,7 @@ import { advantageName } from "@/domain/v5/advantages-guide";
 import { GuideReference, guideEntry } from "./guide-reference";
 import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
+import "./vitae.css";
 import { LiveCourtStatus } from "./live-court-status";
 import { Brain, BicepsFlexed, UsersRound, ShieldAlert, ShieldCheck, Heart, Flame, Activity, Fingerprint, BookOpen, Droplet, Gem, HeartPulse, Sparkles, Swords, TrendingUp, UserRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -181,20 +182,28 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         {/* Perfil */}
         <TabsContent value="perfil" className={altar ? "altar-profile" : "mt-6 grid gap-6 lg:grid-cols-2"}>
           {altar && (
-            <div className="altar-portrait">
-              <div className="altar-medallion">
+            <div className="altar-center">
+              <div className="altar-portrait">
                 <span aria-hidden="true">{character.name.trim().charAt(0) || "V"}</span>
                 {portraitUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- Retrato privado com URL assinada de curta duração.
-                  <img
-                    key={portraitUrl}
-                    src={portraitUrl}
-                    alt={`Retrato de ${character.name}`}
-                    fetchPriority="high"
-                    onError={(e) => { e.currentTarget.hidden = true; }}
-                  />
+                  <div className="altar-art vitae" key={portraitUrl}>
+                    <span className="vitae-sparks" aria-hidden />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- Retrato privado com URL assinada. */}
+                    <img
+                      src={portraitUrl}
+                      alt={`Retrato de ${character.name}`}
+                      fetchPriority="high"
+                      onLoad={({ currentTarget: image }) => {
+                        image.parentElement?.style.setProperty("--art-ratio", String(image.naturalWidth / image.naturalHeight));
+                      }}
+                      onError={(e) => { e.currentTarget.hidden = true; }}
+                    />
+                    <span className="altar-thorns" aria-hidden />
+                    <span className="altar-reflections" aria-hidden />
+                  </div>
                 )}
               </div>
+              <LiveCourtStatus key={`${character.id}:${data.courtScore}`} pc={character.id} initial={data.courtScore ?? null} />
             </div>
           )}
           <SheetCard title="Identidade" framed={altar}>
@@ -218,12 +227,15 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <Row label="Idade ao ser Abraçado" value={age == null ? "Desconhecida" : age + " anos"} />
             </dl>
           </SheetCard>
-          {altar && <LiveCourtStatus key={`${character.id}:${data.courtScore}`} pc={character.id} initial={data.courtScore ?? null} />}
           {details?.creation_review && <p>Ficha legada · confira a origem dos totais com a narração.</p>}
           {choices.hunt.type && <SheetCard title="Método de caça" framed={altar} isPrivate>
             <p>{method?.name ?? "Recém-Abraçado sem método"}</p>
             {method && <GuideReference id={method.id} />}
-            <dl>{Object.entries(bonus.fields).map(([id,title]) => <Row key={id} label={title} value={choices.hunt.answers[id]} />)}</dl>
+            <dl className={altar ? "altar-hunt divide-y divide-border/40" : undefined}>
+              {Object.entries(bonus.fields).map(([id, title]) => (
+                <Row key={id} label={title} value={choices.hunt.answers[id]} />
+              ))}
+            </dl>
           </SheetCard>}
         </TabsContent>
 

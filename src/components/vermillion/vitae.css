@@ -1,0 +1,108 @@
+.vitae {
+  position: relative;
+  isolation: isolate;
+}
+.vitae::before, .vitae::after, .vitae-sparks {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.vitae::before {
+  inset: -19%;
+  background: radial-gradient(ellipse, #820015 15%, #a00020a6 46%, #58000f55 60%, transparent 72%);
+  opacity: .75;
+}
+.vitae::after {
+  inset: -13%;
+  background:
+    url(/dashboard/altar-veil.webp) left 28% / 54% 84% no-repeat,
+    url(/dashboard/altar-mist.webp) right center / 55% 94% no-repeat;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse, transparent 35%, black 56%, transparent 72%);
+  opacity: .67;
+}
+.vitae-sparks {
+  inset: -4%;
+  background:
+    radial-gradient(circle at 4% 36%, #ff825d 0.6px, #dc0327 1px, transparent 2px),
+    radial-gradient(circle at 9% 77%, #f73547 .7px, transparent 1.4px),
+    radial-gradient(circle at 15% 15%, #e7162c .8px, transparent 1.6px),
+    radial-gradient(circle at 93% 68%, #ff664e .7px, transparent 1.7px),
+    radial-gradient(circle at 98% 49%, #ff415b .6px, transparent 1.4px),
+    radial-gradient(circle at 88% 24%, #ff795a .8px, transparent 1.6px);
+  filter: drop-shadow(0 0 3px #ef0016);
+}
+.vitae-sparks::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transform: scaleX(-1);
+}
+.vitae-avatar::before {
+  inset: -31%;
+  background:
+    radial-gradient(ellipse 26% 31% at 29% 68%, #960018a6, transparent),
+    radial-gradient(ellipse 27% 25% at 72% 29%, #88001899, transparent);
+}
+.vitae-avatar::after {
+  inset: -40% -35% -37% -48%;
+  background-size: 72% 95%, 64% 86%;
+  filter: brightness(1.85);
+}
+.vitae-avatar .vitae-sparks { inset: -18%; scale: .94; filter: brightness(.42); }
+.vitae-frame {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.vitae-avatar .vitae-frame { transition: filter .6s; }
+.vitae-avatar:hover .vitae-frame, button:focus-visible .vitae-avatar .vitae-frame {
+  filter: brightness(1.3) drop-shadow(0 0 1px #ae001965);
+}
+.vitae-thread, .vitae-vapour {
+  transform-origin: center;
+}
+.vitae-vapour { opacity: .56; }
+.vitae-thread { filter: drop-shadow(0 0 1.6px #d90024aa); }
+@media (prefers-reduced-motion: no-preference) {
+  .vitae::before { animation: vitae-beat 6s ease-in-out infinite; }
+  .vitae::after { animation: vitae-mist 15s ease-in-out infinite alternate; }
+  .vitae-sparks { animation: vitae-rise 7s ease-in-out infinite; }
+  .vitae-sparks::after { animation: vitae-rise 5s -3s ease-in-out infinite reverse; }
+  .vitae-vapour { animation: vitae-waver 11s ease-in-out infinite alternate; }
+  .vitae-thread { animation: vitae-orbit 34s linear infinite, vitae-waver 7s ease-in-out infinite alternate; }
+  .vitae-thread + .vitae-thread { animation: vitae-counterflow 34s linear infinite, vitae-waver 9s -5s ease-in-out infinite alternate-reverse; }
+}
+@keyframes vitae-beat {
+  0%, 100% { opacity: .6; }
+  30% { opacity: .88; }
+  47% { opacity: .72; }
+  63% { opacity: .82; }
+}
+@keyframes vitae-mist {
+  from { transform: translate(-3%, 2%) rotate(-6deg); opacity: .64; }
+  to { transform: translate(3%, -2%) rotate(6deg); opacity: .94; }
+}
+@keyframes vitae-rise {
+  0% { translate: -1% 7%; opacity: 0; }
+  42% { opacity: .94; }
+  100% { translate: 2% -8%; opacity: 0; }
+}
+@keyframes vitae-waver {
+  from { scale: .98 1.05; opacity: .58; }
+  38% { scale: 1.04 .99; opacity: .94; }
+  64% { scale: 1.01 1.03; opacity: .72; }
+  to { scale: 1.05 .98; opacity: .88; }
+}
+@keyframes vitae-counterflow {
+  0% { transform: rotate(-8deg); }
+  25% { transform: rotate(103deg); }
+  50% { transform: rotate(176deg); }
+  75% { transform: rotate(286deg); }
+  100% { transform: rotate(352deg); }
+}
+@keyframes vitae-orbit { to { transform: rotate(360deg); } }

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -72 1080 1344" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="silver" x2=".42" y2="1">
+      <stop stop-color="#463437"/><stop offset=".18" stop-color="#f1ddd0"/>
+      <stop offset=".31" stop-color="#6a5650"/><stop offset=".48" stop-color="#b59c8a"/>
+      <stop offset=".66" stop-color="#493637"/><stop offset=".83" stop-color="#e7d6c6"/>
+      <stop offset="1" stop-color="#665351"/>
+    </linearGradient>
+    <radialGradient id="wine" cx=".35" cy=".25" r=".75">
+      <stop stop-color="#fff1d3"/><stop offset=".2" stop-color="#ba1828"/>
+      <stop offset=".65" stop-color="#40000a"/><stop offset="1" stop-color="#8f0a19"/>
+    </radialGradient>
+    <circle id="ruby" r="6.5" fill="url(#wine)" stroke="url(#silver)" stroke-width="2"/>
+    <path id="thorn" fill="url(#silver)" d="M-8 1Q2 -1 -4 -17Q1 -5 8 0Z"/>
+    <g id="leaf" fill="url(#silver)" stroke="#372426">
+      <path d="M0 0Q-14 -6 -12 -19L-8 -15L-10 -26L-6 -24L0 -45Q0 -33 7 -27L5 -22L10 -24Q15 -11 0 0"/>
+      <path d="M0 0L-1 -34M0 -9L8 -19M0 -15L-8 -24" fill="none" stroke-width="1.8"/>
+    </g>
+    <g id="sprig">
+      <path fill="url(#silver)" d="M48 85C-2 33 18 -32 83 -41C125 -48 136 -7 116 -7C137 -12 119 -44 84 -38C23 -28 5 28 52 82Z"/>
+      <path fill="none" stroke="url(#silver)" stroke-width="2.2" d="M30 52C8 -6 -63 10 -53 60C-59 35 -32 27 -29 44M37 3C55 -47 -30 -63 -24 -11M19 127Q-16 76 26 52"/>
+      <use href="#thorn" transform="translate(29 22) rotate(-49)"/>
+      <use href="#thorn" transform="translate(48 -25) rotate(20)"/>
+      <use href="#thorn" transform="translate(93 -41) scale(.7)"/>
+      <use href="#thorn" transform="translate(-39 22) rotate(-45)"/>
+      <use href="#thorn" transform="translate(7 97) rotate(-74)"/>
+      <use href="#leaf" transform="translate(32 54) rotate(-25) scale(.78)"/>
+      <use href="#ruby" x="-7" y="28"/>
+    </g>
+    <g id="corner">
+      <use href="#sprig"/>
+      <path fill="url(#silver)" d="M23 203C9 169 -24 119 -43 142C-24 115 5 154 15 169C-32 55 -83 108 -66 133C-86 108 -34 49 20 169Z"/>
+      <path fill="none" stroke="url(#silver)" stroke-width="2.4" d="M73 27C136 -57 182 55 293 25M136 7C203 40 186 -66 251 -20"/>
+      <use href="#thorn" transform="translate(117 1) rotate(25)"/>
+      <use href="#thorn" transform="translate(214 -19) rotate(-15)"/>
+      <use href="#thorn" transform="translate(-27 97) rotate(24)"/>
+      <use href="#ruby" x="175" y="7"/>
+      <use href="#leaf" transform="translate(20 179) rotate(-63) scale(.76)"/>
+    </g>
+    <g id="vine">
+      <path fill="url(#silver)" d="M21 0C-58 86 49 98 -7 170C-47 222 2 280 19 287C-4 280 -53 221 -10 168C43 101 -63 85 21 0Z"/>
+      <path fill="none" stroke="url(#silver)" stroke-width="2" d="M18 161C-1 93 -49 132 -38 78M-19 188Q-52 219 -31 248"/>
+      <use href="#thorn" transform="translate(-10 55) rotate(-79)"/>
+      <use href="#thorn" transform="translate(-25 118) rotate(-22)"/>
+      <use href="#thorn" transform="translate(-23 198) rotate(-66)"/>
+      <use href="#thorn" transform="translate(-2 267) rotate(19)"/>
+    </g>
+  </defs>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(900 0) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 1200) scale(1 -1)"/>
+  <use href="#corner" transform="translate(900 1200) scale(-1 -1)"/>
+  <use href="#vine" transform="translate(0 192) scale(1 1.38)"/>
+  <use href="#vine" transform="translate(0 1000) scale(.82 -1.22)"/>
+  <use href="#vine" transform="translate(900 176) scale(-.8 1.14)"/>
+  <use href="#vine" transform="translate(900 986) scale(-1 -1.47)"/>
+  <use href="#ruby" x="909" y="237"/>
+  <use href="#ruby" x="-20" y="762"/>
+</svg>
