@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ClanSelector, type ClanOption, type LineageChoice } from "@/components/vermillion/clan-selector";
-import { calendar } from "@/domain/v5/creation";
+import { calendar, realAgeLabel } from "@/domain/v5/creation";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
@@ -19,13 +19,14 @@ const SECTS: { value: Sect; label: string }[] = [
 export function WizardStepLineage({
   characterId,
   initialVersion,
-  clans,
+  clans, specialPortraits,
   savedIds, settings,
   initial,
 }: {
   characterId: string;
   initialVersion: number;
   clans: ClanOption[];
+  specialPortraits: Partial<Record<"caitiff" | "thin_blood", string>>;
   savedIds: string[];
   settings: { reference: string; sabbat: boolean; sects: string[] | null };
   initial: {
@@ -74,7 +75,7 @@ export function WizardStepLineage({
             </p>
           </div>
 
-          <ClanSelector clans={clans} value={lineage} onChange={handleLineageChange} />
+          <ClanSelector clans={clans} specialPortraits={specialPortraits} value={lineage} onChange={handleLineageChange} />
           {lineage?.lineage === "caitiff" && (
             <FormField label="Suspeito · Em qual seita você é suspeito?" htmlFor="suspectSect">
               <input id="suspectSect" className={fieldInputClassName} required maxLength={200}
@@ -128,7 +129,10 @@ export function WizardStepLineage({
               {!settings.sabbat && <p className="text-sm text-ink-muted">Sabá restrito à autorização da narração da crônica.</p>}
             </FormField>
             <FormField label="Data de nascimento" htmlFor="birth">
-              <input type="date" id="birth" value={birth} onChange={e => setBirth(e.target.value)} className={fieldInputClassName} />
+              <input type="date" id="birth" aria-describedby="real-age" value={birth} onChange={e => setBirth(e.target.value)} className={fieldInputClassName} />
+              <p id="real-age" aria-live="polite" className="text-sm text-ink-muted">
+                Idade real (privada) · {realAgeLabel(birth, settings.reference) ?? "Informe a data de nascimento"}
+              </p>
             </FormField>
             <FormField label="Data do Abraço" htmlFor="embraceDate">
               <input

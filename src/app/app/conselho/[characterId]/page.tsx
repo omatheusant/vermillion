@@ -6,7 +6,7 @@ import { GrantPowerForm } from "@/components/vermillion/grant-power-form";
 import { StaffArchivePanel } from "@/components/vermillion/staff-archive-panel";
 import { requireCouncilStaff, getCharacterForReview, getReviewHistory } from "@/lib/council";
 import {
-  getCharacterDetails, getSheetProgress,
+  getCharacterDetails, getSheetProgress, creationSettings,
   getCharacterAttributes,
   getCharacterSkills,
   getCharacterDisciplines,
@@ -25,8 +25,9 @@ export default async function ConselhoReviewPage({
 
   const { character, ownerUsername, clanName } = await getCharacterForReview(supabase, characterId);
   if (character.chronicle_id !== chronicle.id) notFound();
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, progress] =
+  const [settings, details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, progress] =
     await Promise.all([
+      creationSettings(supabase, character.chronicle_id),
       getCharacterDetails(supabase, characterId),
       getCharacterAttributes(supabase, characterId),
       getCharacterSkills(supabase, characterId),
@@ -49,6 +50,7 @@ export default async function ConselhoReviewPage({
         <CharacterSheet
           data={{
             ...progress,
+            referenceDate: settings.reference,
             character,
             clanName,
             portraitUrl,

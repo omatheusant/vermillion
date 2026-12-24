@@ -31,6 +31,7 @@ export async function saveIdentityStepAction(
   input: {
     name: string;
     socialName: string;
+    realName: string;
     apparentAge: number | null;
     nationality: string;
     occupation: string;
@@ -42,7 +43,10 @@ export async function saveIdentityStepAction(
   if (input.name.trim().length === 0) return { error: "Nome completo é obrigatório." };
 
   const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("save_character_identity", {
+  if (typeof input.realName !== "string" || input.realName.trim().length > 160)
+    return { error: "Informe um nome real de até 160 caracteres." };
+  const { data, error } = await supabase.rpc("save_wizard_identity", {
+    p_real_name: input.realName.trim(),
     p_character_id: characterId,
     p_expected_version: expectedVersion,
     p_name: input.name.trim(),

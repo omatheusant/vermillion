@@ -1,4 +1,5 @@
 import "server-only";
+import { createClient } from "@/lib/supabase/server";
 import { npcImageUrl } from "@/lib/npc-groups";
 
 // Mesmo armazenamento público do Códice, separado das pastas UUID dos NPCs.
@@ -23,7 +24,7 @@ export function portraitVersions(files: { name: string; updated_at: string | nul
     .map((file) => [file.name.slice(0, -4), file.updated_at ?? "1"]));
 }
 
-export async function publicPortraits(): Promise<Map<string, string>> {
+async function legacyPortraits(): Promise<Map<string, string>> {
   const portraits = new Map<string, string>();
   try {
     const response = await fetch(npcImageUrl(CLAN_INDEX)!, {
@@ -37,6 +38,20 @@ export async function publicPortraits(): Promise<Map<string, string>> {
     }
   } catch {
     // O Códice continua disponível com as iniciais se o Storage estiver fora do ar.
+  }
+  return portraits;
+}
+
+export async function publicPortraits() {
+  const db = await createClient();
+  const [portraits, clans, lineages] = await Promise.all([
+    legacyPortraits(),
+    db.from("reference_clans").select("id,portrait_path"),
+    db.from("lineage_portraits").select("id,portrait_path"),
+  ]);
+  for (const row of [...(clans.data ?? []), ...(lineages.data ?? [])]) {
+    if (row.portrait_path) portraits.set(row.id, npcImageUrl(row.portrait_path)!);
+    else if (row.portrait_path === "") portraits.delete(row.id);
   }
   return portraits;
 }

@@ -42,12 +42,13 @@ interface CarouselCard {
  * nunca o flavor_text longo (esse fica reservado ao Códice).
  */
 export function ClanSelector({
-  clans,
+  clans, specialPortraits,
   value,
   onChange,
   disabled,
 }: {
   clans: ClanOption[];
+  specialPortraits: Partial<Record<"caitiff" | "thin_blood", string>>;
   value: LineageChoice | null;
   onChange: (choice: LineageChoice) => void;
   disabled?: boolean;
@@ -68,7 +69,7 @@ export function ClanSelector({
       })),
       {
         key: "caitiff",
-        image: clanImageUrl("caitiff"),
+        image: specialPortraits.caitiff ?? clanImageUrl("caitiff"),
         name: "Caitiff",
         disciplines: [],
         summary: "Linhagem sem clã fixo — escolhe Disciplinas livremente, sem a tríade de um clã.",
@@ -77,7 +78,7 @@ export function ClanSelector({
       },
       {
         key: "thin_blood",
-        image: clanImageUrl("thin_blood"),
+        image: specialPortraits.thin_blood ?? clanImageUrl("thin_blood"),
         name: "Sangue-Ralo",
         disciplines: [],
         summary: "Sangue diluído, mais próximo da vida — usa Alquimia de Sangue-Ralo em vez de Disciplinas de clã.",
@@ -85,7 +86,7 @@ export function ClanSelector({
         choice: { lineage: "thin_blood" as const },
       },
     ],
-    [clans],
+    [clans, specialPortraits],
   );
 
   const initialIndex = Math.max(

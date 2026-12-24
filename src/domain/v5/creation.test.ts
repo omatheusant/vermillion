@@ -5,7 +5,7 @@ import { validateAdvantages } from "./validate-advantages";
 import { clans, rituals, powers, ceremonies, type Power } from "./catalog";
 import { DISCIPLINE_IDS, SKILL_IDS } from "./types";
 import { eligible, huntEffects, predators, restriction, specKey, type Hunt } from "./predators";
-import { blank, calendar, creationSchema, legalSequence, resolveCreation, specialties } from "./creation";
+import { blank, calendar, realAgeLabel, creationSchema, legalSequence, resolveCreation, specialties } from "./creation";
 
 function hunt(type: string, answers: Record<string,string> = {}): Hunt {
   const p = predators.find(p => p.id === type)!;
@@ -215,4 +215,14 @@ describe("Catálogos do Abraço", () => {
     expect(result.issues.join()).toContain("Ritual");
     expect(creationSchema.safeParse({...blank,powers:["forjado"]}).success).toBe(false);
   });
+});
+
+it("conta a idade real até o aniversário na crônica, separada do Abraço", () => {
+  expect(realAgeLabel("1899-11-20","2027-11-19")).toBe("127 anos");
+  expect(realAgeLabel("1899-11-20","2027-11-20")).toBe("128 anos");
+  expect(realAgeLabel("1899-11-20")).toBe("Aprox. 128 anos (2027)");
+  expect(realAgeLabel("2026-11-20","2027-11-20")).toBe("1 ano");
+  expect(realAgeLabel(null,"",0)).toBe("0 anos");
+  expect(realAgeLabel(null)).toBeNull();
+  expect(realAgeLabel("2028-01-01","2027-12-31")).toBeNull();
 });

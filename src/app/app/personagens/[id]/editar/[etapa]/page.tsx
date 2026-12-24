@@ -64,6 +64,7 @@ export default async function EditarPersonagemPage({
         initial={{
           name: character.name ?? "",
           socialName: details?.social_name ?? "",
+          realName: details?.real_name ?? "",
           apparentAge: details?.apparent_age?.toString() ?? "",
           nationality: details?.nationality ?? "",
           occupation: details?.occupation ?? "",
@@ -93,6 +94,7 @@ export default async function EditarPersonagemPage({
       <WizardStepLineage
         characterId={id}
         initialVersion={character.version}
+        specialPortraits={{ caitiff: portraits.get("caitiff"), thin_blood: portraits.get("thin_blood") }}
         clans={clans.filter(c => c.id === character.clan_id || !settings.enabled || settings.enabled.includes(c.id))
           .map(clan => ({ ...clan, disciplines: trios[clan.id] ?? clan.disciplines, portraitUrl: portraits.get(clan.id) }))}
         settings={settings}

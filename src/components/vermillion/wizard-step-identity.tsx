@@ -10,6 +10,7 @@ import { AMBITION_COPY, DESIRE_COPY, SOURCE_DOCUMENT } from "@/lib/v5-copy";
 export interface IdentityInitial {
   name: string;
   socialName: string;
+  realName: string;
   apparentAge: string;
   nationality: string;
   occupation: string;
@@ -62,6 +63,14 @@ export function WizardStepIdentity({
                 onChange={(e) => set("socialName", e.target.value)}
                 className={fieldInputClassName}
               />
+            </FormField>
+            <FormField label="Nome real (privado)" htmlFor="realName">
+              <input id="realName" value={values.realName} maxLength={160} autoComplete="off"
+                aria-describedby="realNameHint" className={fieldInputClassName}
+                onChange={(event) => set("realName", event.target.value)} />
+              <p id="realNameHint" className="text-sm text-ink-muted">
+                Opcional. Só você e a narração veem esse nome em Segredos.
+              </p>
             </FormField>
             <FormField label="Idade aparente" htmlFor="apparentAge">
               <input
@@ -140,6 +149,7 @@ export function WizardStepIdentity({
         const result = await saveIdentityStepAction(characterId, version, {
           name: values.name,
           socialName: values.socialName,
+          realName: values.realName,
           apparentAge: values.apparentAge ? Number(values.apparentAge) : null,
           nationality: values.nationality,
           occupation: values.occupation,

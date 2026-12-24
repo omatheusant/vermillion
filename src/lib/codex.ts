@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 export interface CodexClan {
   id: string;
   name: string;
-  portrait: string | null;
   epithet: string | null;
   flavorText: string | null;
   strengths: string | null;
@@ -26,14 +25,13 @@ export async function getCodexClans(): Promise<CodexClan[]> {
   const { data } = await supabase
     .from("reference_clans")
     .select(
-      "id, name, portrait_path, epithet, flavor_text, strengths_summary, bane_summary, disciplines, typical_affiliations, source_document, source_page"
+      "id, name, epithet, flavor_text, strengths_summary, bane_summary, disciplines, typical_affiliations, source_document, source_page"
     )
     .order("name");
 
   return (data ?? []).map((clan) => ({
     id: clan.id,
     name: clan.name,
-    portrait: clan.portrait_path,
     epithet: clan.epithet,
     flavorText: clan.flavor_text,
     strengths: clan.strengths_summary,

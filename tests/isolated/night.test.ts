@@ -27,7 +27,7 @@ beforeAll(async () => {
   }
   await db.query("insert into profiles values($1,'existing')", [uid(100)]);
   for (const f of readdirSync("supabase/migrations")
-    .filter((s) => s.includes("_vm_") || s.endsWith("_portal_delivery.sql") || s.endsWith("_catalog_portal.sql") || /_(character_notes|player_notes|note_categories_and_entries|player_notes_title)\.sql$/.test(s))
+    .filter((s) => s.includes("_vm_") || s.endsWith("_portal_delivery.sql") || s.endsWith("_catalog_portal.sql") || s.endsWith("_private_identity_and_lineage_portraits.sql") || /_(character_notes|player_notes|note_categories_and_entries|player_notes_title)\.sql$/.test(s))
     .sort())
     await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
   await db.exec(readFileSync("tests/isolated/whispers-demo.sql", "utf8"));
@@ -100,6 +100,24 @@ describe("Portal da narração", () => {
       await db.query("update characters set status='published',visibility='public' where id in ($1,$2,$3)",[pc,other,third]);
       await db.exec("delete from vm_private.portal_waiting_for_publication; set role authenticated");
     }
+  });
+  it("edita retratos de linhagens sem cadastrá-las como clãs", async () => {
+    await expect(db.exec("update lineage_portraits set portrait_path='x'")).rejects.toThrow();
+    await db.exec("set role service_role");
+    try {
+      const kind="clans";
+      const rows=await call("", "catalog.catalog", {kind}) as {id:string; revision:string; portraitOnly:boolean}[];
+      for(const id of ["caitiff","thin_blood"]) {
+        const row=rows.find(r=>r.id===id)!;
+        expect(row.portraitOnly).toBe(true);
+        const request={kind,id,revision:row.revision,slot:"portrait",path:"clans/"+id+"/foto.webp"};
+        await call("", "catalog.catalogImage",request);
+        await expect(call("", "catalog.catalogImage",request)).rejects.toThrow();
+        await expect(call("", "catalog.saveCatalog",{kind,item:{id,name:id}})).rejects.toThrow();
+      }
+    } finally {await db.exec("set role authenticated");}
+    expect((await db.query("select portrait_path from lineage_portraits where id='caitiff'")).rows[0])
+      .toMatchObject({portrait_path:"clans/caitiff/foto.webp"});
   });
   it("restringe o catálogo, preserva imagens e recusa versões antigas", async () => {
     await expect(call(admin, "catalog.catalog", {kind:"npcs"})).rejects.toThrow();

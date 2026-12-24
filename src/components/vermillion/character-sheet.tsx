@@ -1,6 +1,6 @@
 "use client";
 
-import { calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
+import { realAgeLabel, calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
 import { predators } from "@/domain/v5/predators";
 import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
 import { AdvantageReference } from "./advantage-reference";
@@ -34,6 +34,7 @@ export interface CharacterSheetData {
   clanName: string | null;
   portraitUrl?: string | null;
   npcLinks?: NpcLink[];
+  referenceDate?: string;
   courtScore?: number | null;
   details: Tables<"character_details"> | null;
   attributes: Pick<Tables<"character_attributes">, "attribute_id" | "value">[];
@@ -251,7 +252,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
           <SheetCard title="Segredos" framed={altar} isPrivate>
             <dl className="divide-y divide-border/40">
               <Row label="Nome real" value={details?.real_name} />
-              <Row label="Idade real" value={details?.real_age ? `${details.real_age} anos` : null} />
+              <Row label="Idade real" value={realAgeLabel(details?.birth_date, data.referenceDate, details?.real_age)} />
               <Row label="Senhor(a)" value={details?.sire_name} />
               <Row label="Nascimento" value={details?.birth_date} />
               <Row label="Data do Abraço" value={details?.embrace_date} />

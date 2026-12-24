@@ -15,7 +15,7 @@ import { PublishPanel } from "@/components/vermillion/publish-panel";
 import { requireUser } from "@/lib/characters";
 import { queryNight } from "@/lib/night-server";
 import {
-  getCharacterDetails, getSheetProgress,
+  getCharacterDetails, getSheetProgress, creationSettings,
   getCharacterAttributes,
   getCharacterSkills,
   getCharacterDisciplines,
@@ -40,8 +40,9 @@ export default async function FichaVivaPage({
   const isOwner = character.owner_id === user.id;
   if (!isOwner && !(await supabase.rpc("is_character_owner_or_staff", { p_character_id: id })).data) notFound();
 
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, progress, clan, portraitUrl, courtScore, bonds] =
+  const [settings, details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, progress, clan, portraitUrl, courtScore, bonds] =
     await Promise.all([
+      creationSettings(supabase, character.chronicle_id),
       getCharacterDetails(supabase, id),
       getCharacterAttributes(supabase, id),
       getCharacterSkills(supabase, id),
@@ -77,6 +78,7 @@ export default async function FichaVivaPage({
         touchstones,
         tracks,
         ...progress,
+        referenceDate: settings.reference,
       }}
     />
   );

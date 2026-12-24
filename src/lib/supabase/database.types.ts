@@ -2065,6 +2065,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      lineage_portraits: {
+        Row: { id: string; name: string; portrait_path: string | null }
+        Insert: { id: string; name: string; portrait_path?: string | null }
+        Update: { portrait_path?: string | null }
+        Relationships: []
+      }
       reference_clans: {
         Row: {
           portrait_path: string | null;
@@ -3605,6 +3611,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_wizard_identity: {
+        Args: Database["public"]["Functions"]["save_character_identity"]["Args"] & { p_real_name: string }
+        Returns: Database["public"]["Functions"]["save_character_identity"]["Returns"]
+      }
       save_character_identity: {
         Args: {
           p_ambition?: string;

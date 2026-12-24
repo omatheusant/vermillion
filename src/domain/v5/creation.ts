@@ -62,10 +62,25 @@ export function specialties(skills: SkillDots[], specs: Specialty[], bonus?: Spe
   return { issues, levels, required, granted, all };
 }
 
+function yearsBetween(birth: string, date: string) {
+  return Number(date.slice(0,4)) - Number(birth.slice(0,4)) - Number(date.slice(5) < birth.slice(5));
+}
+
+export function realAgeLabel(birth?: string | null, reference = "", legacy?: number | null) {
+  const label = (years: number) => years + (years === 1 ? " ano" : " anos");
+  if (!birth || !z.iso.date().safeParse(birth).success) return legacy == null ? null : label(legacy);
+  if (!z.iso.date().safeParse(reference).success) {
+    // Only the setting year is known until the narrator sets a specific date.
+    const years = 2027 - Number(birth.slice(0,4));
+    return years < 0 ? null : "Aprox. " + label(years) + " (2027)";
+  }
+  return birth > reference ? null : label(yearsBetween(birth, reference));
+}
+
 export function calendar(birth: string, embrace: string, declared: string, reference = "") {
   const valid = (s: string) => !s || (z.iso.date().safeParse(s).success && !s.startsWith("0000"));
   const age = birth && embrace && valid(birth) && valid(embrace)
-    ? Number(embrace.slice(0,4)) - Number(birth.slice(0,4)) - Number(embrace.slice(5) < birth.slice(5)) : null;
+    ? yearsBetween(birth, embrace) : null;
   let error = "";
   if (!valid(birth) || !valid(embrace)) error = "Data de calendário inválida.";
   else if (birth && embrace && birth > embrace) error = "O nascimento deve preceder ou coincidir com o Abraço.";
