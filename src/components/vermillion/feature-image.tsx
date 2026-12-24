@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { managed } from "@/lib/codex-images";
 import { getImageProps } from "next/image";
 import { publicAssetExists } from "@/lib/public-assets";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,6 @@ export function FeatureImage({
 function optimize(src: string, displayWidth?: number) {
   // Arte opcional ainda não adicionada: placeholder sem pedir um 404.
   if (!publicAssetExists(src)) return "";
-  if (!displayWidth) return src;
+  if (!displayWidth || managed(src)) return src;
   return getImageProps({ src, alt: "", width: displayWidth, height: displayWidth, quality: 85 }).props.src;
 }

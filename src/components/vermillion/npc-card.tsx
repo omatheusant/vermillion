@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { managed } from "@/lib/codex-images";
 import Image from "next/image";
 import Link from "next/link";
 import { EyeOff } from "lucide-react";
@@ -40,7 +41,7 @@ export const NpcCard = memo(function NpcCard({ npc, href, showStatus = false }: 
       <Link href={href} className="npc-art">
         <span className="npc-photo">
           {portrait ? (
-            <Image src={portrait} alt="" fill quality={85} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 25vw" />
+            <Image src={portrait} unoptimized={managed(portrait)} alt="" fill quality={85} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 25vw" />
           ) : (
             <span className="npc-initial" aria-hidden="true">{npc.name.charAt(0)}</span>
           )}

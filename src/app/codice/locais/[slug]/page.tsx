@@ -1,3 +1,5 @@
+import { published } from "@/lib/codex-images-server";
+import { illustrated } from "@/lib/codex-images";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -25,8 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /** Página pública de um local. Regiões listam as residências; residências mostram as vizinhas. */
 export default async function LocationPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const location = await getPublishedLocationBySlug(slug);
-  if (!location) notFound();
+  const [record, resolve] = await Promise.all([getPublishedLocationBySlug(slug), published("locais")]);
+  if (!record) notFound();
+  const location = illustrated(record, resolve);
 
   const inArea = location.area ? await getPublishedLocationsInArea(location.area) : [];
   const neighbors = inArea.filter((l) => l.id !== location.id && !l.isAreaOverview);
@@ -84,7 +87,7 @@ export default async function LocationPublicPage({ params }: { params: Promise<{
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {neighbors.map((l) => (
                 <li key={l.id} className="h-full">
-                  <LocationCard location={l} href={`/codice/locais/${l.slug}`} />
+                  <LocationCard location={illustrated(l, resolve)} href={`/codice/locais/${l.slug}`} />
                 </li>
               ))}
             </ul>

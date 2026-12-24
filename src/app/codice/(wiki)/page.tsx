@@ -1,3 +1,4 @@
+import { published } from "@/lib/codex-images-server";
 import { Bodoni_Moda } from "next/font/google";
 import type { Metadata } from "next";
 import { Droplet, Moon, Sparkles } from "lucide-react";
@@ -84,7 +85,7 @@ function ClanDossier({ clan, portrait }: { clan: CodexClan; portrait?: string })
 }
 
 export default async function CodicePage() {
-  const [clans, portraits] = await Promise.all([getCodexClans(), publicPortraits()]);
+  const [clans, portraits, resolve] = await Promise.all([getCodexClans(), publicPortraits(), published("clas")]);
   return (
     <div className={`codex-clans ${initials.variable}`}>
       {clans.length === 0 ? (
@@ -93,7 +94,7 @@ export default async function CodicePage() {
         <>
           <ClanIndex clans={clans.map(({ id, name }) => ({ id, name }))} />
           <div className="min-w-0">
-            {clans.map((clan) => <ClanDossier key={clan.id} clan={clan} portrait={portraits.get(clan.id)} />)}
+            {clans.map((clan) => <ClanDossier key={clan.id} clan={clan} portrait={resolve(clan.id, "portrait", portraits.get(clan.id) ?? null) ?? undefined} />)}
           </div>
         </>
       )}

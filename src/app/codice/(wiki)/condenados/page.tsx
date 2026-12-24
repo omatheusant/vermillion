@@ -1,3 +1,4 @@
+import { published } from "@/lib/codex-images-server";
 import "./gallery.css";
 import type { Metadata } from "next";
 import { PublicGalleryGrid } from "@/components/vermillion/public-gallery-grid";
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default async function CondenadosPage() {
-  const characters = await getPublicGallery();
+  const [records, resolve] = await Promise.all([getPublicGallery(), published("condenados")]);
+  const characters = records.map(c => ({ ...c, portraitUrl: resolve(c.id, "portrait", c.portraitUrl) }));
 
   return (
     <section className="codex-condemned" aria-labelledby="condenados-titulo">

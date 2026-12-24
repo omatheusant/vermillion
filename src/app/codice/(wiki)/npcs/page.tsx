@@ -1,3 +1,5 @@
+import { published } from "@/lib/codex-images-server";
+import { illustrated } from "@/lib/codex-images";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./portraits.css";
@@ -31,7 +33,8 @@ export default function NpcsPage() {
 }
 
 async function PublishedNpcs() {
-  const npcs = await getPublishedNpcs();
+  const [records, resolve] = await Promise.all([getPublishedNpcs(), published("npcs")]);
+  const npcs = records.map(record => illustrated(record, resolve));
   if (npcs.length) return <NpcBrowser npcs={npcs} hrefBase="/codice/npcs" />;
 
   return (

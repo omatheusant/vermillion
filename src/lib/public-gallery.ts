@@ -97,6 +97,13 @@ export async function getPublicGallery(): Promise<PublicCharacterCard[]> {
   });
 }
 
+// Regenera a URL temporária apenas para o retrato público solicitado pelo editor.
+export async function freshGalleryPortrait(id: string) {
+  const db = await createClient();
+  const { data } = await db.from("public_characters").select("id").eq("id", id).maybeSingle();
+  return data?.id ? (await galleryPortraits(db, [data.id])).get(data.id) : undefined;
+}
+
 export async function getPublicProfile(username: string) {
   const supabase = await createClient();
 

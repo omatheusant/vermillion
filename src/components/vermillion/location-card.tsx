@@ -1,3 +1,4 @@
+import { managed } from "@/lib/codex-images";
 import Image from "next/image";
 import { OrnateFrame } from "./ornate-frame";
 import Link from "next/link";
@@ -11,7 +12,7 @@ export function LocationSlide({ location, href }: { location: LocationCardData; 
     <Link href={href} className="location-view" prefetch={false}>
       <div className="location-cover">
         {location.coverUrl ? (
-          <Image src={location.coverUrl} alt="" fill quality={85} sizes="(max-width: 768px) 100vw, 50vw" />
+          <Image src={location.coverUrl} unoptimized={managed(location.coverUrl)} alt="" fill quality={85} sizes="(max-width: 768px) 100vw, 50vw" />
         ) : (
           <span aria-hidden>{location.name.charAt(0)}</span>
         )}

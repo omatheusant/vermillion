@@ -84,7 +84,7 @@ function toProfile(row: NpcRow, clans: Map<string, string>): NpcPublicProfile {
 // ---------------------------------------------------------------
 
 /** NPCs publicados, na ordem do Conselho. `status` filtrado também aqui, além da RLS. */
-export async function getPublishedNpcs(): Promise<NpcCard[]> {
+export async function getPublishedNpcs(): Promise<NpcPublicProfile[]> {
   const supabase = await createClient();
   const [{ data }, clans] = await Promise.all([
     supabase.from("npcs").select(PUBLIC_COLUMNS).eq("status", "published").order("sort_order").order("name"),

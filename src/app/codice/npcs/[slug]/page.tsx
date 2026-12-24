@@ -1,3 +1,5 @@
+import { published } from "@/lib/codex-images-server";
+import { illustrated, managed } from "@/lib/codex-images";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -27,8 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
  */
 export default async function NpcPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const npc = await getPublishedNpcBySlug(slug);
-  if (!npc) notFound();
+  const [record, resolve] = await Promise.all([getPublishedNpcBySlug(slug), published("npcs")]);
+  if (!record) notFound();
+  const npc = illustrated(record, resolve);
 
   const facts = [
     ["Grupo", NPC_GROUPS[npc.group].label],
@@ -54,12 +57,12 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
                 aria-label={alternate ? `Retrato de ${npc.name}. Passe o mouse ou toque para ver a face vampírica.` : undefined}
               >
                 {portrait ? (
-                  <Image src={portrait} alt={`Retrato de ${npc.name}`} fill quality={85} sizes="(max-width: 1050px) 100vw, 45vw" loading="eager" />
+                  <Image src={portrait} unoptimized={managed(portrait)} alt={`Retrato de ${npc.name}`} fill quality={85} sizes="(max-width: 1050px) 100vw, 45vw" loading="eager" />
                 ) : (
                   <span aria-hidden>{npc.name.charAt(0)}</span>
                 )}
                 {alternate && (
-                  <Image className="npc-alternate" src={alternate} alt={`Face vampírica de ${npc.name}`} fill quality={85} sizes="(max-width: 1050px) 100vw, 45vw" />
+                  <Image className="npc-alternate" src={alternate} unoptimized={managed(alternate)} alt={`Face vampírica de ${npc.name}`} fill quality={85} sizes="(max-width: 1050px) 100vw, 45vw" />
                 )}
                 <div className="portrait-light" aria-hidden />
               </div>
@@ -71,7 +74,7 @@ export default async function NpcPublicPage({ params }: { params: Promise<{ slug
                 {npc.galleryUrls.map((url, i) => (
                   <li key={url}>
                     <a href={url} target="_blank" rel="noreferrer" aria-label={`Abrir imagem ${i + 2} de ${npc.name}`}>
-                      <Image src={url} alt="" width={160} height={160} quality={85} />
+                      <Image src={url} unoptimized={managed(url)} alt="" width={160} height={160} quality={85} />
                     </a>
                   </li>
                 ))}

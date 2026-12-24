@@ -1,3 +1,5 @@
+import { published } from "@/lib/codex-images-server";
+import { pictures, londonUrl, managed } from "@/lib/codex-images";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
@@ -5,20 +7,14 @@ import { FACTIONS, MASQUERADE_TEXT } from "@/lib/chronicle-setting";
 import "../npcs/portraits.css";
 import "./london.css";
 
-// A landing usa a mesma lore, mas a fotografia editorial é exclusiva do Códice.
-const pictures: Record<string, string> = {
-  "A Camarilla": "camarilla-ankh",
-  "Os Anarquistas": "anarchs",
-  "O Sabá": "sabbat",
-  "A Segunda Inquisição": "second-inquisition",
-};
-
 export const metadata: Metadata = {
   title: "Londres 2027",
   description: "O cenário de Vermillion: as facções que disputam a noite de Londres em 2027.",
 };
 
-export default function LondresPage() {
+export default async function LondresPage() {
+  const resolve = await published("londres");
+  const banner = (id: string) => resolve(id, "banner", londonUrl(id))!;
   return (
     <section className="codex-london" aria-labelledby="londres-titulo">
       <div className="npc-intro">
@@ -31,7 +27,8 @@ export default function LondresPage() {
           <article key={title} className="npc-art silver-frame">
             <div className="npc-photo">
               <Image
-                src={`/londres/london-2027-${pictures[title]}.webp`}
+                src={banner(pictures[title])}
+                unoptimized={managed(banner(pictures[title]))}
                 alt=""
                 fill
                 sizes="(max-width: 767px) 100vw, (max-width: 1250px) 47vw, 550px"

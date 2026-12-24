@@ -1,3 +1,5 @@
+import { published } from "@/lib/codex-images-server";
+import { illustrated } from "@/lib/codex-images";
 import type { Metadata } from "next";
 import "../npcs/portraits.css";
 import "./locations.css";
@@ -13,7 +15,8 @@ export const metadata: Metadata = {
 /** Só locais publicados. Tudo aqui é sem spoilers: ficha e ambiente. */
 export default async function LocaisPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const { aba } = await searchParams;
-  const locations = await getPublishedLocations();
+  const [records, resolve] = await Promise.all([getPublishedLocations(), published("locais")]);
+  const locations = records.map(record => illustrated(record, resolve));
 
   return (
     <section className="codex-locations" aria-labelledby="locais-titulo">

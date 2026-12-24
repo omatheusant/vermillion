@@ -1,3 +1,4 @@
+import { published } from "@/lib/codex-images-server";
 import { PublicDiary } from "./public-diary";
 import { createClient } from "@/lib/supabase/server";
 import { Bodoni_Moda } from "next/font/google";
@@ -36,7 +37,9 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
   const result = await getPublicCharacterBySlug(slug);
   if (!result) notFound();
 
-  const { character, clan, owner, portraitUrl } = result;
+  const { character, clan, owner } = result;
+  const resolve = await published("condenados");
+  const portraitUrl = resolve(character.id!, "portrait", result.portraitUrl);
   const { data: shared } = character.id ? await (await createClient()).rpc("vm_journal_visibility", { op: "public", p: { pc: character.id } }) : { data: false };
   const lineageLabel = character.lineage === "clan" ? (clan?.name ?? character.clan_id) : LINEAGE_LABELS[character.lineage];
 

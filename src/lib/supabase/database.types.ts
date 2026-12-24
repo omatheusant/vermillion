@@ -3224,6 +3224,7 @@ export type Database = {
       vm_portal: { Args: { op: string; p: Json }; Returns: Json }
       vm_catalog: { Args: { op: string; p: Json }; Returns: Json }
       vm_court_status: { Args: { op: string; p: Json }; Returns: Json }
+      vm_codex_images: { Args: { op: string; p: Json }; Returns: Json }
       vm_intro: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal_categories: { Args: { op: string; p: Json }; Returns: Json }
       vm_journal_visibility: { Args: { op: string; p: Json }; Returns: Json }
