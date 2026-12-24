@@ -233,6 +233,9 @@ export async function saveStoryStepAction(
   characterId: string,
   expectedVersion: number,
   input: {
+    generation: string;
+    resonance: string;
+    features: string;
     appearance: string;
     personality: string;
     publicStory: string;
@@ -246,7 +249,13 @@ export async function saveStoryStepAction(
   },
 ): Promise<StepActionState> {
   const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("save_character_story", {
+  const generation = input.generation ? Number(input.generation) : undefined;
+  if (generation !== undefined && (!Number.isInteger(generation) || generation < 1 || generation > 16))
+    return { error: "Informe uma geração entre 1 e 16." };
+  const { data, error } = await supabase.rpc("save_sheet_story", {
+    p_generation: generation,
+    p_resonance: input.resonance,
+    p_features: input.features,
     p_character_id: characterId,
     p_expected_version: expectedVersion,
     p_appearance: input.appearance || undefined,
@@ -277,10 +286,11 @@ export interface SubmitForReviewState {
  * chamar submit_character_for_review — o client já mostra a mesma
  * checklist, mas o servidor nunca confia só nisso.
  */
-export async function submitForReviewAction(characterId: string): Promise<SubmitForReviewState> {
+export async function submitForReviewAction(characterId: string, expectedVersion: number): Promise<SubmitForReviewState> {
   const { supabase, user } = await getOwnedCharacterOrNotFound(characterId);
 
   const result = await getSubmissionIssues(supabase, characterId);
+  if (result.version !== expectedVersion) return { issues: [], error: "A ficha mudou. Recarregue e confira antes de enviar." };
   if (!result.valid) {
     return { issues: result.issues };
   }

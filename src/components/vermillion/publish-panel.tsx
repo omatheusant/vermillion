@@ -22,6 +22,7 @@ import { submitForReviewAction } from "@/lib/wizard-actions";
 
 export function PublishPanel({
   characterId,
+  version,
   status,
   visibility,
   slug,
@@ -29,6 +30,7 @@ export function PublishPanel({
   creationStep,
 }: {
   characterId: string;
+  version: number;
   status: string;
   visibility: string;
   slug: string | null;
@@ -65,7 +67,7 @@ export function PublishPanel({
 
   function handleSubmit() {
     startTransition(async () => {
-      const result = await submitForReviewAction(characterId);
+      const result = await submitForReviewAction(characterId, version);
       if (result.error) {
         setError(result.error);
         return;

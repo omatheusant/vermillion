@@ -143,7 +143,7 @@ export async function getSheetProgress(supabase: Client, id: string) {
 }
 
 export async function creationSettings(supabase: Client, id: string) {
-  const { data, error } = await supabase.from("chronicles").select("settings").eq("id",id).single();
+  const { data, error } = await supabase.from("chronicles").select("name, settings").eq("id",id).single();
   if (error) throw error;
   const cfg = data.settings as Record<string, unknown>;
   const budget = cfg.starting_budget as { merits?:number; flaws?:number } | undefined;
@@ -151,6 +151,8 @@ export async function creationSettings(supabase: Client, id: string) {
     ancilla: cfg.ancilla_creation === true,
     lifeBoon: cfg.allow_life_boon === true,
     budget: { merits: budget?.merits ?? 7, flaws: budget?.flaws ?? 2 },
+    chronicleName: data.name,
+    tenets: typeof cfg.tenets === "string" ? cfg.tenets : "",
     reference: typeof cfg.reference_date === "string" ? cfg.reference_date : "",
     sabbat: cfg.sabbat_players === true,
     sects: Array.isArray(cfg.sects_enabled) ? cfg.sects_enabled : null,

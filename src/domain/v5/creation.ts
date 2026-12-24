@@ -72,7 +72,7 @@ export function realAgeLabel(birth?: string | null, reference = "", legacy?: num
   if (!z.iso.date().safeParse(reference).success) {
     // Only the setting year is known until the narrator sets a specific date.
     const years = 2027 - Number(birth.slice(0,4));
-    return years < 0 ? null : "Aprox. " + label(years) + " (2027)";
+    return years < 0 ? null : label(years) + " (2027)";
   }
   return birth > reference ? null : label(yearsBetween(birth, reference));
 }
@@ -84,7 +84,7 @@ export function calendar(birth: string, embrace: string, declared: string, refer
   let error = "";
   if (!valid(birth) || !valid(embrace)) error = "Data de calendário inválida.";
   else if (birth && embrace && birth > embrace) error = "O nascimento deve preceder ou coincidir com o Abraço.";
-  else if (embrace && (reference ? embrace > reference : embrace.slice(0,4) > "2026")) error = "O Abraço é posterior ao cenário.";
+  else if (embrace && (reference ? embrace > reference : embrace.slice(0,4) > "2027")) error = "O Abraço é posterior ao cenário.";
   else if (declared && !/^\d{1,4}$/.test(declared)) error = "Informe a idade em anos completos.";
   else if (declared && age !== null && age !== Number(declared)) error = "A idade declarada diverge das datas. Confira ou limpe a idade declarada.";
   return { age, error };

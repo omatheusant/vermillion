@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireCouncilStaff } from "@/lib/council";
 import { requireUser } from "@/lib/characters";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -108,5 +109,18 @@ export async function updateChronicleSettingsAction(
   if (error) return { error: mapError(error) };
 
   revalidatePath("/app/conselho");
+  return { success: true };
+}
+
+export async function setSheetEditing(id: string, version: number, open: boolean, reason: string): Promise<CouncilActionState> {
+  const { role, supabase } = await requireCouncilStaff();
+  if (role !== "admin") return { error: "Acesso restrito à administração." };
+  const { error } = await supabase.rpc("set_sheet_editing", {
+    p_id: id, p_version: version, p_open: open, p_reason: reason,
+  });
+  if (error) return { error: mapError(error) };
+  revalidatePath("/app/conselho");
+  revalidatePath("/app/conselho/" + id);
+  revalidatePath("/app/personagens/" + id, "layout");
   return { success: true };
 }

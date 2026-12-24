@@ -1,3 +1,5 @@
+import { SheetHistory } from "@/components/vermillion/sheet-history";
+import { SheetEditControl } from "@/components/vermillion/sheet-edit-control";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CharacterSheet } from "@/components/vermillion/character-sheet";
@@ -16,14 +18,16 @@ import {
 import { getCharacterPortraitSignedUrl } from "@/lib/portrait";
 
 export default async function ConselhoReviewPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ antes?: string }>;
   params: Promise<{ characterId: string }>;
 }) {
   const { characterId } = await params;
-  const { supabase, chronicle } = await requireCouncilStaff();
+  const before = Number((await searchParams).antes);
+  const { supabase, chronicle, role } = await requireCouncilStaff();
 
-  const { character, ownerUsername, clanName } = await getCharacterForReview(supabase, characterId);
+  const { character, ownerUsername, clanName, bane } = await getCharacterForReview(supabase, characterId);
   if (character.chronicle_id !== chronicle.id) notFound();
   const [settings, details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, progress] =
     await Promise.all([
@@ -50,8 +54,11 @@ export default async function ConselhoReviewPage({
         <CharacterSheet
           data={{
             ...progress,
+            chronicleName: settings.chronicleName,
+            tenets: settings.tenets,
             referenceDate: settings.reference,
             character,
+            bane,
             clanName,
             portraitUrl,
             details,
@@ -68,12 +75,15 @@ export default async function ConselhoReviewPage({
         />
 
         <div className="space-y-6">
-          <ReviewActionsPanel characterId={character.id} status={character.status} history={reviewEvents} />
+          {role === "admin" && !["draft", "archived"].includes(character.status) && (
+            <SheetEditControl id={character.id} version={character.version} open={!!character.edit_window} />
+          )}
+          <ReviewActionsPanel admin={role === "admin"} characterId={character.id} status={character.status} history={reviewEvents} />
           <GrantPowerForm characterId={character.id} disabled={!["submitted", "changes_requested"].includes(character.status)} />
           <StaffArchivePanel characterId={character.id} status={character.status} />
         </div>
       </div>
-
+      {role === "admin" && <SheetHistory id={character.id} before={Number.isSafeInteger(before) && before > 0 ? before : undefined} />}
     </div>
   );
 }

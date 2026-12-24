@@ -1,6 +1,7 @@
 "use client";
 
 import { realAgeLabel, calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
+import { bloodEffects } from "@/domain/v5/blood-effects";
 import { predators } from "@/domain/v5/predators";
 import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
 import { AdvantageReference } from "./advantage-reference";
@@ -34,6 +35,9 @@ export interface CharacterSheetData {
   clanName: string | null;
   portraitUrl?: string | null;
   npcLinks?: NpcLink[];
+  chronicleName?: string;
+  tenets?: string;
+  bane?: string | null;
   referenceDate?: string;
   courtScore?: number | null;
   details: Tables<"character_details"> | null;
@@ -92,7 +96,10 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
     ["Fama", choices.hunt.type === "osiris" ? answers.audience : answers.scene],
   ]);
   const method = predators.find(p => p.id === choices.hunt.type);
-  const tracks = data.tracks && { ...data.tracks, humanity:data.tracks.humanity + bonus.humanity, blood_potency:data.tracks.blood_potency + bonus.potency };
+  const tracks = data.tracks && {
+    ...data.tracks, humanity: data.tracks.humanity + bonus.humanity,
+    blood_potency: character.lineage === "thin_blood" ? 0 : data.tracks.blood_potency + bonus.potency,
+  };
   const specializations = [...data.specializations];
   if (bonus.specialty?.label) specializations.push({id:"predator",origin:"predator",is_free:true,skill_id:bonus.specialty.skillId,label:bonus.specialty.label});
   const disciplines = [...data.disciplines];
@@ -224,6 +231,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
           )}
           <SheetCard title="Identidade" framed={altar}>
             <dl className="altar-identity divide-y divide-border/40">
+              <Row label="Crônica" value={data.chronicleName} />
               <Row label="Nome social" value={details?.social_name} />
               <Row label="Idade aparente" value={details?.apparent_age ? `${details.apparent_age} anos` : null} />
               <Row label="Nacionalidade" value={details?.nationality} />
@@ -253,10 +261,18 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             <dl className="divide-y divide-border/40">
               <Row label="Nome real" value={details?.real_name} />
               <Row label="Idade real" value={realAgeLabel(details?.birth_date, data.referenceDate, details?.real_age)} />
+              <Row label="Geração" value={details?.generation ? details.generation + "ª" : null} />
+              <Row label="Traços distintivos" value={details?.distinguishing_features} />
               <Row label="Senhor(a)" value={details?.sire_name} />
               <Row label="Nascimento" value={details?.birth_date} />
               <Row label="Data do Abraço" value={details?.embrace_date} />
               <Row label="Idade ao ser Abraçado" value={age == null ? "Desconhecida" : age + " anos"} />
+            </dl>
+          </SheetCard>
+          <SheetCard title="Crônica e linhagem" framed={altar} isPrivate>
+            <dl className="divide-y divide-border/40">
+              <Row label="Princípios da crônica" value={data.tenets || "A definir pelo Conselho"} />
+              <Row label="Maldição do clã" value={data.bane || (character.lineage === "clan" ? "Não informada" : "Sem clã")} />
             </dl>
           </SheetCard>
           {details?.creation_review && <p>Ficha legada · confira a origem dos totais com a narração.</p>}
@@ -399,18 +415,25 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
                 <Stat icon={altar ? Droplet : undefined} label="Potência de Sangue" value={tracks.blood_potency} />
                 {bonus.potency > 0 && <p>{data.tracks?.blood_potency} de base + 1 do predador</p>}
               </div>
+              <SheetCard title="Efeitos do sangue" framed={altar} isPrivate>
+                <dl className="divide-y divide-border/40">
+                  <Row label="Ressonância" value={details?.resonance} />
+                  {bloodEffects(tracks.blood_potency).map(([label,value]) =>
+                    <Row key={label} label={label} value={value} />)}
+                </dl>
+              </SheetCard>
               <div className="grid gap-6 md:grid-cols-2">
                 <Card className={altar ? "silver-frame" : undefined}>
                   <CardContent>
                     {altar && <Activity aria-hidden size={17} className="float-left mr-2 text-ink-muted" />}
-                    <TrackMeter showDamage={altar} label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
+                    <TrackMeter showDamage label="Saúde" max={tracks.health_max} superficial={tracks.health_superficial} aggravated={tracks.health_aggravated} />
                   </CardContent>
                 </Card>
                 <Card className={altar ? "silver-frame" : undefined}>
                   <CardContent>
                     {altar && <Activity aria-hidden size={17} className="float-left mr-2 text-ink-muted" />}
                     <TrackMeter
-                      showDamage={altar}
+                      showDamage
                       label="Força de Vontade"
                       max={tracks.willpower_max}
                       superficial={tracks.willpower_superficial}
@@ -579,7 +602,7 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[150px_1fr] sm:gap-6">
       <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className={value ? "text-foreground" : "text-ink-muted/70"}>{value || "—"}</dd>
+      <dd className={value ? "min-w-0 whitespace-pre-wrap break-words text-foreground" : "text-ink-muted/70"}>{value || "—"}</dd>
     </div>
   );
 }

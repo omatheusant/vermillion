@@ -205,6 +205,9 @@ export type Database = {
       };
       character_details: {
         Row: {
+          generation: number | null;
+          resonance: string | null;
+          distinguishing_features: string | null;
           birth_date: string | null;
           embrace_age: number | null;
           public_story: string | null;
@@ -953,6 +956,7 @@ export type Database = {
       };
       characters: {
         Row: {
+          edit_window: string | null;
           chronicle_id: string;
           clan_id: string | null;
           created_at: string;
@@ -3610,6 +3614,20 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      set_sheet_editing: {
+        Args: {p_id:string;p_version:number;p_open:boolean;p_reason:string};
+        Returns: undefined;
+      };
+      sheet_history_page: {
+        Args: {p_id:string;p_before?:number};
+        Returns: Json;
+      };
+      save_sheet_story: {
+        Args: Database["public"]["Functions"]["save_character_story"]["Args"] & {
+          p_generation?: number; p_resonance?: string; p_features?: string;
+        };
+        Returns: Database["public"]["Tables"]["characters"]["Row"];
       };
       save_wizard_identity: {
         Args: Database["public"]["Functions"]["save_character_identity"]["Args"] & { p_real_name: string }

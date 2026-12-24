@@ -12,6 +12,7 @@ const SECTS = [
 ];
 
 interface Settings {
+  tenets: string;
   sabbat_players: boolean;
   ancilla_creation: boolean;
   allow_life_boon: boolean;
@@ -30,6 +31,7 @@ export function ChronicleSettingsForm({
   clans: { id: string; name: string }[];
 }) {
   const [settings, setSettings] = useState<Settings>({
+    tenets: typeof initialSettings.tenets === "string" ? initialSettings.tenets : "",
     ancilla_creation: initialSettings.ancilla_creation === true,
     allow_life_boon: initialSettings.allow_life_boon === true,
     sabbat_players: initialSettings.sabbat_players === true,
@@ -76,6 +78,12 @@ export function ChronicleSettingsForm({
 
   return (
     <VelvetCard className="mt-4 space-y-5">
+      <label className="block">
+        Princípios da crônica
+        <textarea rows={4} maxLength={4000} className="mt-2 block w-full rounded-sm border border-border bg-background p-3"
+          value={settings.tenets} onChange={e => setSettings({ ...settings, tenets: e.target.value })} />
+        <span className="text-sm text-ink-muted">Estes princípios aparecem em todas as fichas da crônica.</span>
+      </label>
       <div>
         <h3 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Seitas habilitadas</h3>
         <div className="mt-2 flex flex-wrap gap-3">

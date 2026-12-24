@@ -218,9 +218,11 @@ describe("Catálogos do Abraço", () => {
 });
 
 it("conta a idade real até o aniversário na crônica, separada do Abraço", () => {
+  expect(calendar("2000-01-01", "2027-12-31", "").error).toBe("");
+  expect(calendar("", "2028-01-01", "").error).toBeTruthy();
   expect(realAgeLabel("1899-11-20","2027-11-19")).toBe("127 anos");
   expect(realAgeLabel("1899-11-20","2027-11-20")).toBe("128 anos");
-  expect(realAgeLabel("1899-11-20")).toBe("Aprox. 128 anos (2027)");
+  expect(realAgeLabel("1899-11-20")).toBe("128 anos (2027)");
   expect(realAgeLabel("2026-11-20","2027-11-20")).toBe("1 ano");
   expect(realAgeLabel(null,"",0)).toBe("0 anos");
   expect(realAgeLabel(null)).toBeNull();

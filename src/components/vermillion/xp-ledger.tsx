@@ -9,11 +9,12 @@ export interface XpLedgerEntry {
 
 /** Reservas de criação são efetivadas quando a narração aprova a ficha. */
 export function XpLedger({ entries, showUnit = false }: { entries: XpLedgerEntry[]; showUnit?: boolean }) {
-  if (entries.length === 0) {
-    return <p className="text-sm text-ink-muted">Nenhum lançamento de XP ainda.</p>;
-  }
-
+  const applied = entries.filter(entry => entry.applied_at);
+  const total = applied.reduce((sum, entry) => sum + Math.max(0, entry.delta), 0);
+  const spent = applied.reduce((sum, entry) => sum - Math.min(0, entry.delta), 0);
   return (
+    <>
+    <p className="mb-3 text-sm">XP total {total} · Gasto {spent} · Saldo {total - spent}</p>
     <ul className="space-y-2">
       {entries.map((entry) => (
         <li key={entry.id} className="flex items-center justify-between rounded-sm border border-border/60 px-3 py-2 text-sm">
@@ -30,5 +31,6 @@ export function XpLedger({ entries, showUnit = false }: { entries: XpLedgerEntry
         </li>
       ))}
     </ul>
+    </>
   );
 }

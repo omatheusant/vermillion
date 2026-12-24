@@ -20,11 +20,14 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on tables to authenticated,anon;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) {
-    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001)/.test(file)) continue;
+    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|20261222000003)/.test(file)) continue;
     if (file.startsWith("20261220000001")) await db.exec(`
+      create schema vm_private;
       create schema storage;
       create table storage.objects(bucket_id text, name text);
       alter table storage.objects enable row level security;
+      create function storage.foldername(text) returns text[] language sql as $$ select string_to_array($1,'/') $$;
+      create policy media_storage_delete_own on storage.objects for delete using (false);
       create policy media_storage_select_portrait on storage.objects for select using (false);
       grant usage on schema storage to authenticated;
       grant select on storage.objects to authenticated;
@@ -208,7 +211,46 @@ it("somente dono e staff da crônica leem a história privada, inclusive após r
   expect(await sql("select public_story from public_characters")).toEqual([{public_story:null}]);
   await expect(sql(`select export_character_json('${id}')`)).rejects.toThrow();
   await login(1);
+  const history = () => sql(`select sheet_history_page('${id}') as events`);
+  const toggle = (open: boolean) => sql(`select set_sheet_editing('${id}',(select version from characters where id='${id}'),${open},'Resumo')`);
+  for (const viewer of [1,2,3,4]) {
+    await login(viewer);
+    await expect(history()).rejects.toThrow();
+    await expect(toggle(true)).rejects.toThrow();
+  }
+  await login(1);
+  await expect(sql(`select update_character_profile('${id}',(select version from characters where id='${id}'),'X','')`)).rejects.toThrow();
+  await db.exec(`reset role; update chronicle_memberships set role='admin' where user_id='${person(2)}'`);
+  await login(2);
+  await toggle(true);
+  await login(1);
   await sql(`select update_character_profile('${id}',(select version from characters where id='${id}'),'Desempregado','')`);
+  await login(2);
+  await toggle(false);
+  expect((await history())[0]).toMatchObject({ events: expect.arrayContaining([
+    expect.objectContaining({actor:owner,changes:expect.objectContaining({public_story:["Resumo escolhido",null]})}),
+    expect.objectContaining({reason:"Resumo"}),
+  ]) });
+  await login(1);
+  await expect(sql(`select save_sheet_story('${id}',(select version from characters where id='${id}'))`)).rejects.toThrow();
   await login(3);
   expect(await sql("select public_story,occupation from public_characters")).toEqual([{ public_story:null, occupation:"Desempregado" }]);
+});
+
+it("devolver uma ficha abre a edição só por decisão administrativa e bloqueá-la restaura a avaliação", async () => {
+  await db.exec("reset role; set vermillion.via_rpc='on'; update characters set status='submitted'; set vermillion.via_rpc='off'");
+  await login(1);
+  await expect(sql(`select request_character_changes('${id}','Nascimento')`)).rejects.toThrow();
+  await login(2);
+  await sql(`select request_character_changes('${id}','Nascimento')`);
+  await login(1);
+  await sql(`select save_sheet_story('${id}',(select version from characters),12::smallint,'Melancólica','Marca')`);
+  await login(2);
+  await sql(`select set_sheet_editing('${id}',(select version from characters),false,'')`);
+  expect(await sql("select status,edit_window from characters")).toEqual([{status:'submitted',edit_window:null}]);
+  const events = await sql(`select sheet_history_page('${id}') as events`);
+  expect(events[0]).toMatchObject({events:expect.arrayContaining([
+    expect.objectContaining({reason:"Nascimento"}),
+    expect.objectContaining({actor:owner, changes:expect.objectContaining({generation:[null,12]})}),
+  ])});
 });

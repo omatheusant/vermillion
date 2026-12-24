@@ -9,7 +9,7 @@ A chave `SUPABASE_SERVICE_ROLE_KEY` é necessária no servidor, junto às variá
 ## Configuração da crônica
 
 - Em **Conselho → Configuração**, mantenha **Sabá** entre as seitas habilitadas e marque **Autorizar Sabá para jogadores desta crônica** para permitir novas fichas da seita. Desmarcar a autorização restringe novamente as escolhas. A chave é `chronicles.settings.sabbat_players`, desativada por padrão. A lista histórica de seitas continua independente dessa autorização. A migração não converte seitas de personagens ou NPCs.
-- A narração pode definir `settings.reference_date` em formato AAAA-MM-DD. Sem o dia de referência, o limite considera só o ano da crônica, 2026. Datas incompletas permitem idade declarada ou desconhecida.
+- A narração pode definir `settings.reference_date` em formato AAAA-MM-DD. Sem o dia de referência, o limite considera só o ano da crônica, 2027. Datas incompletas permitem idade declarada ou desconhecida.
 - A configuração de orçamento inicial tem valores padrão de 7 pontos de Vantagens, 2 de Defeitos e Humanidade 7. A Humanidade de novas fichas é fixada nos marcadores na criação. O cálculo preserva a base de Humanidade e Potência de Sangue já registrada. O sistema não deduz geração nem enquadramento de recém-Abraçado a partir das datas.
 - O método sem pacote de caça para recém-Abraçados é uma declaração sujeita à revisão do Conselho. Conflitos de Perdição, concessões de especializações e restrições de alimentação exigem revisão, sem substituição de benefícios pelo sistema.
 
@@ -23,7 +23,7 @@ A base permanece nas tabelas originais. O campo privado `character_details.creat
 
 Fichas com totais anteriores recebem um aviso para conferência. Não há aplicação retroativa de um predador. As especializações sem origem comprovada permanecem no banco até a conferência pelo dono. Uma reserva nova custa 3 XP e reduz o saldo disponível imediatamente. O Conselho efetiva o lançamento ao aprovar a ficha, conforme a regra de aprovação da crônica. A recarga ou uma repetição da gravação com a versão antiga não debita novamente.
 
-O resumo opcional inicia vazio. A view `public_characters` permite o resumo apenas para membros da crônica e somente em fichas públicas publicadas. O perfil continua exibindo os demais campos públicos preexistentes. História humana, Abraço, relações, dados de caça e notas ficam no caminho de leitura privado. A ficha aprovada permite atualizar a ocupação e o resumo por uma função específica.
+O resumo opcional inicia vazio. A view `public_characters` permite o resumo apenas para membros da crônica e somente em fichas públicas publicadas. O perfil continua exibindo os demais campos públicos preexistentes. História humana, Abraço, relações, dados de caça e notas ficam no caminho de leitura privado. Ocupação e resumo também exigem liberação após o envio.
 
 ## Verificação antes de liberar
 
@@ -31,3 +31,14 @@ O resumo opcional inicia vazio. A view `public_characters` permite o resumo apen
 2. Em homologação isolada, use contas de jogador e narrador. Rode os testes de integração e `npm run test:e2e` apenas com URLs e chaves da homologação. Essas suítes criam usuários, alteram configurações e podem aprovar e publicar fichas.
 3. Confira o fluxo de Tzimisce com Scene Queen, reabertura, solicitação de mudanças e aprovação. Valide o perfil com outro membro, visitante e usuário de outra crônica. Use uma frase privada exclusiva e procure-a também no HTML e no payload da rota pública.
 4. Confira fichas antigas com o Conselho antes de reclassificar especializações e pontos sem origem. Verifique se o orçamento atual, a data do cenário e a política de seitas correspondem às decisões da mesa.
+
+## Ficha V5 e revisão administrativa
+
+Referência usada: ficha nas páginas 428 e 429 do PDF local do Livro Básico V5, tabela de Potência de Sangue na página impressa 216.
+
+- Identidade e linhagem (1 e 2) incluem nome real privado, conceito, ambição, desejo, clã, senhor e datas. Sem dia da crônica, a idade é a que o personagem completa em 2027. A data de morte corresponde ao Abraço.
+- Atributos, perícias, especializações, disciplinas, predador, vantagens, defeitos, convicções e pilares permanecem nas etapas 3 a 7. Os princípios vêm da configuração da crônica e a maldição vem do catálogo do clã.
+- História (8) inclui geração, ressonância e traços distintivos privados. Condição mostra saúde, força de vontade, fome, humanidade e efeitos da potência. Evolução soma XP efetivado e separa as reservas.
+- Conselho → Personagens → personagem. O administrador registra o que autorizou antes de liberar a ficha inteira. Pedir ajustes também abre a edição. O envio, a finalização, uma mudança de estado ou o bloqueio administrativo fecham a janela. A versão anterior deixa de valer. A ficha publicada permanece pública e cada salvamento tem efeito imediato.
+- O histórico administrativo começa na migração. Compare o pedido com as mudanças de mesmo identificador. Coleções regravadas são comparadas sem IDs transitórios. Transações recusadas não produzem alterações. Uma liberação antiga em ajustes permanece aberta, sem atribuir autoria retroativa.
+- Em caso de falha, feche as janelas pelo Conselho e reverta o frontend. Preserve tabelas e registros de auditoria e corrija o banco em uma nova migração. Não restaure as permissões antigas de escrita.

@@ -100,11 +100,11 @@ export async function getCharacterForReview(
   const [{ data: owner }, { data: clan }] = await Promise.all([
     supabase.from("public_profiles").select("username").eq("id", character.owner_id).maybeSingle(),
     character.clan_id
-      ? supabase.from("reference_clans").select("name, disciplines").eq("id", character.clan_id).maybeSingle()
+      ? supabase.from("reference_clans").select("name, disciplines, bane_summary").eq("id", character.clan_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
 
-  return { character, ownerUsername: owner?.username ?? "desconhecido", clanName: clan?.name ?? null };
+  return { character, ownerUsername: owner?.username ?? "desconhecido", clanName: clan?.name ?? null, bane: clan?.bane_summary };
 }
 
 export async function getNarratorPowers(

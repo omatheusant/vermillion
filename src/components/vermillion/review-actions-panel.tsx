@@ -23,10 +23,11 @@ const ACTION_LABELS: Record<string, string> = {
 export function ReviewActionsPanel({
   characterId,
   status,
-  history,
+  history, admin,
 }: {
   characterId: string;
   status: string;
+  admin: boolean;
   history: Tables<"review_events">[];
 }) {
   const router = useRouter();
@@ -68,7 +69,7 @@ export function ReviewActionsPanel({
 
       <label className="mt-3 block">
         <span className="font-badge text-[0.65rem] uppercase tracking-[0.1em] text-ink-muted">
-          Comentário {canReview ? "(obrigatório para pedir ajustes)" : ""}
+          Comentário {canReview && admin ? "(obrigatório para pedir ajustes)" : ""}
         </span>
         <textarea
           value={comment}
@@ -79,15 +80,16 @@ export function ReviewActionsPanel({
         />
       </label>
 
+      {admin && canReview && <p className="mt-2 text-xs text-ink-muted">Pedir ajustes libera a edição da ficha até o reenvio ou bloqueio.</p>}
       {error ? <p className="mt-2 text-sm text-accent-crimson-bright">{error}</p> : null}
 
       <div className="mt-3 flex gap-2">
         <Button type="button" disabled={!canReview || isPending} onClick={handleApprove}>
           Aprovar
         </Button>
-        <Button type="button" variant="outline" disabled={!canReview || isPending} onClick={handleRequestChanges}>
+        {admin && <Button type="button" variant="outline" disabled={!canReview || isPending} onClick={handleRequestChanges}>
           Pedir ajustes
-        </Button>
+        </Button>}
       </div>
 
       {history.length > 0 ? (

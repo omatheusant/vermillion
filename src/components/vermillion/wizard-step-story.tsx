@@ -7,6 +7,9 @@ import { CharacterPortraitUploader } from "@/components/vermillion/character-por
 import { saveStoryStepAction } from "@/lib/wizard-actions";
 
 export interface StoryInitial {
+  generation: string;
+  resonance: string;
+  features: string;
   appearance: string;
   personality: string;
   publicStory: string;
@@ -98,6 +101,18 @@ export function WizardStepStory({
               Privados — nunca aparecem fora da sua ficha
             </h2>
             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Geração" htmlFor="generation">
+                <input id="generation" type="number" min={1} max={16} value={values.generation}
+                  onChange={e => set("generation", e.target.value)} className={fieldInputClassName} />
+              </FormField>
+              <FormField label="Ressonância" htmlFor="resonance">
+                <input id="resonance" maxLength={160} value={values.resonance}
+                  onChange={e => set("resonance", e.target.value)} className={fieldInputClassName} />
+              </FormField>
+              <FormField label="Traços distintivos" htmlFor="features">
+                <textarea id="features" rows={4} maxLength={2000} value={values.features}
+                  onChange={e => set("features", e.target.value)} className={AREA_CLASS} />
+              </FormField>
               <FormField label="História humana" htmlFor="humanHistory">
                 <textarea
                   id="humanHistory"

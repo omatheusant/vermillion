@@ -51,7 +51,7 @@ export default async function FichaVivaPage({
       getCharacterHumanity(supabase, id),
       getSheetProgress(supabase, id),
       character.clan_id
-        ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle().then((r) => r.data?.name ?? null)
+        ? supabase.from("reference_clans").select("name,bane_summary").eq("id", character.clan_id).maybeSingle().then(r => r.data)
         : Promise.resolve(null),
       getCharacterPortraitSignedUrl(supabase, id),
       queryNight<number>("court_status", "read", { pc: id }),
@@ -63,7 +63,8 @@ export default async function FichaVivaPage({
       altar
       data={{
         character,
-        clanName: clan,
+        clanName: clan?.name ?? null,
+        bane: clan?.bane_summary,
         portraitUrl,
         courtScore,
         npcLinks: bonds?.npcs,
@@ -78,6 +79,8 @@ export default async function FichaVivaPage({
         touchstones,
         tracks,
         ...progress,
+        chronicleName: settings.chronicleName,
+        tenets: settings.tenets,
         referenceDate: settings.reference,
       }}
     />
@@ -93,12 +96,15 @@ export default async function FichaVivaPage({
           </Link>
           <StatusBadge status={character.status} />
         </div>
+        {isOwner && character.edit_window && (
+          <Link className="block py-4 text-center underline" href={`/app/personagens/${id}/editar/1`}>Edição liberada · Editar ficha</Link>
+        )}
         {sheet}
-        {isOwner && details && ["published","approved"].includes(character.status) &&
+        {isOwner && character.edit_window && details && ["published","approved"].includes(character.status) &&
           <ProfileEditor id={id} version={character.version} occupation={details.occupation ?? ""} story={details.public_story ?? ""} />}
         {isOwner ? (
           <div className="altar-actions">
-            <PublishPanel
+            <PublishPanel version={character.version}
               characterId={character.id}
               status={character.status}
               visibility={character.visibility}

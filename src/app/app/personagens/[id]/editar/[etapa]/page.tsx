@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { readCreation } from "@/domain/v5/creation";
 import { clans as trios } from "@/domain/v5/catalog";
 import { huntEffects } from "@/domain/v5/predators";
@@ -44,6 +45,7 @@ export default async function EditarPersonagemPage({
   const step = Number(etapa);
 
   const { supabase, character } = await getOwnedCharacterOrNotFound(id);
+  if (character.status !== "draft" && !character.edit_window) redirect(`/app/personagens/${id}`);
   const details = await getCharacterDetails(supabase, id);
   const choices = readCreation(details?.creation_choices);
   if (character.lineage === "thin_blood" && choices.hunt.type) {
@@ -214,6 +216,9 @@ export default async function EditarPersonagemPage({
         initialVersion={character.version}
         initialPortraitUrl={portraitUrl}
         initial={{
+          generation: details?.generation?.toString() ?? "",
+          resonance: details?.resonance ?? "",
+          features: details?.distinguishing_features ?? "",
           appearance: details?.appearance ?? "",
           personality: details?.personality ?? "",
           publicStory: details?.public_story ?? "",
@@ -238,22 +243,26 @@ export default async function EditarPersonagemPage({
         getCharacterAdvantages(supabase, id),
         getCharacterHumanity(supabase, id),
         character.clan_id
-          ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle().then((r) => r.data?.name ?? null)
+          ? supabase.from("reference_clans").select("name,bane_summary").eq("id", character.clan_id).maybeSingle().then(r => r.data)
           : Promise.resolve(null),
         getCharacterPortraitSignedUrl(supabase, id),
         getSheetProgress(supabase,id),
       ]);
 
     stepContent = (
-      <WizardStepReview
+      <WizardStepReview version={character.version}
         characterId={id}
         characterName={character.name}
         initialIssues={result.issues}
         summary={{
           ...progress,
+          chronicleName: settings.chronicleName,
+          tenets: settings.tenets,
+          referenceDate: settings.reference,
           budget:settings.budget,
           character,
-          clanName,
+          clanName: clanName?.name ?? null,
+          bane: clanName?.bane_summary,
           portraitUrl,
           details,
           attributes,
