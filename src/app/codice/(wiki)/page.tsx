@@ -2,7 +2,7 @@ import { published } from "@/lib/codex-images-server";
 import { Bodoni_Moda } from "next/font/google";
 import type { Metadata } from "next";
 import { Droplet, Moon, Sparkles } from "lucide-react";
-import { AFFILIATION_LABELS, getCodexClans, type CodexClan } from "@/lib/codex";
+import { AFFILIATION_LABELS, getCodexDossiers, type CodexClan } from "@/lib/codex";
 import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { FeatureImage } from "@/components/vermillion/feature-image";
 import { publicPortraits } from "@/lib/clan-portraits";
@@ -85,16 +85,16 @@ function ClanDossier({ clan, portrait }: { clan: CodexClan; portrait?: string })
 }
 
 export default async function CodicePage() {
-  const [clans, portraits, resolve] = await Promise.all([getCodexClans(), publicPortraits(), published("clas")]);
+  const [{ entries, clanCount }, portraits, resolve] = await Promise.all([getCodexDossiers(), publicPortraits(), published("clas")]);
   return (
     <div className={`codex-clans ${initials.variable}`}>
-      {clans.length === 0 ? (
+      {clanCount === 0 ? (
         <p className="col-span-full py-24 text-center">Os registros dos clãs não puderam ser carregados agora. Tente de novo em instantes.</p>
       ) : (
         <>
-          <ClanIndex clans={clans.map(({ id, name }) => ({ id, name }))} />
+          <ClanIndex clanCount={clanCount} entries={entries.map(({ id, name }) => ({ id, name }))} />
           <div className="min-w-0">
-            {clans.map((clan) => <ClanDossier key={clan.id} clan={clan} portrait={resolve(clan.id, "portrait", portraits.get(clan.id) ?? null) ?? undefined} />)}
+            {entries.map((clan) => <ClanDossier key={clan.id} clan={clan} portrait={resolve(clan.id, "portrait", portraits.get(clan.id) ?? null) ?? undefined} />)}
           </div>
         </>
       )}

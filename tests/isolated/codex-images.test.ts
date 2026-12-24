@@ -27,6 +27,8 @@ beforeAll(async () => {
     create table chronicle_memberships(user_id uuid,role text,chronicle_id int);
     create table chronicles(id int,slug text);
     create table reference_clans(id text);
+    create table lineage_portraits(id text);
+    insert into lineage_portraits values ('caitiff'), ('thin_blood');
     create table public_characters(id text);
     create table npcs(id text,status text,gallery_paths text[]);
     create table locations(id text,status text,gallery_paths text[]);
@@ -40,17 +42,19 @@ beforeAll(async () => {
     insert into locations values ('place','published','{a,b}');
   `);
   await db.exec(readFileSync("supabase/migrations/20261217000001_codex_images.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261224000001_codex_lineages.sql", "utf8"));
 }, 30000);
 afterAll(() => db.close());
 
 const cases = [
   ["clas", "clan", "portrait"], ["condenados", "pc", "portrait"], ["npcs", "npc", "portrait"],
+  ["clas", "caitiff", "portrait"], ["clas", "thin_blood", "portrait"],
   ["npcs", "npc", "vampire"], ["npcs", "npc", "gallery:b"], ["locais", "place", "cover"],
   ["locais", "place", "gallery:a"], ["londres", "anarchs", "banner"],
 ];
 it.each(cases)("publica e restaura %s / %s / %s", async (category, id, slot) => {
   await login(1);
-  const n = cases.findIndex(c => c[0] === category && c[2] === slot) * 3 + 10;
+  const n = cases.findIndex(c => c[0] === category && c[1] === id && c[2] === slot) * 3 + 10;
   const original = path(n), first = path(n + 1), second = path(n + 2);
   for (const name of [original, first, second]) await upload(name);
   const params = { category, id, slot, label: "Item" };

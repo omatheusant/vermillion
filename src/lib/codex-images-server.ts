@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "./supabase/server";
 import { getPublishedNpcs } from "./npcs";
 import { getPublishedLocations } from "./locations";
-import { getCodexClans } from "./codex";
+import { getCodexDossiers } from "./codex";
 import { publicPortraits } from "./clan-portraits";
 import { getPublicGallery } from "./public-gallery";
 import { gallerySlots, londonUrl, pictures, resolver, type Category, type Entry, type Published, type Revision } from "./codex-images";
@@ -25,8 +25,8 @@ export async function catalog(category: Category): Promise<Entry[]> {
     id, name, slot: "banner", label: "Banner", src: londonUrl(id), ratio: 2.45, fit: "cover",
   }));
   if (category === "clas") {
-    const [clans, portraits] = await Promise.all([getCodexClans(), publicPortraits()]);
-    return clans.map(({ id, name }) => ({ id, name, slot: "portrait", label: "Símbolo", src: portraits.get(id) ?? null, ratio: .75, fit: "cover" }));
+    const [{ entries }, portraits] = await Promise.all([getCodexDossiers(), publicPortraits()]);
+    return entries.map(({ id, name }) => ({ id, name, slot: "portrait", label: "Símbolo", src: portraits.get(id) ?? null, ratio: .75, fit: "cover" }));
   }
   if (category === "condenados") return (await getPublicGallery()).map(({ id, name, portraitUrl }) => ({
     id, name, slot: "portrait", label: "Retrato", src: portraitUrl, ratio: .75, fit: "contain",

@@ -2,18 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function ClanIndex({ clans }: { clans: { id: string; name: string }[] }) {
-  const [active, setActive] = useState(clans[0].id);
+export function ClanIndex({ entries, clanCount }: { clanCount: number; entries: { id: string; name: string }[] }) {
+  const [active, setActive] = useState(entries[0].id);
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    const articles = clans.map(({ id }) => document.getElementById(id));
+    const articles = entries.map(({ id }) => document.getElementById(id));
     let frame = 0;
     function update() {
       frame = 0;
       const line = Math.max(155, window.innerHeight * 0.32);
       const current = articles.findLast((article) => article && article.getBoundingClientRect().top <= line);
-      setActive(current?.id ?? clans[0].id);
+      setActive(current?.id ?? entries[0].id);
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -26,7 +26,7 @@ export function ClanIndex({ clans }: { clans: { id: string; name: string }[] }) 
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [clans]);
+  }, [entries]);
 
   useEffect(() => {
     const menu = list.current;
@@ -38,20 +38,25 @@ export function ClanIndex({ clans }: { clans: { id: string; name: string }[] }) 
     else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
   }, [active]);
 
+  const options = entries.map(({ id, name }) => <option key={id} value={id}>{name}</option>);
+  const group = "Sem linhagem de clã";
+
   return (
     <nav className="clan-index" aria-label="Clãs">
-      <p>{clans.length} clãs</p>
+      <p>{clanCount} clãs</p>
       <ol ref={list}>
-        {clans.map(({ id, name }) => (
+        {entries.map(({ id, name }, index) => (
           <li key={id}>
+            {index === clanCount && <div className="mb-1 mt-3 border-t border-white/20 pt-3 pl-2 text-xs uppercase tracking-wide text-[#c0c0c0]">{group}</div>}
             <a href={`#${id}`} aria-current={active === id ? "location" : undefined}>{name}</a>
           </li>
         ))}
       </ol>
-      <select aria-label="Ir para o clã" value={active} onChange={(event) => {
+      <select aria-label="Ir para o clã ou linhagem" className="max-w-[65%]" value={active} onChange={(event) => {
         window.location.hash = event.target.value;
       }}>
-        {clans.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        {options.slice(0, clanCount)}
+        <optgroup label={group.toUpperCase()}>{options.slice(clanCount)}</optgroup>
       </select>
     </nav>
   );
