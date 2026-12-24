@@ -1,3 +1,15 @@
+/* O dialog nativo fica acima do elemento que desenha o cursor animado. */
+.animated-cursor:has(.codex-dialog:modal) {
+  .vermillion-cursor { visibility: hidden; }
+  .codex-dialog, .codex-dialog *, .codex-dialog::backdrop {
+    cursor: url("/cursors/vermillion-cursor-static.png") 1 1, auto !important;
+  }
+  .codex-dialog :is(button, input), .codex-dialog input::file-selector-button {
+    cursor: pointer !important;
+  }
+  .codex-dialog :disabled { cursor: not-allowed !important; }
+}
+
 .codex-manager {
   & nav, .codex-actions { display:flex; flex-wrap:wrap; gap:.55rem; }
   nav a { padding:.55rem .7rem; color:#d2c8c8; border-bottom:2px solid transparent; }
