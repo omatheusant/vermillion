@@ -8,6 +8,7 @@ import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { WizardStepIdentity } from "@/components/vermillion/wizard-step-identity";
 import { WizardStepLineage } from "@/components/vermillion/wizard-step-lineage";
 import { publicPortraits } from "@/lib/clan-portraits";
+import { published } from "@/lib/codex-images-server";
 import { WizardStepAttributes } from "@/components/vermillion/wizard-step-attributes";
 import { WizardStepSkills } from "@/components/vermillion/wizard-step-skills";
 import { WizardStepDisciplines } from "@/components/vermillion/wizard-step-disciplines";
@@ -77,11 +78,16 @@ export default async function EditarPersonagemPage({
       />
     );
   } else if (step === 2) {
-    const [clans, disciplines, portraits] = await Promise.all([
+    const [clans, disciplines, portraits, resolveImage] = await Promise.all([
       getClanCatalog(supabase),
       getCharacterDisciplines(supabase, id),
       publicPortraits(),
+      published("clas"),
     ]);
+
+    function lineagePortrait(lineage: "caitiff" | "thin_blood") {
+      return resolveImage(lineage, "portrait", portraits.get(lineage) ?? null) ?? undefined;
+    }
 
     const lineage: LineageChoice | null =
       character.lineage === "clan" && character.clan_id
@@ -96,7 +102,7 @@ export default async function EditarPersonagemPage({
       <WizardStepLineage
         characterId={id}
         initialVersion={character.version}
-        specialPortraits={{ caitiff: portraits.get("caitiff"), thin_blood: portraits.get("thin_blood") }}
+        specialPortraits={{ caitiff: lineagePortrait("caitiff"), thin_blood: lineagePortrait("thin_blood") }}
         clans={clans.filter(c => c.id === character.clan_id || !settings.enabled || settings.enabled.includes(c.id))
           .map(clan => ({ ...clan, disciplines: trios[clan.id] ?? clan.disciplines, portraitUrl: portraits.get(clan.id) }))}
         settings={settings}
