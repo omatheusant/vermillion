@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { readCreation } from "@/domain/v5/creation";
-import { clans as trios } from "@/domain/v5/catalog";
+import { clanDisciplines } from "@/lib/wizard";
 import { huntEffects } from "@/domain/v5/predators";
 import { creationSettings, specialtyRows, traitPoints } from "@/lib/wizard";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
@@ -104,7 +104,7 @@ export default async function EditarPersonagemPage({
         initialVersion={character.version}
         specialPortraits={{ caitiff: lineagePortrait("caitiff"), thin_blood: lineagePortrait("thin_blood") }}
         clans={clans.filter(c => c.id === character.clan_id || !settings.enabled || settings.enabled.includes(c.id))
-          .map(clan => ({ ...clan, disciplines: trios[clan.id] ?? clan.disciplines, portraitUrl: portraits.get(clan.id) }))}
+          .map(clan => ({ ...clan, portraitUrl: portraits.get(clan.id) }))}
         settings={settings}
         savedIds={disciplines.filter(d => d.source !== "out_of_clan").map(d => d.discipline_id)}
         initial={{
@@ -151,7 +151,7 @@ export default async function EditarPersonagemPage({
     const disciplineRows = await getCharacterDisciplines(supabase, id);
     const powers = await getPowersForDisciplines(supabase, [...DISCIPLINE_IDS]);
 
-    const clanDisciplineIds = trios[character.clan_id ?? ""] ?? [];
+    const clanDisciplineIds = await clanDisciplines(supabase,character.clan_id);
     const { tracks } = await getCharacterHumanity(supabase,id);
     const { merits } = await getCharacterAdvantages(supabase,id);
     const thinBloodRow = disciplineRows.find((d) => d.discipline_id === "thin_blood_alchemy");
@@ -249,7 +249,7 @@ export default async function EditarPersonagemPage({
         getCharacterAdvantages(supabase, id),
         getCharacterHumanity(supabase, id),
         character.clan_id
-          ? supabase.from("reference_clans").select("name,bane_summary").eq("id", character.clan_id).maybeSingle().then(r => r.data)
+          ? supabase.from("reference_clans").select("name,bane_summary,disciplines").eq("id", character.clan_id).maybeSingle().then(r => r.data)
           : Promise.resolve(null),
         getCharacterPortraitSignedUrl(supabase, id),
         getSheetProgress(supabase,id),
@@ -268,7 +268,7 @@ export default async function EditarPersonagemPage({
           budget:settings.budget,
           character,
           clanName: clanName?.name ?? null,
-          bane: clanName?.bane_summary,
+          clanDisciplines: clanName?.disciplines, bane: clanName?.bane_summary,
           portraitUrl,
           details,
           attributes,

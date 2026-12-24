@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { afterEach, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
-import { changeImage } from "@/app/app/conselho/codice/actions";
+import { changeImage } from "@/lib/archive-images";
 import { bucket, gallerySlots, illustrated, londonUrl, resolver } from "@/lib/codex-images";
 import type { LocationDetail } from "@/lib/locations";
 
@@ -12,12 +12,9 @@ const upload = vi.fn(async (path: string, bytes: Buffer) => {
   files.set(path, bytes);
   return { error: null };
 });
-const admin = vi.fn(async () => ({
-  user: { id: "admin" },
-  supabase: { rpc, storage: { from: (name: string) => { expect(name).toBe(bucket); return { upload }; } } },
-}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc, storage: { from: (name: string) => { expect(name).toBe(bucket); return { upload }; } } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/night-server", () => ({ admin: () => admin() }));
 vi.mock("@/lib/codex-images-server", () => ({
   history: async () => [],
   catalog: async () => [{ id: "anarchs", name: "Os Anarquistas", label: "Banner", slot: "banner", src: londonUrl("anarchs") }],
@@ -36,7 +33,7 @@ function form(bytes: Uint8Array) {
 
 it.each(["png", "jpeg", "webp"] as const)("arquiva o original intacto e valida %s no servidor", async format => {
   const bytes = await sharp({ create: { width: 90, height: 120, channels: 4, background: "#73172980" } }).toFormat(format).toBuffer();
-  expect(await changeImage(form(bytes))).toBeNull();
+  expect(await changeImage(form(bytes), "Acervo")).toBeNull();
   const { p } = rpc.mock.calls[0][1];
   expect(files.get(p.original)?.equals(await readFile("public" + londonUrl("anarchs")))).toBe(true);
   const metadata = await sharp(files.get(p.image)!).metadata();
@@ -44,13 +41,7 @@ it.each(["png", "jpeg", "webp"] as const)("arquiva o original intacto e valida %
 });
 
 it("não publica um arquivo com extensão falsificada", async () => {
-  expect(await changeImage(form(new Uint8Array([1, 2, 3])))).toBeTruthy();
-  expect(upload).not.toHaveBeenCalled();
-  expect(rpc).not.toHaveBeenCalled();
-});
-it("verifica administrador antes de enviar arquivos", async () => {
-  admin.mockRejectedValueOnce(new Error("not found"));
-  await expect(changeImage(form(new Uint8Array()))).rejects.toThrow("not found");
+  expect(await changeImage(form(new Uint8Array([1, 2, 3])), "Acervo")).toBeTruthy();
   expect(upload).not.toHaveBeenCalled();
   expect(rpc).not.toHaveBeenCalled();
 });

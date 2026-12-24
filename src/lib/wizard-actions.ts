@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/characters";
 import { getSubmissionIssues, getOwnedCharacterOrNotFound, getCharacterDetails, getCharacterSkills, specialtyRows, creationSettings } from "@/lib/wizard";
 import { commitCreation } from "@/lib/creation-commit";
 import { z } from "zod";
-import { clans } from "@/domain/v5/catalog";
+import { clanDisciplines, getClanCatalog } from "@/lib/wizard";
 import { SKILL_PRESETS, ATTRIBUTE_IDS } from "@/domain/v5/types";
 import { specialties, skillsSchema, creationSchema, readCreation, picksSchema, calendar, type BasePick, type Creation, type Specialty } from "@/domain/v5/creation";
 import { huntEffects, eligible, predators } from "@/domain/v5/predators";
@@ -85,8 +85,9 @@ export async function saveLineageStepAction(
   const settings = await creationSettings(supabase, character.chronicle_id);
   const dates = calendar(input.birthDate, input.embraceDate ?? "", input.declared, settings.reference);
   if (dates.error) return { error: dates.error };
-  if (input.clanId && !Object.hasOwn(clans, input.clanId)) return { error: "Clã inválido." };
-  if (input.publicClanId && (input.lineage !== "caitiff" || !Object.hasOwn(clans, input.publicClanId)))
+  const clans = new Set((await getClanCatalog(supabase)).map(c => c.id));
+  if (input.clanId && !clans.has(input.clanId)) return { error: "Clã inválido." };
+  if (input.publicClanId && (input.lineage !== "caitiff" || !clans.has(input.publicClanId)))
     return { error: "Clã público inválido." };
   const { data, error } = await supabase.rpc("save_character_lineage", {
     p_character_id: characterId,
@@ -157,7 +158,7 @@ export async function saveDisciplinesStepAction(
   alchemy: { level: number; note: string },
   reviewed: boolean,
 ): Promise<StepActionState> {
-  const { character, user } = await getOwnedCharacterOrNotFound(characterId);
+  const { character, user, supabase } = await getOwnedCharacterOrNotFound(characterId);
   if (character.lineage === "thin_blood") {
     if (!z.int().min(0).max(3).safeParse(alchemy.level).success || typeof alchemy.note !== "string")
       return { error: "Alquimia inválida." };
@@ -167,7 +168,7 @@ export async function saveDisciplinesStepAction(
     });
   }
   const parsed = creationSchema.safeParse(choices);
-  const allowed = clans[character.clan_id ?? ""] ?? [];
+  const allowed = await clanDisciplines(supabase,character.clan_id);
   if (!parsed.success || !picksSchema.safeParse(picks).success ||
     picks.some(d => d.disciplineId === "thin_blood_alchemy" || (character.lineage === "clan" && !allowed.includes(d.disciplineId))) ||
     new Set(picks.map(d => d.value)).size !== picks.length ||

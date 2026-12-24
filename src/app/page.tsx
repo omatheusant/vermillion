@@ -13,6 +13,7 @@ import { getCodexClans } from "@/lib/codex";
 import { getPublicGallery } from "@/lib/public-gallery";
 import { DISCIPLINE_LABELS, LINEAGE_LABELS } from "@/lib/v5-labels";
 
+import { published } from "@/lib/codex-images-server";
 import { publicPortraits } from "@/lib/clan-portraits";
 import { NightCarousel, NightMotion } from "./night-carousel";
 import "./night.css";
@@ -113,7 +114,7 @@ const primaryCta = "landing-cta primary";
 const secondaryCta = "landing-cta";
 
 export default async function LandingPage() {
-  const [clans, gallery, portraits] = await Promise.all([getCodexClans(), getPublicGallery(), publicPortraits()]);
+  const [clans, gallery, portraits, resolvePortrait] = await Promise.all([getCodexClans(), getPublicGallery(), publicPortraits(), published("condenados")]);
   const featured = gallery.slice(0, 4);
   const order = [
     "banu_haqim",
@@ -364,7 +365,7 @@ export default async function LandingPage() {
                   <DossierCard
                     href={`/codice/condenados/${character.slug}`}
                     name={character.name}
-                    portraitUrl={character.portraitUrl}
+                    portraitUrl={resolvePortrait(character.id, "portrait", character.portraitUrl)}
                     concept={character.concept}
                     lineage={character.lineage === "clan" ? character.clanName : LINEAGE_LABELS[character.lineage]}
                     footer={character.ownerUsername ? `por @${character.ownerUsername}` : null}

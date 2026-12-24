@@ -1,10 +1,10 @@
-"use server";
+import "server-only";
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
-import { admin } from "@/lib/night-server";
+import { createAdminClient } from "./supabase/admin";
 import { bucket, categories, type Category } from "@/lib/codex-images";
 import { catalog, history } from "@/lib/codex-images-server";
 
@@ -19,8 +19,8 @@ async function snapshot(src: string) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-export async function changeImage(form: FormData): Promise<string | null> {
-  const { supabase, user } = await admin();
+export async function changeImage(form: FormData, editor: string): Promise<string | null> {
+  const supabase = createAdminClient();
   const category = String(form.get("category")) as Category;
   if (!Object.hasOwn(categories, category)) return "Categoria inválida.";
   const version = form.get("version");
@@ -37,7 +37,7 @@ export async function changeImage(form: FormData): Promise<string | null> {
     const { format } = await image.metadata();
     if (!["png", "jpeg", "webp"].includes(format)) throw Error("Formato inválido");
     const ext = original ? (format === "jpeg" ? "jpg" : format) : "webp";
-    const path = user.id + "/" + crypto.randomUUID() + "." + ext;
+    const path = "00000000-0000-0000-0000-000000000000" + "/" + crypto.randomUUID() + "." + ext;
     const data = original ? bytes : await image.rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 94, alphaQuality: 100 }).toBuffer();
     return { path, data, contentType: original ? "image/" + format : "image/webp" };
@@ -65,10 +65,10 @@ export async function changeImage(form: FormData): Promise<string | null> {
   }
   const { error } = await supabase.rpc("vm_codex_images", {
     op: version === null ? "save" : "restore",
-    p: { category, id: entry.id, slot: entry.slot, label: entry.name + " · " + entry.label, revision, version, original, image },
+    p: { category, id: entry.id, slot: entry.slot, label: entry.name + " · " + entry.label, revision, version, original, image, editor },
   });
   if (error) return error.message.includes("stale revision") ? stale : "Não foi possível publicar a imagem.";
   revalidatePath("/codice", "layout");
-  revalidatePath("/app/conselho/codice");
+  revalidatePath("/");
   return null;
 }

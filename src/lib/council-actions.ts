@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { requireCouncilStaff } from "@/lib/council";
 import { requireUser } from "@/lib/characters";
-import type { Json } from "@/lib/supabase/database.types";
 
 export interface CouncilActionState {
   error?: string;
@@ -91,21 +90,6 @@ export async function setMemberRoleAction(
     p_user_id: userId,
     p_role: role,
   });
-  if (error) return { error: mapError(error) };
-
-  revalidatePath("/app/conselho");
-  return { success: true };
-}
-
-export async function updateChronicleSettingsAction(
-  chronicleId: string,
-  settings: Record<string, unknown>,
-): Promise<CouncilActionState> {
-  const { supabase } = await requireUser();
-  const { error } = await supabase
-    .from("chronicles")
-    .update({ settings: settings as NonNullable<Json> })
-    .eq("id", chronicleId);
   if (error) return { error: mapError(error) };
 
   revalidatePath("/app/conselho");

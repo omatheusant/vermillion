@@ -68,3 +68,20 @@ it("valida o NPC, a revisão e o intervalo de afinidade", async () => {
     expect((await POST(signed({...affinity,score}))).status).toBe(200);
   }
 });
+
+it("restringe as configurações e a restauração ao contrato do Acervo", async () => {
+  vi.stubEnv("PORTAL_WEBHOOK_SECRET", secret);
+  const item = { tenets:"", clans_enabled:null, sects_enabled:["independent","anarch"],
+    sabbat_players:false, ancilla_creation:false, allow_life_boon:false,
+    starting_budget:{merits:7,flaws:2,humanity:7} };
+  const command = {op:"saveCatalog",kind:"settings",revision:"42",item};
+  const restore = {op:"catalogImage",kind:"npcs",slot:"portrait",id:pc,revision:"12",jpeg:null,version:"1",editor:"Chel"};
+  for (const invalid of [{...command,item:{...item,admin:true}}, {...command,revision:null},
+    {...restore,path:"external"}, {...restore,version:"-1"}]) {
+    expect((await POST(signed(invalid))).status).toBe(400);
+  }
+  expect(rpc).not.toHaveBeenCalled();
+  rpc.mockResolvedValueOnce({ data:{ok:true} });
+  expect((await POST(signed(command))).status).toBe(200);
+  expect(rpc).toHaveBeenCalledWith("vm_catalog",{op:"saveCatalog",p:{kind:"settings",revision:"42",item}});
+});

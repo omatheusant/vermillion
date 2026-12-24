@@ -27,7 +27,7 @@ export default async function ConselhoReviewPage({
   const before = Number((await searchParams).antes);
   const { supabase, chronicle, role } = await requireCouncilStaff();
 
-  const { character, ownerUsername, clanName, bane } = await getCharacterForReview(supabase, characterId);
+  const { character, ownerUsername, clanName, clanDisciplines, bane } = await getCharacterForReview(supabase, characterId);
   if (character.chronicle_id !== chronicle.id) notFound();
   const [settings, details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, reviewEvents, portraitUrl, progress] =
     await Promise.all([
@@ -58,7 +58,7 @@ export default async function ConselhoReviewPage({
             tenets: settings.tenets,
             referenceDate: settings.reference,
             character,
-            bane,
+            clanDisciplines, bane,
             clanName,
             portraitUrl,
             details,

@@ -1,4 +1,5 @@
 import "server-only";
+import { createAdminClient } from "./supabase/admin";
 import { createClient } from "./supabase/server";
 import { getPublishedNpcs } from "./npcs";
 import { getPublishedLocations } from "./locations";
@@ -15,7 +16,7 @@ export async function published(category: Category) {
 }
 
 export async function history(category: Category) {
-  const db = await createClient();
+  const db = createAdminClient();
   const { data, error } = await db.rpc("vm_codex_images", { op: "history", p: { category } });
   return error ? null : data as Revision[];
 }

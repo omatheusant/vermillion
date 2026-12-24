@@ -17,9 +17,7 @@ begin
   exception when sqlstate 'PT409' then null; end;
   select value into strict item from jsonb_array_elements(public.vm_catalog('catalog','{"kind":"npcs"}'))
     where value->>'name'='Teste de revisão';
-  insert into vm_private.codex_images(category,record_id,slot,label,image,actor,username,restored)
-    values('npcs',item->>'id','portrait','Teste','teste.webp',gen_random_uuid(),'Teste',false);
   perform public.vm_catalog('catalogImage',jsonb_build_object('kind','npcs','id',item->>'id',
     'slot','portrait','path','exemplo.webp','revision',item->>'revision'));
-  assert exists(select from vm_private.codex_images where record_id=item->>'id' and previous='teste.webp' and image is null);
+  assert exists(select from vm_private.catalog_versions where rid=item->>'id' and assets->>'portrait'='exemplo.webp');
 end $test$;

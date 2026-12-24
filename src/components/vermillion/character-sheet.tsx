@@ -3,7 +3,7 @@
 import { realAgeLabel, calendar, readCreation, resolveCreation, origins, type Specialty } from "@/domain/v5/creation";
 import { bloodEffects } from "@/domain/v5/blood-effects";
 import { predators } from "@/domain/v5/predators";
-import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
+import { bookReference, powers as catalog, ceremonies, rituals } from "@/domain/v5/catalog";
 import { AdvantageReference } from "./advantage-reference";
 import { advantageName } from "@/domain/v5/advantages-guide";
 import { calculateXpCost } from "@/domain/v5/calculate-xp-cost";
@@ -34,6 +34,7 @@ export interface CharacterSheetData {
   budget?: {merits:number;flaws:number};
   character: Pick<Tables<"characters">, "id" | "name" | "clan_id" | "lineage" | "status" | "visibility" | "sect" | "ruleset_version" | "slug">;
   clanName: string | null;
+  clanDisciplines?: string[];
   portraitUrl?: string | null;
   npcLinks?: NpcLink[];
   chronicleName?: string;
@@ -110,7 +111,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
     if (i >= 0) disciplines[i] = { ...disciplines[i], value: disciplines[i].value+1,
       notes: [disciplines[i].notes, disciplines[i].value + " de base + 1 do predador"].filter(Boolean).join(" · ") };
     else disciplines.push({ id:"predator",discipline_id:id,value:1,notes:"1 do predador",
-      source:character.lineage === "caitiff" ? "caitiff" : clans[character.clan_id ?? ""]?.includes(id) ? "clan" : "out_of_clan" });
+      source:character.lineage === "caitiff" ? "caitiff" : data.clanDisciplines?.includes(id) ? "clan" : "out_of_clan" });
   }
   const powers = [...(data.powers ?? [])];
   for (const p of creation.selected) {

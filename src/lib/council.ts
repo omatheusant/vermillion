@@ -104,7 +104,7 @@ export async function getCharacterForReview(
       : Promise.resolve({ data: null }),
   ]);
 
-  return { character, ownerUsername: owner?.username ?? "desconhecido", clanName: clan?.name ?? null, bane: clan?.bane_summary };
+  return { character, ownerUsername: owner?.username ?? "desconhecido", clanName: clan?.name ?? null, clanDisciplines: clan?.disciplines, bane: clan?.bane_summary };
 }
 
 export async function getNarratorPowers(

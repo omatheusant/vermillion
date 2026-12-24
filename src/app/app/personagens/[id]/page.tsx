@@ -51,7 +51,7 @@ export default async function FichaVivaPage({
       getCharacterHumanity(supabase, id),
       getSheetProgress(supabase, id),
       character.clan_id
-        ? supabase.from("reference_clans").select("name,bane_summary").eq("id", character.clan_id).maybeSingle().then(r => r.data)
+        ? supabase.from("reference_clans").select("name,bane_summary,disciplines").eq("id", character.clan_id).maybeSingle().then(r => r.data)
         : Promise.resolve(null),
       getCharacterPortraitSignedUrl(supabase, id),
       queryNight<number>("court_status", "read", { pc: id }),
@@ -64,7 +64,7 @@ export default async function FichaVivaPage({
       data={{
         character,
         clanName: clan?.name ?? null,
-        bane: clan?.bane_summary,
+        clanDisciplines: clan?.disciplines, bane: clan?.bane_summary,
         portraitUrl,
         courtScore,
         npcLinks: bonds?.npcs,

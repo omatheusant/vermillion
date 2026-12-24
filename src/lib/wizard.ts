@@ -1,7 +1,6 @@
 import { advantageIssues, type AdvantageContext } from "@/domain/v5/advantage-rules";
 import { calendar, readCreation, resolveCreation, specialties, type Specialty } from "@/domain/v5/creation";
 import { normalize, type Points } from "@/domain/v5/predators";
-import { clans } from "@/domain/v5/catalog";
 import { SKILL_PRESETS } from "@/domain/v5/types";
 import "server-only";
 import { notFound } from "next/navigation";
@@ -47,6 +46,12 @@ export async function getClanCatalog(supabase: Awaited<ReturnType<typeof require
     .select("id, name, flavor_text, strengths_summary, bane_summary, disciplines, typical_affiliations")
     .order("name").throwOnError();
   return data ?? [];
+}
+
+export async function clanDisciplines(supabase: Client, id: string | null): Promise<DisciplineId[]> {
+  if (!id) return [];
+  const { data } = await supabase.from("reference_clans").select("disciplines").eq("id",id).single().throwOnError();
+  return data.disciplines as DisciplineId[];
 }
 
 export async function getDisciplineCatalog(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"]) {
@@ -197,14 +202,13 @@ export async function getSubmissionIssues(supabase: Client, characterId: string)
   // Ler a versão antes das tabelas filhas. A RPC a reconfere sob FOR UPDATE.
   const { data: character, error } = await supabase.from("characters").select("*").eq("id", characterId).single();
   if (error) throw error;
-  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, settings] =
+  const [details, attributes, { skills, specializations }, disciplines, { merits, flaws }, { convictions, touchstones, tracks }, settings, clanDisciplineIds] =
     await Promise.all([
       getCharacterDetails(supabase, characterId), getCharacterAttributes(supabase, characterId),
       getCharacterSkills(supabase, characterId), getCharacterDisciplines(supabase, characterId),
       getCharacterAdvantages(supabase, characterId), getCharacterHumanity(supabase, characterId),
-      creationSettings(supabase, character.chronicle_id),
+      creationSettings(supabase, character.chronicle_id), clanDisciplines(supabase, character.clan_id),
     ]);
-  const clanDisciplineIds = clans[character.clan_id ?? ""] ?? [];
   const thinBloodRow = disciplines.find(d => d.discipline_id === "thin_blood_alchemy");
   const base = disciplines.filter(d => d.source !== "out_of_clan" && d.discipline_id !== "thin_blood_alchemy")
     .map(d => ({ disciplineId: d.discipline_id as DisciplineId, value: d.value, source: d.source as DisciplinePick["source"] }));
