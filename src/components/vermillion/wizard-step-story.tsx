@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Maximize2 } from "lucide-react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
 import { CharacterPortraitUploader } from "@/components/vermillion/character-portrait-uploader";
@@ -22,7 +23,67 @@ export interface StoryInitial {
   privateNotes: string;
 }
 
-const AREA_CLASS = `${fieldInputClassName} resize-none`;
+type TextKey = Exclude<keyof StoryInitial, "generation" | "resonance">;
+const labels: Record<TextKey, [string, string]> = {
+  appearance: ["Aparência", "O que alguém percebe quando vê seu personagem pela primeira vez?"],
+  personality: ["Personalidade", "Como ele fala, reage e se comporta em público?"],
+  publicStory: ["História pública (opcional)", "O que os outros personagens sabem ou ouviram sobre ele?"],
+  features: ["Traços distintivos", "Marcas, gestos ou detalhes que podem denunciar sua identidade."],
+  humanHistory: ["História humana", "Onde vivia? Quem era importante para ele antes do Abraço?"],
+  embraceAccount: ["Relato do Abraço", "O que aconteceu na última noite de sua vida mortal?"],
+  afterEmbrace: ["Vida após o Abraço", "Como aprendeu a sobreviver? O que mudou desde então?"],
+  havenNotes: ["Refúgio", "Onde passa o dia? Quem conhece o lugar?"],
+  relationships: ["Relações", "Aliados, afetos, dívidas e rivalidades."],
+  possessions: ["Pertences e inventário", "O que leva consigo e o que guarda em segurança?"],
+  privateNotes: ["Notas privadas e segredos", "O que só a narração deve saber?"],
+};
+
+function WritingField({ field, value, change }: { field: TextKey; value: string; change: (text: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const inline = useRef<HTMLTextAreaElement>(null);
+  const expanded = useRef<HTMLTextAreaElement>(null);
+  const [label, prompt] = labels[field];
+  const words = value.match(/\S+/gu)?.length ?? 0;
+  const count = words + (words === 1 ? " palavra" : " palavras") + (field === "features" ? " · " + value.length + "/2000" : "");
+  const area = {
+    value, placeholder: prompt, maxLength: field === "features" ? 2000 : undefined,
+    onChange: (e: ChangeEvent<HTMLTextAreaElement>) => change(e.target.value),
+    spellCheck: true, lang: "pt-BR",
+  };
+  function moveCursor(from: HTMLTextAreaElement, to: HTMLTextAreaElement) {
+    to.focus({ preventScroll: true });
+    to.setSelectionRange(from.selectionStart, from.selectionEnd);
+    to.scrollTop = from.scrollTop;
+  }
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <label className="font-display text-xl" htmlFor={field}>{label}</label>
+        <button type="button" className="flex min-h-10 items-center gap-2 text-sm underline-offset-4 hover:underline"
+          aria-label={"Ampliar " + label} onClick={() => {
+            dialog.current!.showModal();
+            moveCursor(inline.current!, expanded.current!);
+          }}><Maximize2 size={15} aria-hidden />Ampliar</button>
+      </div>
+      <textarea {...area} id={field} ref={inline} rows={["humanHistory","embraceAccount","afterEmbrace","publicStory"].includes(field) ? 7 : 4}
+        className={fieldInputClassName + " block resize-y px-4! py-3! text-base! leading-7! [field-sizing:content] min-h-36! max-h-[60dvh]"} />
+      <p className="mt-1 text-right text-xs text-ink-muted">{count}</p>
+      <dialog ref={dialog} aria-labelledby={field + "-heading"}
+        className="writing-dialog m-auto h-[94dvh] max-h-[94dvh] w-[96vw] max-w-4xl border border-border bg-background text-foreground backdrop:bg-black/90"
+        onClose={() => moveCursor(expanded.current!, inline.current!)}>
+        <div className="mx-auto flex h-full max-w-[74ch] flex-col gap-4 p-4 sm:p-7">
+          <div className="flex items-center justify-between gap-3">
+            <h3 id={field + "-heading"} className="font-display text-2xl">{label}</h3>
+            <button type="button" className="min-h-11 cursor-pointer! rounded-sm border border-border px-4" onClick={() => dialog.current?.close()}>Voltar</button>
+          </div>
+          <textarea {...area} aria-label={label} ref={expanded}
+            className="min-h-0 flex-1 resize-none bg-transparent p-2 text-base leading-8 outline-offset-2 sm:text-lg sm:leading-9" />
+          <p className="text-sm text-ink-muted">{count} · Volte à ficha para salvar.</p>
+        </div>
+      </dialog>
+    </div>
+  );
+}
 
 export function WizardStepStory({
   characterId,
@@ -42,6 +103,10 @@ export function WizardStepStory({
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
+  const write = (field: TextKey) => (
+    <WritingField key={field} field={field} value={values[field]} change={text => set(field, text)} />
+  );
+
   return (
     <WizardStepFrame
       characterId={characterId}
@@ -49,14 +114,15 @@ export function WizardStepStory({
       form={
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-2xl text-foreground">História, aparência e informações</h1>
+            <h1 className="font-display text-2xl text-foreground">História e aparência</h1>
             <p className="mt-1 text-sm text-ink-muted">
-              Campos públicos (visíveis se o personagem for publicado) e privados (nunca aparecem fora da sua ficha).
+              Use Ampliar para escrever sem distrações. Salve o rascunho ao terminar.
             </p>
           </div>
 
           <div>
-            <h2 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Públicos</h2>
+            <h2 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Perfil público</h2>
+            <p className="mt-2 text-sm text-ink-muted">Depois da publicação, outros jogadores poderão ler estes textos.</p>
             <div className="mt-3">
               <CharacterPortraitUploader
                 characterId={characterId}
@@ -65,29 +131,10 @@ export function WizardStepStory({
                 currentUrl={initialPortraitUrl}
               />
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="Aparência" htmlFor="appearance">
-                <textarea
-                  id="appearance"
-                  rows={4}
-                  value={values.appearance}
-                  onChange={(e) => set("appearance", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="Personalidade" htmlFor="personality">
-                <textarea
-                  id="personality"
-                  rows={4}
-                  value={values.personality}
-                  onChange={(e) => set("personality", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="História pública (opcional)" htmlFor="publicStory">
-                <p className="text-sm text-ink-muted">Conte apenas o que você quer que os outros jogadores saibam. O restante da sua história ficará entre você e a narração.</p>
-                <textarea id="publicStory" rows={5} className={fieldInputClassName} value={values.publicStory} onChange={e => set("publicStory", e.target.value)} />
-              </FormField>
+            <div className="mt-5 space-y-5">
+              {write("appearance")}
+              {write("personality")}
+              {write("publicStory")}
               <details className="space-y-2 text-sm">
                 <summary className="cursor-pointer">Ver como outro jogador</summary>
                 {[["Aparência", values.appearance], ["Personalidade",values.personality], ["História pública",values.publicStory]].map(([name,text]) =>
@@ -98,7 +145,7 @@ export function WizardStepStory({
 
           <div>
             <h2 className="font-badge text-xs uppercase tracking-[0.1em] text-accent-crimson-bright">
-              Privados — nunca aparecem fora da sua ficha
+              Só você e a narração
             </h2>
             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField label="Geração" htmlFor="generation">
@@ -109,75 +156,16 @@ export function WizardStepStory({
                 <input id="resonance" maxLength={160} value={values.resonance}
                   onChange={e => set("resonance", e.target.value)} className={fieldInputClassName} />
               </FormField>
-              <FormField label="Traços distintivos" htmlFor="features">
-                <textarea id="features" rows={4} maxLength={2000} value={values.features}
-                  onChange={e => set("features", e.target.value)} className={AREA_CLASS} />
-              </FormField>
-              <FormField label="História humana" htmlFor="humanHistory">
-                <textarea
-                  id="humanHistory"
-                  rows={4}
-                  value={values.humanHistory}
-                  onChange={(e) => set("humanHistory", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="Relato do Abraço" htmlFor="embraceAccount">
-                <textarea
-                  id="embraceAccount"
-                  rows={4}
-                  value={values.embraceAccount}
-                  onChange={(e) => set("embraceAccount", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="Vida após o Abraço" htmlFor="afterEmbrace">
-                <textarea
-                  id="afterEmbrace"
-                  rows={4}
-                  value={values.afterEmbrace}
-                  onChange={(e) => set("afterEmbrace", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="Refúgio" htmlFor="havenNotes">
-                <textarea
-                  id="havenNotes"
-                  rows={4}
-                  value={values.havenNotes}
-                  onChange={(e) => set("havenNotes", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="Relações" htmlFor="relationships">
-                <textarea
-                  id="relationships"
-                  rows={4}
-                  value={values.relationships}
-                  onChange={(e) => set("relationships", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
-              <FormField label="Pertences e inventário" htmlFor="possessions">
-                <textarea
-                  id="possessions"
-                  rows={4}
-                  value={values.possessions}
-                  onChange={(e) => set("possessions", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
             </div>
-            <div className="mt-4">
-              <FormField label="Notas privadas / segredos" htmlFor="privateNotes">
-                <textarea
-                  id="privateNotes"
-                  rows={4}
-                  value={values.privateNotes}
-                  onChange={(e) => set("privateNotes", e.target.value)}
-                  className={AREA_CLASS}
-                />
-              </FormField>
+            <div className="mt-5 space-y-5">
+              {write("features")}
+              {write("humanHistory")}
+              {write("embraceAccount")}
+              {write("afterEmbrace")}
+              {write("havenNotes")}
+              {write("relationships")}
+              {write("possessions")}
+              {write("privateNotes")}
             </div>
           </div>
         </div>

@@ -23,7 +23,7 @@ export interface NarrationActionState {
 const PANEL_PATH = "/app/conselho/narracoes";
 const BOTS_PANEL_PATH = "/app/conselho/bots";
 
-const kindSchema = z.enum(["npc", "scene"]);
+const kindSchema = z.literal("scene");
 const itemSchema = z.object({
   // 100 = limite do Discord para rótulo/descrição de opção de menu.
   name: z.string().trim().min(1, "Nome é obrigatório.").max(100, "Nome muito longo (máximo 100 caracteres)."),

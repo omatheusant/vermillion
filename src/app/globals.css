@@ -671,3 +671,7 @@ h3 {
 @keyframes vt-fade-in {
   from { opacity: 0; }
 }
+
+.animated-cursor:has(.writing-dialog:modal) .vermillion-cursor { visibility: hidden; }
+.animated-cursor .writing-dialog:modal { cursor: auto !important; }
+.animated-cursor .writing-dialog:modal button { cursor: pointer !important; }

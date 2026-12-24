@@ -36,9 +36,26 @@ export function ImageManager({ category, entries, revisions }: { category: Categ
   const [selection, select] = useState<Selection | null>(null);
   const [notice, setNotice] = useState("");
   const groups = versionsBySlot(revisions);
-  const shown = entries.filter(entry => (entry.name + " " + entry.label).toLowerCase().includes(search.trim().toLowerCase()));
+  const [slots, setSlots] = useState<Record<string,string>>({});
+  const byNpc = new Map<string, Entry[]>();
+  if (category === "npcs") {
+    for (const entry of entries) {
+      const list = byNpc.get(entry.id) ?? [];
+      list.push(entry);
+      byNpc.set(entry.id, list);
+    }
+  }
+  const matches = entries.filter(entry => (entry.name + " " + entry.label).toLowerCase().includes(search.trim().toLowerCase()));
+  const shown: Entry[] = [];
+  const seen = new Set<string>();
+  for (const entry of matches) {
+    if (category === "npcs" && seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    shown.push(byNpc.get(entry.id)?.find(option => option.slot === slots[entry.id]) ?? entry);
+  }
   return <>
-    <Input type="search" placeholder="Pesquisar por nome ou imagem…" aria-label="Pesquisar imagem" value={search} onChange={e => setSearch(e.target.value)} />
+    {category === "npcs" && <p>Escolha a imagem de cada NPC. Para editar o perfil e o menu do Discord, abra o <a className="underline" href="https://vermillion-acervo-teste.sabledesu.workers.dev/npcs">Acervo de NPCs</a>.</p>}
+    <Input type="search" placeholder="Pesquisar por nome ou imagem…" aria-label="Pesquisar imagem" value={search} onChange={e => { setSearch(e.target.value); setSlots({}); }} />
     <div role="status">{notice}</div>
     {!shown.length && <p>Nenhum registro encontrado.</p>}
     {shown.map(entry => {
@@ -51,7 +68,15 @@ export function ImageManager({ category, entries, revisions }: { category: Categ
         <Photo entry={entry} src={current} />
         <div className="min-w-0">
           <h2>{entry.name}</h2>
-          <div>{entry.label}</div>
+          {category === "npcs" ? (
+            <select className="my-2 block w-full max-w-xs rounded-sm border border-border bg-background p-2 text-sm"
+              aria-label={"Imagem de " + entry.name} value={entry.slot}
+              onChange={e => setSlots({ ...slots, [entry.id]: e.target.value })}>
+              {byNpc.get(entry.id)?.map(option => <option key={option.slot} value={option.slot}>
+                {option.label}{!option.src && !groups.get(key(option.id, option.slot))?.[0]?.image ? " (sem imagem)" : ""}
+              </option>)}
+            </select>
+          ) : <div>{entry.label}</div>}
           <small>{latest ? stamp(latest) : "Original · sem alterações"}</small>
           <div className="codex-actions">
             <Button size="sm" onClick={() => open("Alterar imagem")}>Alterar imagem</Button>

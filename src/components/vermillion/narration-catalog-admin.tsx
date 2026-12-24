@@ -49,7 +49,9 @@ export function NarrationCatalogAdmin({ kind, items }: { kind: NarrationCatalogK
         <p className="text-sm text-ink-muted">
           {available} de {items.length} {available === 1 ? "disponível" : "disponíveis"} no menu do Discord.
         </p>
-        {!isAdding ? (
+        {kind === "npc" ? (
+          <a className="text-sm underline" href="https://vermillion-acervo-teste.sabledesu.workers.dev/npcs">Gerenciar NPCs no Acervo</a>
+        ) : !isAdding ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setIsAdding(true)}>
             <Plus className="size-3.5" /> {copy.add}
           </Button>
@@ -229,7 +231,7 @@ function CatalogRow({ kind, item }: { kind: NarrationCatalogKind; item: Narratio
         </span>
       </StaffTableCell>
       <StaffTableCell>
-        <div className="flex justify-end gap-1.5">
+        {kind === "scene" && <div className="flex justify-end gap-1.5">
           <Button
             type="button"
             variant="outline"
@@ -259,7 +261,7 @@ function CatalogRow({ kind, item }: { kind: NarrationCatalogKind; item: Narratio
           >
             <Trash2 className="size-3.5" />
           </Button>
-        </div>
+        </div>}
       </StaffTableCell>
     </StaffTableRow>
   );

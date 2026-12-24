@@ -1,7 +1,7 @@
 import { published } from "@/lib/codex-images-server";
 import { illustrated, managed } from "@/lib/codex-images";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import Image from "next/image";
@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
  */
 export default async function NpcPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "sylas-crane") permanentRedirect("/codice/npcs/viktor-volkov");
   const [record, resolve] = await Promise.all([getPublishedNpcBySlug(slug), published("npcs")]);
   if (!record) notFound();
   const npc = illustrated(record, resolve);

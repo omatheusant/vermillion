@@ -18,7 +18,8 @@ const common = {
 const revision = z.string().regex(/^[0-9]{1,10}$/).nullable();
 const catalog = z.discriminatedUnion("kind", [
   z.strictObject({ op: z.literal("saveCatalog"), revision, kind: z.literal("npcs"),
-    item: z.strictObject({ ...common, name: required(120), role: optional(200), domain: optional(200),
+    item: z.strictObject({ ...common, name: required(120), discord: z.boolean().optional(),
+      discord_description: optional(100).optional(), role: optional(200), domain: optional(200),
       summary: optional(700), clan_id: key.nullable(), npc_group: z.enum(["gerais","corte","dominios","representantes","mortais"]) }) }),
   z.strictObject({ op: z.literal("saveCatalog"), revision, kind: z.literal("locations"),
     item: z.strictObject({ ...common, name: required(160), area: optional(120), type_label: optional(160),
