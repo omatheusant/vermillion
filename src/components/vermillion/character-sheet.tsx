@@ -6,7 +6,8 @@ import { predators } from "@/domain/v5/predators";
 import { bookReference, powers as catalog, ceremonies, rituals, clans } from "@/domain/v5/catalog";
 import { AdvantageReference } from "./advantage-reference";
 import { advantageName } from "@/domain/v5/advantages-guide";
-import { displayedTraits } from "@/domain/v5/advantage-rules";
+import { calculateXpCost } from "@/domain/v5/calculate-xp-cost";
+import { caitiffBane, displayedTraits } from "@/domain/v5/advantage-rules";
 import { GuideReference, guideEntry } from "./guide-reference";
 import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
@@ -272,7 +273,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
           <SheetCard title="Crônica e linhagem" framed={altar} isPrivate>
             <dl className="divide-y divide-border/40">
               <Row label="Princípios da crônica" value={data.tenets || "A definir pelo Conselho"} />
-              <Row label="Maldição do clã" value={data.bane || (character.lineage === "clan" ? "Não informada" : "Sem clã")} />
+              <Row label="Perdição" value={character.lineage === "caitiff" ? caitiffBane : data.bane || (character.lineage === "clan" ? "Não informada" : "Sem clã")} />
             </dl>
           </SheetCard>
           {details?.creation_review && <p>Ficha legada · confira a origem dos totais com a narração.</p>}
@@ -345,7 +346,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Disciplinas */}
         <TabsContent value="disciplinas" data-sheet-tab="disciplinas" className="mt-6">
-          <DisciplineCollection disciplines={disciplines} powers={powers} />
+          <DisciplineCollection character={character} disciplines={disciplines} powers={powers} />
           {data.powers === null && <p role="status">Não foi possível consultar os poderes da narração.</p>}
           {ritual && <div>Ritual · {ritual.name}<GuideReference id={ritual.id} /></div>}
           {ceremony && <div>Cerimônia · {ceremony.name}<GuideReference id={ceremony.id} /></div>}
@@ -373,7 +374,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
             <SheetCard key={title} framed={altar} icon={icon} title={title}>
               {lineageFlaw && (
                 <div className="py-2.5 text-sm">
-                  Suspeito · {details?.suspect_sect || "Seita não informada"} · 1 ponto de linhagem, fora do orçamento
+                  Suspeito (●) · {details?.suspect_sect || "Seita não informada"} · 1 ponto de linhagem, fora do orçamento
                   <AdvantageReference name="Suspeito" />
                 </div>
               )}
@@ -520,7 +521,7 @@ type SheetPower = Pick<Tables<"character_powers">, "id" | "discipline_id" | "cus
   reference_powers: Pick<Tables<"reference_powers">, "name" | "summary" | "level"> | null;
 };
 
-function DisciplineCollection({ disciplines, powers }: Pick<CharacterSheetData, "disciplines" | "powers">) {
+function DisciplineCollection({ character, disciplines, powers }: Pick<CharacterSheetData, "character" | "disciplines" | "powers">) {
   // Um poder concedido pelo Conselho pode não ter uma linha de nível associada.
   const ids = new Set([...disciplines.map(d => d.discipline_id), ...(powers ?? []).map(p => p.discipline_id)]);
   if (!ids.size) return <Empty framed>{powers === null ? "Não foi possível consultar os poderes." : "Nenhuma disciplina registrada."}</Empty>;
@@ -539,6 +540,13 @@ function DisciplineCollection({ disciplines, powers }: Pick<CharacterSheetData, 
                   <span>Nível {discipline.value}</span>
                   <DotRating value={discipline.value} />
                 </div>
+              )}
+              {character.lineage === "caitiff" && discipline && discipline.value < 5 && (
+                <p className="mt-2 text-sm text-ink-muted">
+                  Nível {discipline.value + 1} · {calculateXpCost("discipline", {
+                    newLevel: discipline.value + 1, disciplineSource: "caitiff",
+                  })} XP
+                </p>
               )}
               {discipline?.notes && <p className="mt-3 whitespace-pre-wrap text-ink-muted">{discipline.notes}</p>}
               {records.map(power => {

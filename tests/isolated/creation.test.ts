@@ -20,7 +20,7 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on tables to authenticated,anon;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) {
-    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|20261222000003)/.test(file)) continue;
+    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|2026122200000[34])/.test(file)) continue;
     if (file.startsWith("20261220000001")) await db.exec(`
       create schema vm_private;
       create schema storage;
@@ -104,6 +104,13 @@ it("aplica os requisitos do guia com o catálogo real e os bônus de predação"
     lineage: "clan", clan: "brujah", ancilla: false, lifeBoon: false,
     skills: {}, disciplines: {}, bonus: { merits: {}, flaws: {} },
   };
+  const caitiff = { ...context, lineage: "caitiff", clan: null };
+  const custom = { refId: null, dots: 1, customLabel: "  STATUS (Camarilla)" };
+  expect(advantageIssues(rows, [custom], [], caitiff).join()).toContain("Status");
+  expect(advantageIssues(rows, [pick("Status",1)], [], caitiff).join()).toContain("Status");
+  expect(advantageIssues(rows, [], [], {...caitiff, bonus:{merits:{Status:1}, flaws:{}}}).join()).toContain("Status");
+  expect(advantageIssues(rows, [pick("Status",1)], [], context)).toEqual([]);
+  expect(advantageIssues(rows, [], [pick("Suspeito",1)], caitiff).join()).toContain("linhagem");
   expect(matchesAdvantage("Identidade Falsa", "mascara")).toBe(true);
   expect(matchesAdvantage("Laboratório", "refugio")).toBe(true);
   const masks = [pick("Identidade Falsa", 1), pick("Zerado", 1)];
@@ -253,4 +260,22 @@ it("devolver uma ficha abre a edição só por decisão administrativa e bloque�
     expect.objectContaining({reason:"Nascimento"}),
     expect.objectContaining({actor:owner, changes:expect.objectContaining({generation:[null,12]})}),
   ])});
+});
+
+it("bloqueia Status e Suspeito avulsos, inclusive ao trocar a linhagem", async () => {
+  await login(3);
+  const id = (await db.query<{id:string}>("select (create_character_draft(id,'Sem clã')).id from chronicles where slug='vermillion'")).rows[0].id;
+  const save = (label:string, version:number, flaw=false) => {
+    const row = [{ kind:"background", custom_label:label, dots:1, source:"base_budget" }];
+    return db.query("select save_character_advantages($1,$2,$3,$4)", [
+      id, version, JSON.stringify(flaw ? [] : row), JSON.stringify(flaw ? row : []),
+    ]);
+  };
+  await save("Status da Camarilla",1);
+  await expect(sql(`select save_character_lineage('${id}',2,'caitiff')`)).rejects.toThrow(/sem Status/);
+  await save("Recursos",2);
+  await sql(`select save_character_lineage('${id}',3,'caitiff',p_public_clan_id=>'brujah')`);
+  await expect(save("  STATUS (Corte)",4)).rejects.toThrow(/sem Status/);
+  await expect(save("Suspeito",4,true)).rejects.toThrow(/Suspeito/);
+  expect(await sql("select custom_label from character_advantages")).toEqual([{custom_label:"Recursos"}]);
 });

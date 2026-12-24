@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { advantageName } from "@/domain/v5/advantages-guide";
-import { advantageIssues, detailQuestion, draftTraits, matchesAdvantage, purchasedDots, repeatable, type AdvantageContext } from "@/domain/v5/advantage-rules";
+import { reservedForCaitiff, advantageIssues, detailQuestion, draftTraits, matchesAdvantage, purchasedDots, repeatable, type AdvantageContext } from "@/domain/v5/advantage-rules";
 import { GuideLink } from "./guide-reference";
 import { AdvantageReference } from "./advantage-reference";
 import { Plus, X } from "lucide-react";
@@ -212,7 +212,7 @@ export function WizardStepAdvantages({
     const toOffer = catalogOptions.filter(c =>
       (!["Arcaico","Vivendo no Passado"].includes(c.name) || context.ancilla) &&
       (c.name !== "Favor de vida" || context.lifeBoon) &&
-      !(["Status","Suspeito"].includes(c.name) && lineage === "caitiff") &&
+      !(reservedForCaitiff(c.name) && lineage === "caitiff") &&
       (repeatable(c.name) || (!selectedIds.has(c.id) && !grantedNames.has(advantageName(c.name)))) &&
       matchesAdvantage(c.name, query)
     ).sort((a, b) => advantageName(a.name).localeCompare(advantageName(b.name), "pt-BR"));
@@ -278,7 +278,7 @@ export function WizardStepAdvantages({
             <button type="button" className="mr-4 py-2 underline" onClick={() => setQuery("Refúgio")}>Mostrar Refúgio e melhorias</button>
             <GuideLink volume="vantagens-e-defeitos" page={8} title="Refúgio no guia" />
           </div>
-          {lineage === "caitiff" && <p className="mt-2 text-sm">Caitiff começa com Suspeito fora do orçamento. Status positivo não está disponível na criação.</p>}
+          {lineage === "caitiff" && <p className="mt-2 text-sm">Suspeito (●) é automático e não conta para os pontos de Defeitos. Caitiff não pode iniciar com Status.</p>}
           {lineage === "thin_blood" && <p className="mt-2 text-sm">Escolha de 1 a 3 Qualidades exclusivas e a mesma quantidade de Defeitos exclusivos. Esses pares não gastam pontos.</p>}
           {matchesAdvantage("Favor Favores Favor trivial Favor maior", query) && (
             <details className="mt-3 text-sm">

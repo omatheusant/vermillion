@@ -1,5 +1,6 @@
 "use client";
 
+import { caitiffBane } from "@/domain/v5/advantage-rules";
 import { useId, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Check } from "lucide-react";
@@ -73,7 +74,7 @@ export function ClanSelector({
         name: "Caitiff",
         disciplines: [],
         summary: "Linhagem sem clã fixo — escolhe Disciplinas livremente, sem a tríade de um clã.",
-        bane: "Sem fraqueza de clã, mas sofre mais desconfiança e menos Status entre os vampiros estabelecidos.",
+        bane: caitiffBane,
         choice: { lineage: "caitiff" as const },
       },
       {
@@ -207,7 +208,7 @@ export function ClanSelector({
                       ) : null}
                       {card.bane ? (
                         <p className="mt-2 overflow-y-auto text-xs text-ink-muted">
-                          <span className="text-accent-crimson-bright">Fraqueza: </span>
+                          <span className="text-accent-crimson-bright">{card.key === "caitiff" ? "Perdição" : "Fraqueza"} · </span>
                           {card.bane}
                         </p>
                       ) : null}

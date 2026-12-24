@@ -11,6 +11,12 @@ export type AdvantageContext = {
   bonus: { merits: Record<string, number>; flaws: Record<string, number> };
 };
 
+export const caitiffBane = "Sem Perdição de clã. Caitiff começa com Suspeito (1 ponto fora do orçamento) e não pode adquirir Status na criação. Em testes sociais contra Membros que conhecem sua linhagem, o narrador pode descontar 1 ou 2 dados, mesmo que o personagem conquiste Status depois. Elevar uma Disciplina custa 6 × o novo nível em XP.";
+
+export function reservedForCaitiff(label: string) {
+  return /^(status|suspeito)(?:$|[^a-z0-9])/.test(normalize(label));
+}
+
 export function repeatable(name: string) {
   return ["Perdição Folclórica", "Tabu Folclórico", "Segredos da Cidade", "Contatos", "Aliados", "Máscara"].includes(advantageName(name));
 }
@@ -142,7 +148,14 @@ export function advantageIssues(
     errors.push("Escolha apenas um nível de aparência.");
   if (ctx.clan === "ventrue" && (has("Fazendeiro") || has("Esôfago de Ferro")))
     errors.push("Ventrue não pode escolher Fazendeiro ou Esôfago de Ferro.");
-  if (ctx.lineage === "caitiff" && selected.has("Status")) errors.push("Caitiff não compra Status na criação.");
+  if (ctx.lineage === "caitiff") {
+    const labels = [...selected.keys(), ...[...merits, ...flaws]
+      .filter(item => !item.refId).map(item => item.customLabel ?? "")].filter(reservedForCaitiff);
+    if (labels.some(name => normalize(name).startsWith("status")))
+      errors.push("Caitiff não pode começar com Status. Remova a vantagem e redistribua os pontos.");
+    if (labels.some(name => normalize(name).startsWith("suspeito")))
+      errors.push("Suspeito já vem da linhagem Caitiff. Escolha outro defeito para o orçamento inicial.");
+  }
   if (!ctx.lifeBoon && has("Favor de vida")) errors.push("Favor de vida exige autorização da narração.");
   if (!ctx.ancilla && (has("Vivendo no Passado") || has("Arcaico")))
     errors.push("Arcaico e Vivendo no Passado exigem criação ancilla ou mais antiga.");
