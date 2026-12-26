@@ -499,7 +499,8 @@ h3 {
 .animated-cursor * {
   cursor: none !important;
 }
-.animated-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]) {
+.animated-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]),
+.animated-cursor [contenteditable="true"] * {
   cursor: text !important;
 }
 .vermillion-cursor {
@@ -673,7 +674,9 @@ h3 {
 }
 
 .animated-cursor:has(.writing-dialog:modal) .vermillion-cursor { visibility: hidden; }
-.animated-cursor .writing-dialog:modal { cursor: auto !important; }
+.animated-cursor .writing-dialog:modal,
+.animated-cursor .writing-dialog:modal::backdrop { cursor: auto !important; }
+.animated-cursor :where(.writing-dialog:modal) * { cursor: inherit !important; }
 .animated-cursor .writing-dialog:modal button { cursor: pointer !important; }
 
 .story-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
