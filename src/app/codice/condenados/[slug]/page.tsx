@@ -3,14 +3,14 @@ import { published } from "@/lib/codex-images-server";
 import { PublicDiary } from "./public-diary";
 import { createClient } from "@/lib/supabase/server";
 import { Bodoni_Moda } from "next/font/google";
-import { ChevronLeft, ChevronRight, Droplet } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AltarAtmosphere } from "@/components/vermillion/altar-atmosphere";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
-import { SECT_LABELS, LINEAGE_LABELS, DISCIPLINE_LABELS } from "@/lib/v5-labels";
+import { LINEAGE_LABELS } from "@/lib/v5-labels";
 import { getPublicCharacterBySlug } from "@/lib/public-gallery";
 
 import "./profile.css";
@@ -49,10 +49,9 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
     ["Idade aparente", character.apparent_age ? `${character.apparent_age} anos` : null],
     ["Nacionalidade", character.nationality],
     ["Ocupação mortal", character.occupation],
-    ["Ambição", character.ambition],
-    ["Desejo", character.desire],
   ];
   const longFields: [string, string | null | undefined][] = [
+    ["Traços distintivos", character.distinguishing_features],
     ["Aparência", character.appearance],
     ["Personalidade", character.personality],
     ["História pública", character.public_story],
@@ -84,7 +83,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
 
           <div className="public-details">
             <header>
-              {lineageLabel && <p className="public-label">{lineageLabel}{character.sect && " | " + SECT_LABELS[character.sect]}</p>}
+              {lineageLabel && <p className="public-label">{lineageLabel}</p>}
               <h1>{character.name}</h1>
               {owner?.username && (
                 <Link href={`/u/${owner.username}`} className="public-author">por @{owner.username}</Link>
@@ -113,13 +112,6 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
                     Ler no Códice <ChevronRight aria-hidden="true" size={20} />
                   </Link>
                 </div>
-                {clan.disciplines?.length ? (
-                  <p className="public-disciplines">
-                    <span><Droplet aria-hidden="true" size={16} />Disciplinas</span>
-                    {clan.disciplines.map((d) => DISCIPLINE_LABELS[d] ?? d).join(", ")}
-                  </p>
-                ) : null}
-                {clan.bane_summary && <p>{clan.bane_summary}</p>}
               </aside>
             )}
           </div>

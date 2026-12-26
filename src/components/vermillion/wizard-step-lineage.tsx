@@ -126,7 +126,7 @@ export function WizardStepLineage({
                 {clans.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               <p className="mt-2 text-sm text-ink-muted" id="publicClanHint">
-                Escolha como se apresentar na galeria e no Darkgram. A linhagem verdadeira permanece em Segredos. Ao declarar outro clã, seus textos pessoais ficam privados.
+                Se declarar outro clã, a galeria e o Darkgram mostrarão esse clã no lugar da sua linhagem. Os textos públicos continuam visíveis. Revise-os para evitar revelar seu segredo.
               </p>
             </FormField>
           )}
@@ -140,7 +140,7 @@ export function WizardStepLineage({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="Seita (opcional)"
+              label="Seita (privada, opcional)"
               htmlFor="sect"
               help={<LoreTooltip summary={SECT_COPY.summary} sourceDocument={SOURCE_DOCUMENT} sourcePage={SECT_COPY.sourcePage} />}
             >

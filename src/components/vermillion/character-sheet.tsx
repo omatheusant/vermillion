@@ -131,9 +131,9 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
   const lineageLabel = concealed ? details.declared_clan?.name ?? details.public_clan_id : trueLineage;
 
   const historyFields = [
-    { label: "Aparência", value: details?.appearance, isPrivate: concealed, dropCap: false },
-    { label: "Personalidade", value: details?.personality, isPrivate: concealed, dropCap: false },
-    { label: "História pública", value: details?.public_story, isPrivate: concealed, dropCap: false },
+    { label: "Aparência", value: details?.appearance, isPrivate: false, dropCap: false },
+    { label: "Personalidade", value: details?.personality, isPrivate: false, dropCap: false },
+    { label: "História pública", value: details?.public_story, isPrivate: false, dropCap: false },
     { label: "História humana", value: details?.human_history, isPrivate: true, dropCap: true },
     { label: "Relato do Abraço", value: details?.embrace_account, isPrivate: true, dropCap: false },
     { label: "Vida após o Abraço", value: details?.after_embrace, isPrivate: true, dropCap: false },
@@ -150,7 +150,6 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
           <h1>{character.name || "Personagem sem nome"}</h1>
           <div className="altar-lineage">
             {lineageLabel !== "—" && <span>{lineageLabel}</span>}
-            {character.sect && <span>{SECT_LABELS[character.sect]}</span>}
           </div>
           {details?.concept && <p className="narrative">{details.concept}</p>}
         </header>
@@ -179,11 +178,6 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <Badge variant="outline" className="h-6 border-ornament-gold/50 px-2.5 text-ornament-gold">
                 {lineageLabel}
               </Badge>
-              {character.sect ? (
-                <Badge variant="outline" className="h-6 px-2.5">
-                  {SECT_LABELS[character.sect]}
-                </Badge>
-              ) : null}
               <StatusBadge status={character.status} />
             </div>
             <h1 className="title-display mt-3 text-4xl md:text-5xl">{character.name}</h1>
@@ -194,9 +188,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </header>
       )}
 
-      <p className="text-sm text-ink-muted">{concealed
-        ? "Na publicação, aparecem somente nome, retrato, clã declarado, seita e idade aparente. Os textos pessoais ficam privados."
-        : "Na publicação, aparecem o cabeçalho, os dados de Identidade e os textos públicos de História. As demais informações são privadas."}</p>
+      <p className="text-sm text-ink-muted">Na ficha pública, visitantes veem o retrato, o clã apresentado, a identidade, os traços distintivos, a aparência, a personalidade e a história pública. Os demais dados ficam restritos a você e à narração.</p>
       <Tabs defaultValue="perfil">
         <div className="-mx-1 overflow-x-auto border-b border-border/70 px-1 [scrollbar-width:none]">
           <TabsList variant="line" className="h-auto w-max gap-1 p-0">
@@ -204,6 +196,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <TabsTrigger key={value} value={value} className="gap-2 px-3 py-2.5 data-active:text-foreground">
                 <Icon aria-hidden="true" className="size-4" />
                 {label}
+                {value !== "perfil" && value !== "historia" && <span className="sr-only"> (privado)</span>}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -236,27 +229,27 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <CourtStatus key={`${character.id}:${data.courtScore}`} pc={character.id} score={data.courtScore ?? null} />
             </div>
           )}
-          <SheetCard title="Identidade" framed={altar} isPrivate={concealed}>
+          <SheetCard title="Identidade" framed={altar} isPrivate={false}>
             <dl className="altar-identity divide-y divide-border/40">
               <Row label="Crônica" value={data.chronicleName} />
               <Row label="Nome social" value={details?.social_name} />
               <Row label="Idade aparente" value={details?.apparent_age ? `${details.apparent_age} anos` : null} />
               <Row label="Nacionalidade" value={details?.nationality} />
               <Row label="Ocupação mortal" value={details?.occupation} />
-              <Row label="Ambição" value={details?.ambition} />
-              <Row label="Desejo" value={details?.desire} />
-              {character.sect ? <Row label="Seita" value={SECT_LABELS[character.sect]} /> : null}
+              <Row label="Clã exibido em público" value={lineageLabel} />
+              <Row formatted label="Traços distintivos" value={details?.distinguishing_features} />
             </dl>
           </SheetCard>
           <SheetCard title="Segredos" framed={altar} isPrivate>
             <dl className="divide-y divide-border/40">
               <Row label="Linhagem verdadeira" value={trueLineage} />
-              <Row label="Clã declarado" value={lineageLabel} />
+              <Row label="Seita" value={character.sect ? SECT_LABELS[character.sect] : null} />
+              <Row label="Ambição" value={details?.ambition} />
+              <Row label="Desejo" value={details?.desire} />
               {concealed && <Row label="Identidade verdadeira" value="Oculta" />}
               <Row label="Nome real" value={details?.real_name} />
               <Row label="Idade real" value={realAgeLabel(details?.birth_date, data.referenceDate, details?.real_age)} />
               <Row label="Geração" value={details?.generation ? details.generation + "ª" : null} />
-              <Row formatted label="Traços distintivos" value={details?.distinguishing_features} />
               <Row label="Senhor(a)" value={details?.sire_name} />
               <Row label="Nascimento" value={details?.birth_date} />
               <Row label="Data do Abraço" value={details?.embrace_date} />
@@ -307,6 +300,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Atributos */}
         <TabsContent value="atributos" data-sheet-tab="atributos" className="mt-6 grid gap-6 md:grid-cols-3">
+          <div className="col-span-full"><PrivateBadge /></div>
           {(["physical", "social", "mental"] as const).map((category) => (
             <SheetCard framed={altar} icon={CATEGORY_ICONS[category]} key={category} title={ATTRIBUTE_GROUP_LABEL[category]}>
               <dl className="divide-y divide-border/40">
@@ -325,6 +319,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Perícias */}
         <TabsContent value="pericias" data-sheet-tab="pericias" className="mt-6 space-y-6">
+          <div className="col-span-full"><PrivateBadge /></div>
           <div className="grid gap-6 md:grid-cols-3">
             {SKILL_GROUPS.map((group) => (
               <SheetCard framed={altar} icon={CATEGORY_ICONS[group.category]} key={group.label} title={group.label}>
@@ -363,6 +358,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Disciplinas */}
         <TabsContent value="disciplinas" data-sheet-tab="disciplinas" className="mt-6">
+          <div className="col-span-full"><PrivateBadge /></div>
           <DisciplineCollection character={character} disciplines={disciplines} powers={powers} />
           {data.powers === null && <p role="status">Não foi possível consultar os poderes da narração.</p>}
           {ritual && <div>Ritual · {ritual.name}<GuideReference id={ritual.id} /></div>}
@@ -371,6 +367,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Vantagens e defeitos */}
         <TabsContent value="vantagens" data-sheet-tab="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
+          <div className="col-span-full"><PrivateBadge /></div>
           {[
             { title: "Vantagens", icon: ShieldCheck, rows: merits, budget: data.budget?.merits, traits: meritRows, empty: "Nenhuma vantagem.", lineageFlaw: false },
             { title: "Defeitos", icon: ShieldAlert, rows: flaws, budget: data.budget?.flaws, traits: flawRows, empty: "Nenhum defeito.",
@@ -416,6 +413,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Condição */}
         <TabsContent value="condicao" data-sheet-tab="condicao" className="mt-6 space-y-6">
+          <div className="col-span-full"><PrivateBadge /></div>
           {tracks ? (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -502,6 +500,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
 
         {/* Evolução */}
         <TabsContent value="evolucao" data-sheet-tab="evolucao" className="mt-6">
+          <div className="col-span-full"><PrivateBadge /></div>
           <SheetCard framed={altar} icon={TrendingUp} title="Experiência" action={<span className="text-xs text-ink-muted">Ruleset {character.ruleset_version}</span>}>
             <XpLedger showUnit={altar} entries={xpEntries ?? []} />
           </SheetCard>

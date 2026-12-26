@@ -275,6 +275,22 @@
   }
   .npc-art:is(:hover, :focus-visible) &::after { opacity: 1; transition-duration: 420ms; }
 }
+.npc-clan {
+  position: absolute;
+  z-index: 1;
+  bottom: .9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85%;
+  padding: .25rem .7rem;
+  border: 1px solid #c0c0c080;
+  background: #10090bef;
+  color: #f4eff0;
+  font: 500 .8rem/1.35 var(--dashboard-sans), sans-serif;
+  letter-spacing: .05em;
+  overflow-wrap: anywhere;
+}
 .npc-caption {
   display: grid;
   align-items: center;

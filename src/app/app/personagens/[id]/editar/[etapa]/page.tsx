@@ -218,7 +218,6 @@ export default async function EditarPersonagemPage({
     const portraitUrl = await getCharacterPortraitSignedUrl(supabase, id);
     stepContent = (
       <WizardStepStory
-        concealed={character.lineage !== "clan" && !!details?.public_clan_id}
         characterId={id}
         initialVersion={character.version}
         initialPortraitUrl={portraitUrl}

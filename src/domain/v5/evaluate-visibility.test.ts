@@ -29,6 +29,9 @@ describe("evaluateVisibility", () => {
     const result = evaluateVisibility("public", { visibility: "public", status: "published" });
     expect(result.canViewCharacter).toBe(true);
     expect(result.visibleDetailFields).toEqual(PUBLIC_DETAIL_FIELDS);
-    expect(result.visibleDetailFields).not.toContain("private_notes");
+    expect(result.visibleDetailFields).toEqual(expect.arrayContaining(["distinguishing_features", "appearance", "personality", "public_story"]));
+    for (const key of ["private_notes", "ambition", "desire", "sect", "suspect_sect", "real_name", "human_history"]) {
+      expect(result.visibleDetailFields).not.toContain(key);
+    }
   });
 });

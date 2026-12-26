@@ -20,6 +20,7 @@ export function ProfileEditor({ id, version, occupation, story }: { id:string; v
       setMessage(result.error ?? "Perfil atualizado.");
     })}>
       <label className="block">Ocupação<input className={fieldInputClassName} name="occupation" defaultValue={occupation} /></label>
+      <p className="text-ink-muted">Na ficha pública, a ocupação e a história ficam visíveis até para visitantes sem login.</p>
       {open && <StoryEditor label="História pública" prompt="Deixe em branco para retirar o resumo." value={text} change={setText} />}
       <Button type="submit" disabled={busy}>Atualizar perfil</Button>
       <p role="status">{message}</p>

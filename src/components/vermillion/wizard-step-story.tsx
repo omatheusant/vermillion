@@ -45,9 +45,7 @@ export function WizardStepStory({
   initialVersion,
   initial,
   initialPortraitUrl,
-  concealed,
 }: {
-  concealed: boolean;
   characterId: string;
   initialVersion: number;
   initial: StoryInitial;
@@ -79,7 +77,7 @@ export function WizardStepStory({
 
           <div>
             <h2 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Perfil público</h2>
-            <p className="mt-2 text-sm text-ink-muted">{concealed ? "Enquanto você declarar outro clã, os textos pessoais ficam restritos a você e à narração. O retrato continua público após a publicação." : "Depois da publicação, outros jogadores poderão ler estes textos."}</p>
+            <p className="mt-2 text-sm text-ink-muted">Quando a ficha for pública e estiver publicada, qualquer visitante poderá ver o retrato e ler estes textos, mesmo sem entrar no site.</p>
             <div className="mt-3">
               <CharacterPortraitUploader
                 characterId={characterId}
@@ -89,14 +87,15 @@ export function WizardStepStory({
               />
             </div>
             <div className="mt-5 space-y-5">
+              {write("features")}
               {write("appearance")}
               {write("personality")}
               {write("publicStory")}
-              {!concealed && <details className="space-y-2 text-sm">
-                <summary className="cursor-pointer">Ver como outro jogador</summary>
-                {[["Aparência", values.appearance], ["Personalidade",values.personality], ["História pública",values.publicStory]].map(([name,text]) =>
+              <details className="space-y-2 text-sm">
+                <summary className="cursor-pointer">Prévia dos textos públicos</summary>
+                {[["Traços distintivos", values.features], ["Aparência", values.appearance], ["Personalidade",values.personality], ["História pública",values.publicStory]].map(([name,text]) =>
                   text.trim() && <div key={name}><strong>{name}</strong><StoryText value={text} /></div>)}
-              </details>}
+              </details>
             </div>
           </div>
 
@@ -122,7 +121,6 @@ export function WizardStepStory({
               </FormField>
             </div>
             <div className="mt-5 space-y-5">
-              {write("features")}
               {write("humanHistory")}
               {write("embraceAccount")}
               {write("afterEmbrace")}

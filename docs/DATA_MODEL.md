@@ -68,9 +68,9 @@ character_details
   character_id uuid PK references characters(id) on delete cascade
   -- públicos (podem aparecer na galeria se visibility='public')
   social_name text, apparent_age int, nationality text, occupation text,
-  concept text, ambition text, desire text, appearance text, personality text,
+  concept text, distinguishing_features text, appearance text, personality text, public_story text,
   -- privados (nunca em payload público)
-  real_age int, real_name text, embrace_date date, sire_name text,
+  ambition text, desire text, real_age int, real_name text, embrace_date date, sire_name text,
   human_history text, embrace_account text, after_embrace text, haven_notes text,
   relationships text, possessions text, private_notes text,
   updated_at

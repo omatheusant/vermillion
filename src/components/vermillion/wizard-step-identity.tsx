@@ -117,7 +117,7 @@ export function WizardStepIdentity({
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="Ambição"
+              label="Ambição (privada)"
               htmlFor="ambition"
               help={<LoreTooltip summary={AMBITION_COPY.summary} sourceDocument={SOURCE_DOCUMENT} sourcePage={AMBITION_COPY.sourcePage} />}
             >
@@ -130,7 +130,7 @@ export function WizardStepIdentity({
               />
             </FormField>
             <FormField
-              label="Desejo"
+              label="Desejo (privado)"
               htmlFor="desire"
               help={<LoreTooltip summary={DESIRE_COPY.summary} sourceDocument={SOURCE_DOCUMENT} sourcePage={DESIRE_COPY.sourcePage} />}
             >

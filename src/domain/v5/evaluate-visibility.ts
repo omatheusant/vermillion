@@ -12,13 +12,15 @@ export const PUBLIC_DETAIL_FIELDS = [
   "nationality",
   "occupation",
   "concept",
-  "ambition",
-  "desire",
+  "distinguishing_features",
+  "public_story",
   "appearance",
   "personality",
 ] as const;
 
 export const PRIVATE_DETAIL_FIELDS = [
+  "ambition",
+  "desire",
   "real_age",
   "real_name",
   "embrace_date",

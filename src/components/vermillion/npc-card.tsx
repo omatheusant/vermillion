@@ -45,11 +45,11 @@ export const NpcCard = memo(function NpcCard({ npc, href, showStatus = false }: 
           ) : (
             <span className="npc-initial" aria-hidden="true">{npc.name.charAt(0)}</span>
           )}
+          {npc.clanName && <span className="npc-clan">{npc.clanName}</span>}
         </span>
         <span className="npc-caption">
           <span title={npc.name}>{npc.name}</span>
           {npc.role && <span className="npc-role" title={npc.role}>{npc.role}</span>}
-          {npc.clanName && <span className="sr-only">{npc.clanName}</span>}
         </span>
         <NpcSilverFrame />
       </Link>

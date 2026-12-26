@@ -56,7 +56,7 @@ export async function getPublicGallery(): Promise<PublicCharacterCard[]> {
 
   const { data: characters } = await supabase
     .from("public_characters")
-    .select("*")
+    .select("id,slug,name,owner_id,clan_id,lineage,visibility,status,concept,apparent_age")
     .order("created_at", { ascending: false });
 
   if (!characters || characters.length === 0) return [];
@@ -136,7 +136,9 @@ export async function getPublicProfile(username: string) {
 export async function getPublicCharacterBySlug(slug: string) {
   const supabase = await createClient();
 
-  const { data: character } = await supabase.from("public_characters").select("*").eq("slug", slug).maybeSingle();
+  const { data: character } = await supabase.from("public_characters")
+    .select("id,slug,name,owner_id,clan_id,lineage,visibility,status,social_name,apparent_age,nationality,occupation,concept,distinguishing_features,appearance,personality,public_story")
+    .eq("slug", slug).maybeSingle();
   if (!character) return null;
 
   const visibility = evaluateVisibility("public", { visibility: character.visibility, status: character.status });
@@ -144,7 +146,7 @@ export async function getPublicCharacterBySlug(slug: string) {
 
   const [{ data: clan }, { data: owner }, portraitUrl] = await Promise.all([
     character.clan_id
-      ? supabase.from("reference_clans").select("name, disciplines, bane_summary").eq("id", character.clan_id).maybeSingle()
+      ? supabase.from("reference_clans").select("name").eq("id", character.clan_id).maybeSingle()
       : Promise.resolve({ data: null }),
     character.owner_id
       ? supabase.from("public_profiles").select("username, display_name").eq("id", character.owner_id).maybeSingle()
