@@ -111,7 +111,14 @@ export function WizardStepStory({
               </FormField>
               <FormField label="Ressonância" htmlFor="resonance">
                 <input id="resonance" maxLength={160} value={values.resonance}
+                  aria-describedby="resonance-help" placeholder="Ex.: Colérica (raiva)"
                   onChange={e => set("resonance", e.target.value)} className={fieldInputClassName} />
+                <p id="resonance-help" className="text-sm leading-relaxed text-ink-muted">
+                  A ressonância é a marca que as emoções da vítima deixam no sangue.
+                  Anote a da última alimentação do seu vampiro, como colérica (raiva),
+                  melancólica (tristeza), fleumática (calma) ou sanguínea (paixão).
+                  Se a narração ainda não a definiu, deixe em branco.
+                </p>
               </FormField>
             </div>
             <div className="mt-5 space-y-5">

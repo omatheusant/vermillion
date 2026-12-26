@@ -9,7 +9,6 @@ import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { PdfReader } from "@/components/vermillion/pdf-reader-loader";
 import { requireUser } from "@/lib/characters";
 import { getLibraryDocument } from "@/lib/library";
-import { LIBRARY_CATEGORIES } from "@/lib/library-categories";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -30,8 +29,6 @@ export default async function AcervoDocumentoPage({ params, searchParams }: {
   const doc = await getLibraryDocument(supabase, slug);
   if (!doc) notFound();
 
-  const categoryLabels = doc.categories.map((slug) => LIBRARY_CATEGORIES[slug].label);
-
   return (
     <GothicShell dashboard navItems={APP_NAV} homeHref="/app" actions={<AccountActions />}>
       <AltarAtmosphere />
@@ -42,7 +39,6 @@ export default async function AcervoDocumentoPage({ params, searchParams }: {
           </Link>
           <header>
             <div>
-              <p className="reader-category">{categoryLabels.join(" · ")}</p>
               <h1>{doc.title}</h1>
               {doc.subtitle && <p>{doc.subtitle}</p>}
               {doc.description && <p className="reader-description">{doc.description}</p>}

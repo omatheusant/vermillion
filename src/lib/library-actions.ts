@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireCouncilStaff } from "@/lib/council";
 import { detectImageType, isPdf, MAX_LIBRARY_COVER_BYTES, MAX_LIBRARY_PDF_BYTES } from "@/lib/media";
 import { LIBRARY_BUCKET } from "@/lib/library";
-import { LIBRARY_CATEGORIES, type LibraryCategorySlug } from "@/lib/library-categories";
 
 export interface LibraryActionState {
   error?: string;
@@ -23,10 +22,6 @@ function slugify(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
-function isKnownCategory(value: string): value is LibraryCategorySlug {
-  return value in LIBRARY_CATEGORIES;
-}
-
 /**
  * Upload de novo volume do Acervo — staff-only (requireCouncilStaff).
  * Single-table insert (sem RPC, ADR 0007 é só pra operações
@@ -42,12 +37,10 @@ export async function createLibraryDocumentAction(
   const subtitle = String(formData.get("subtitle") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const pageCountRaw = String(formData.get("pageCount") ?? "").trim();
-  const categories = formData.getAll("categories").map(String).filter(isKnownCategory);
   const pdfFile = formData.get("pdf");
   const coverFile = formData.get("cover");
 
   if (!title) return { error: "Título é obrigatório." };
-  if (categories.length === 0) return { error: "Selecione pelo menos uma categoria." };
   if (!(pdfFile instanceof File) || pdfFile.size === 0) return { error: "Selecione o arquivo PDF." };
   if (pdfFile.size > MAX_LIBRARY_PDF_BYTES) return { error: "PDF muito grande (máximo 30MB)." };
 
@@ -107,7 +100,6 @@ export async function createLibraryDocumentAction(
       title,
       subtitle: subtitle || null,
       description: description || null,
-      categories,
       pdf_storage_path: pdfStoragePath,
       cover_storage_path: coverStoragePath,
       page_count: pageCount,

@@ -13,7 +13,6 @@ import {
   updateLibraryCoverAction,
   type LibraryActionState,
 } from "@/lib/library-actions";
-import { LIBRARY_CATEGORIES, type LibraryCategorySlug } from "@/lib/library-categories";
 import type { LibraryDocument } from "@/lib/library";
 
 const initialState: LibraryActionState = {};
@@ -44,7 +43,7 @@ export function LibraryAdmin({ documents }: { documents: LibraryDocument[] }) {
           <StaffEmptyState>Nenhum volume no Acervo ainda.</StaffEmptyState>
         ) : (
           <StaffTable>
-            <StaffTableHead columns={["Capa", "Título", "Categorias", "Páginas", "", " "]} />
+            <StaffTableHead columns={["Capa", "Título", "Páginas", "", " "]} />
             <tbody>
               {documents.map((doc) => (
                 <LibraryRow key={doc.id} document={doc} />
@@ -160,9 +159,6 @@ function LibraryRow({ document }: { document: LibraryDocument }) {
         <p className="text-foreground">{document.title}</p>
         {document.subtitle ? <p className="text-xs text-ink-muted">{document.subtitle}</p> : null}
       </StaffTableCell>
-      <StaffTableCell className="text-ink-muted">
-        {document.categories.map((c) => LIBRARY_CATEGORIES[c].label).join(" · ")}
-      </StaffTableCell>
       <StaffTableCell className="tabular-nums text-ink-muted">{document.pageCount ?? "—"}</StaffTableCell>
       <StaffTableCell><CoverEditor document={document} />{error ? <span className="text-xs text-accent-crimson-bright">{error}</span> : null}</StaffTableCell>
       <StaffTableCell>
@@ -173,8 +169,6 @@ function LibraryRow({ document }: { document: LibraryDocument }) {
     </StaffTableRow>
   );
 }
-
-const CATEGORY_SLUGS = Object.keys(LIBRARY_CATEGORIES) as LibraryCategorySlug[];
 
 function LibraryUploadForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
@@ -204,18 +198,6 @@ function LibraryUploadForm({ onDone }: { onDone: () => void }) {
         <FormField label="Descrição (opcional)" htmlFor="library-description">
           <textarea id="library-description" name="description" rows={3} className={`${fieldInputClassName} resize-none`} />
         </FormField>
-
-        <div className="space-y-1.5">
-          <span className="font-badge text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted">Categorias</span>
-          <div className="flex flex-wrap gap-3">
-            {CATEGORY_SLUGS.map((slug) => (
-              <label key={slug} className="flex items-center gap-1.5 text-sm text-foreground">
-                <input type="checkbox" name="categories" value={slug} className="accent-accent-crimson-deep" />
-                {LIBRARY_CATEGORIES[slug].label}
-              </label>
-            ))}
-          </div>
-        </div>
 
         <FormField label="Número de páginas (opcional)" htmlFor="library-page-count">
           <input id="library-page-count" name="pageCount" type="number" min={1} className={fieldInputClassName} />
