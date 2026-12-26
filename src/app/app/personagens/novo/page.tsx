@@ -5,6 +5,7 @@ import { LoreDivider } from "@/components/vermillion/lore-divider";
 import { AccountActions } from "@/components/vermillion/auth/account-actions";
 import { listMyCharacters } from "@/lib/characters";
 import { startEmbraceAction } from "./actions";
+import { MAX_GENERATION } from "@/domain/v5/types";
 
 export default async function NovoPersonagemPage() {
   const characters = await listMyCharacters();
@@ -39,8 +40,12 @@ export default async function NovoPersonagemPage() {
               <dd className="text-foreground">{remainingSlots} de 1</dd>
             </div>
             <div className="flex justify-between">
-              <dt>Geração / Potência de Sangue</dt>
-              <dd className="text-foreground">Definidas pelo narrador</dd>
+              <dt>Geração</dt>
+              <dd className="text-foreground">Até a {MAX_GENERATION}ª, definida pelo narrador</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Potência de Sangue</dt>
+              <dd className="text-foreground">Definida pelo narrador</dd>
             </div>
             <div className="flex justify-between">
               <dt>Tipo de Predador</dt>

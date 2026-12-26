@@ -67,6 +67,8 @@ export type SkillId = (typeof SKILL_IDS)[number];
 export const SKILL_PRESETS = ["generalist", "balanced", "specialist"] as const;
 export type SkillPreset = (typeof SKILL_PRESETS)[number];
 
+export const MAX_GENERATION = 12;
+
 export const DISCIPLINE_IDS = [
   "animalism",
   "auspex",

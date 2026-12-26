@@ -1,11 +1,13 @@
 "use client";
 
-import { Maximize2 } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useState } from "react";
+import { StoryEditor } from "./story-editor";
+import { StoryText } from "./story-text";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
 import { CharacterPortraitUploader } from "@/components/vermillion/character-portrait-uploader";
 import { saveStoryStepAction } from "@/lib/wizard-actions";
+import { MAX_GENERATION } from "@/domain/v5/types";
 
 export interface StoryInitial {
   generation: string;
@@ -38,53 +40,6 @@ const labels: Record<TextKey, [string, string]> = {
   privateNotes: ["Notas privadas e segredos", "O que só a narração deve saber?"],
 };
 
-function WritingField({ field, value, change }: { field: TextKey; value: string; change: (text: string) => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const inline = useRef<HTMLTextAreaElement>(null);
-  const expanded = useRef<HTMLTextAreaElement>(null);
-  const [label, prompt] = labels[field];
-  const words = value.match(/\S+/gu)?.length ?? 0;
-  const count = words + (words === 1 ? " palavra" : " palavras") + (field === "features" ? " · " + value.length + "/2000" : "");
-  const area = {
-    value, placeholder: prompt, maxLength: field === "features" ? 2000 : undefined,
-    onChange: (e: ChangeEvent<HTMLTextAreaElement>) => change(e.target.value),
-    spellCheck: true, lang: "pt-BR",
-  };
-  function moveCursor(from: HTMLTextAreaElement, to: HTMLTextAreaElement) {
-    to.focus({ preventScroll: true });
-    to.setSelectionRange(from.selectionStart, from.selectionEnd);
-    to.scrollTop = from.scrollTop;
-  }
-  return (
-    <div className="min-w-0">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <label className="font-display text-xl" htmlFor={field}>{label}</label>
-        <button type="button" className="flex min-h-10 items-center gap-2 text-sm underline-offset-4 hover:underline"
-          aria-label={"Ampliar " + label} onClick={() => {
-            dialog.current!.showModal();
-            moveCursor(inline.current!, expanded.current!);
-          }}><Maximize2 size={15} aria-hidden />Ampliar</button>
-      </div>
-      <textarea {...area} id={field} ref={inline} rows={["humanHistory","embraceAccount","afterEmbrace","publicStory"].includes(field) ? 7 : 4}
-        className={fieldInputClassName + " block resize-y px-4! py-3! text-base! leading-7! [field-sizing:content] min-h-36! max-h-[60dvh]"} />
-      <p className="mt-1 text-right text-xs text-ink-muted">{count}</p>
-      <dialog ref={dialog} aria-labelledby={field + "-heading"}
-        className="writing-dialog m-auto h-[94dvh] max-h-[94dvh] w-[96vw] max-w-4xl border border-border bg-background text-foreground backdrop:bg-black/90"
-        onClose={() => moveCursor(expanded.current!, inline.current!)}>
-        <div className="mx-auto flex h-full max-w-[74ch] flex-col gap-4 p-4 sm:p-7">
-          <div className="flex items-center justify-between gap-3">
-            <h3 id={field + "-heading"} className="font-display text-2xl">{label}</h3>
-            <button type="button" className="min-h-11 cursor-pointer! rounded-sm border border-border px-4" onClick={() => dialog.current?.close()}>Voltar</button>
-          </div>
-          <textarea {...area} aria-label={label} ref={expanded}
-            className="min-h-0 flex-1 resize-none bg-transparent p-2 text-base leading-8 outline-offset-2 sm:text-lg sm:leading-9" />
-          <p className="text-sm text-ink-muted">{count} · Volte à ficha para salvar.</p>
-        </div>
-      </dialog>
-    </div>
-  );
-}
-
 export function WizardStepStory({
   characterId,
   initialVersion,
@@ -106,7 +61,7 @@ export function WizardStepStory({
   }
 
   const write = (field: TextKey) => (
-    <WritingField key={field} field={field} value={values[field]} change={text => set(field, text)} />
+    <StoryEditor key={field} label={labels[field][0]} prompt={labels[field][1]} limit={field === "features" ? 2000 : undefined} value={values[field]} change={text => set(field, text)} />
   );
 
   return (
@@ -140,7 +95,7 @@ export function WizardStepStory({
               {!concealed && <details className="space-y-2 text-sm">
                 <summary className="cursor-pointer">Ver como outro jogador</summary>
                 {[["Aparência", values.appearance], ["Personalidade",values.personality], ["História pública",values.publicStory]].map(([name,text]) =>
-                  text.trim() && <p key={name} className="whitespace-pre-wrap break-words"><strong>{name}</strong> · {text}</p>)}
+                  text.trim() && <div key={name}><strong>{name}</strong><StoryText value={text} /></div>)}
               </details>}
             </div>
           </div>
@@ -150,8 +105,8 @@ export function WizardStepStory({
               Só você e a narração
             </h2>
             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="Geração" htmlFor="generation">
-                <input id="generation" type="number" min={1} max={16} value={values.generation}
+              <FormField label={`Geração (1ª a ${MAX_GENERATION}ª)`} htmlFor="generation">
+                <input id="generation" type="number" min={1} max={MAX_GENERATION} value={values.generation}
                   onChange={e => set("generation", e.target.value)} className={fieldInputClassName} />
               </FormField>
               <FormField label="Ressonância" htmlFor="resonance">
@@ -173,6 +128,7 @@ export function WizardStepStory({
         </div>
       }
       onSave={async () => {
+        if (values.features.length > 2000) return { error: "Reduza os traços distintivos a 2000 caracteres, incluindo a formatação." };
         const result = await saveStoryStepAction(characterId, version, values);
         if (result.version) setVersion(result.version);
         return result;

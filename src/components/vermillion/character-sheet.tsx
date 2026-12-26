@@ -22,7 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { StatusBadge } from "@/components/vermillion/status-badge";
-import { DropCapLore } from "@/components/vermillion/drop-cap-lore";
+import { StoryText } from "./story-text";
 import { DotRating } from "@/components/vermillion/dot-rating";
 import { TrackMeter } from "@/components/vermillion/track-meter";
 import { XpLedger, type XpLedgerEntry } from "@/components/vermillion/xp-ledger";
@@ -256,7 +256,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <Row label="Nome real" value={details?.real_name} />
               <Row label="Idade real" value={realAgeLabel(details?.birth_date, data.referenceDate, details?.real_age)} />
               <Row label="Geração" value={details?.generation ? details.generation + "ª" : null} />
-              <Row label="Traços distintivos" value={details?.distinguishing_features} />
+              <Row formatted label="Traços distintivos" value={details?.distinguishing_features} />
               <Row label="Senhor(a)" value={details?.sire_name} />
               <Row label="Nascimento" value={details?.birth_date} />
               <Row label="Data do Abraço" value={details?.embrace_date} />
@@ -491,11 +491,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
                       </span>
                     </AccordionTrigger>
                     <AccordionContent className="pb-5">
-                      {field.dropCap ? (
-                        <DropCapLore className="text-[0.95rem]">{field.value}</DropCapLore>
-                      ) : (
-                        <p className="text-pretty whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/90">{field.value}</p>
-                      )}
+                      <div className="text-pretty text-[0.95rem] leading-relaxed text-foreground/90"><StoryText value={field.value ?? ""} dropCap={field.dropCap} /></div>
                     </AccordionContent>
                   </AccordionItem>
                 ))}
@@ -628,12 +624,12 @@ function SheetCard({
   );
 }
 
-function Row({ label, value }: { label: string; value?: string | null }) {
+function Row({ label, value, formatted }: { formatted?: boolean; label: string; value?: string | null }) {
   const stack = (value?.length ?? 0) > 18 || ["Nacionalidade", "Ocupação mortal", "Traços distintivos", "Ambição", "Desejo", "Senhor(a)", "Nome real", "Princípios da crônica", "Perdição"].includes(label);
   return (
     <div className={stack ? "sheet-long grid gap-1 py-3 text-left" : "grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-3"}>
       <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className={value ? "min-w-0 whitespace-pre-wrap break-words text-foreground" : "text-ink-muted/70"}>{value || "—"}</dd>
+      <dd className={value ? "min-w-0 whitespace-pre-wrap break-words text-foreground" : "text-ink-muted/70"}>{formatted && value ? <StoryText value={value} /> : value || "—"}</dd>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { getSubmissionIssues, getOwnedCharacterOrNotFound, getCharacterDetails, 
 import { commitCreation } from "@/lib/creation-commit";
 import { z } from "zod";
 import { clanDisciplines, getClanCatalog } from "@/lib/wizard";
-import { SKILL_PRESETS, ATTRIBUTE_IDS } from "@/domain/v5/types";
+import { SKILL_PRESETS, ATTRIBUTE_IDS, MAX_GENERATION } from "@/domain/v5/types";
 import { specialties, skillsSchema, creationSchema, readCreation, picksSchema, calendar, type BasePick, type Creation, type Specialty } from "@/domain/v5/creation";
 import { huntEffects, eligible, predators } from "@/domain/v5/predators";
 import { mapRpcError } from "@/lib/rpc-error";
@@ -251,8 +251,8 @@ export async function saveStoryStepAction(
 ): Promise<StepActionState> {
   const { supabase } = await requireUser();
   const generation = input.generation ? Number(input.generation) : undefined;
-  if (generation !== undefined && (!Number.isInteger(generation) || generation < 1 || generation > 16))
-    return { error: "Informe uma geração entre 1 e 16." };
+  if (generation !== undefined && (!Number.isInteger(generation) || generation < 1 || generation > MAX_GENERATION))
+    return { error: `Informe uma geração entre 1 e ${MAX_GENERATION}.` };
   const { data, error } = await supabase.rpc("save_sheet_story", {
     p_generation: generation,
     p_resonance: input.resonance,

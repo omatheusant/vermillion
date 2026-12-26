@@ -1,3 +1,4 @@
+import { StoryText, storyPrefix } from "./story-text";
 import Link from "next/link";
 import { requireCouncilStaff } from "@/lib/council";
 import { VelvetCard } from "./velvet-card";
@@ -29,6 +30,7 @@ const labels: Record<string, string> = {
 function show(field: string, value: unknown) {
   if (field === "edit_window") return value ? "Liberada" : "Bloqueada";
   if (value == null || value === "") return "—";
+  if (typeof value === "string" && value.startsWith(storyPrefix)) return <StoryText value={value} />;
   return typeof value === "string" ? value : JSON.stringify(value, null, 2);
 }
 

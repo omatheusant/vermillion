@@ -1,3 +1,4 @@
+import { StoryText } from "@/components/vermillion/story-text";
 import { published } from "@/lib/codex-images-server";
 import { PublicDiary } from "./public-diary";
 import { createClient } from "@/lib/supabase/server";
@@ -97,7 +98,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
                 {group.map(([label, value]) => value && (
                   <div key={label}>
                     <dt className="public-label">{label}</dt>
-                    <dd>{value}</dd>
+                    <dd>{index === 1 ? <StoryText value={value} /> : value}</dd>
                   </div>
                 ))}
               </dl>

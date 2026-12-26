@@ -60,7 +60,7 @@ export function WizardStepFrame({
       autosaveState={autosaveState}
       form={
         <div className="space-y-6">
-          <fieldset disabled={isPending} className="min-w-0">{form}</fieldset>
+          <fieldset inert={isPending} disabled={isPending} className="min-w-0">{form}</fieldset>
           {error ? (
             <p role="alert" className="text-sm text-accent-crimson-bright">
               {error}

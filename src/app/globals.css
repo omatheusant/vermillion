@@ -275,7 +275,7 @@
   box-shadow: 0 6px 20px -4px color-mix(in oklab, var(--accent-crimson-bright) 70%, transparent);
 }
 
-.drop-cap-lore::first-letter {
+.drop-cap-lore::first-letter, .story-initial > p:first-child::first-letter {
   float: left;
   margin: 0.02em 0.5rem 0 0;
   padding: 0.1em 0.4em;
@@ -675,3 +675,26 @@ h3 {
 .animated-cursor:has(.writing-dialog:modal) .vermillion-cursor { visibility: hidden; }
 .animated-cursor .writing-dialog:modal { cursor: auto !important; }
 .animated-cursor .writing-dialog:modal button { cursor: pointer !important; }
+
+.story-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.story-prose p:empty::after { content: "\00a0"; }
+.story-prose :is(ul,ol) { padding-inline-start: 1.6em; }
+.story-prose ul { list-style: disc; }
+.story-prose ol { list-style: decimal; }
+.story-prose blockquote { border-inline-start: 2px solid var(--color-ornament-gold); padding-inline-start: 1em; margin-block: .5em; }
+.story-prose strong { font-weight: 700; }
+.story-prose em { font-style: italic; }
+.story-box { border: 1px solid var(--color-border); border-radius: .3rem; background: var(--color-background); overflow: hidden; }
+.story-box:focus-within { border-color: var(--color-ink-muted); }
+.story-tools { display:flex; flex-wrap:wrap; padding:.25rem; border-bottom:1px solid var(--color-border); background:rgb(255 255 255 / .035); }
+.story-tools button { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:.25rem; }
+.story-tools button:disabled { opacity:.35; }
+.story-tools button:enabled:hover { background:rgb(255 255 255 / .08); }
+.story-tools button[aria-pressed=true] { background:#652034; color:#fff; }
+.story-tools button:nth-child(5),.story-tools button:nth-child(9) { margin-inline-start:.5rem; }
+.story-scroll { position:relative; max-height:55dvh; overflow:auto; }
+.story-scroll .story-prose { min-height:9rem; padding:.75rem 1rem; font-size:1rem; line-height:1.75; outline:none; }
+.writing-dialog .story-box { display:flex; flex-direction:column; flex:1; min-height:0; }
+.writing-dialog .story-scroll { flex:1; max-height:none; }
+.writing-dialog .story-scroll > div,.writing-dialog .story-prose { min-height:100%; height:100%; }
+.writing-dialog .story-prose { font-size:1.125rem; line-height:2; }

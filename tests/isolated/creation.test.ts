@@ -20,7 +20,7 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on tables to authenticated,anon;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) {
-    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|2026122200000[34]|20261224000004)/.test(file)) continue;
+    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|2026122200000[34]|2026122400000[45])/.test(file)) continue;
     if (file.startsWith("20261220000001")) await db.exec(`
       create schema vm_private;
       create schema storage;
@@ -268,6 +268,10 @@ it("devolver uma ficha abre a edição só por decisão administrativa e bloque�
   await login(2);
   await sql(`select request_character_changes('${id}','Nascimento')`);
   await login(1);
+  for (const generation of [0, 13, 16]) {
+    await expect(sql(`select save_sheet_story('${id}',(select version from characters),${generation}::smallint)`))
+      .rejects.toThrow(/character_details_generation_check/);
+  }
   await sql(`select save_sheet_story('${id}',(select version from characters),12::smallint,'Melancólica','Marca')`);
   await login(2);
   await sql(`select set_sheet_editing('${id}',(select version from characters),false,'')`);
