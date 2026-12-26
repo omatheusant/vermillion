@@ -102,8 +102,8 @@
 }
 .altar-profile:not([hidden]) {
   display: grid;
-  grid-template-columns: 1fr clamp(16rem, 39vh, 33%) 1fr;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) clamp(16rem, 39vh, 33%) minmax(0, 1fr);
+  align-items: start;
   gap: clamp(1.25rem, 3.5vw, 3.75rem);
   padding: clamp(1.8rem, 4vh, 3rem) 0;
 }
@@ -285,6 +285,25 @@
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
+.altar-profile dl > .sheet-long,
+.altar-profile .sheet-chronicle > div {
+  display: block;
+  text-align: left;
+  overflow-wrap: break-word;
+  padding-block: .65rem;
+}
+.altar-profile :is(.sheet-long, .sheet-chronicle > div) dd {
+  text-align: left;
+  margin-top: .35rem;
+}
+.character-altar [data-sheet-tab="vantagens"] [data-slot="card-content"] {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.character-altar [data-sheet-tab="vantagens"] [role="img"] {
+  flex-shrink: 0;
+}
 .altar-actions {
   margin-top: 1.25rem;
 }
@@ -314,7 +333,7 @@
   }
   .altar-profile:not([hidden]) {
     gap: 1.35rem;
-    grid-template-columns: 1fr 31% 1fr;
+    grid-template-columns: minmax(0, 1fr) 31% minmax(0, 1fr);
   }
   .altar-profile [data-slot="card"] {
     --card-spacing: 0.9rem;
@@ -430,7 +449,7 @@
   color: var(--silver);
   stroke-width: 1.5;
 }
-.character-altar [data-sheet-tab] :is(dl > div, ul.divide-y > li) {
+.character-altar [data-sheet-tab]:not([data-sheet-tab="vantagens"]) :is(dl > div, ul.divide-y > li) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

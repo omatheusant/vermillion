@@ -13,7 +13,7 @@ const LINEAGE_LABEL: Record<CharacterSummary["lineage"], string> = {
 
 export function CharacterCard({ character }: { character: CharacterSummary }) {
   const lineageLabel =
-    character.lineage === "clan" ? character.clanName : LINEAGE_LABEL[character.lineage];
+    character.clanName ?? LINEAGE_LABEL[character.lineage];
 
   const href = characterHref(character);
 

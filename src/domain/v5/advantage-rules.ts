@@ -11,7 +11,13 @@ export type AdvantageContext = {
   bonus: { merits: Record<string, number>; flaws: Record<string, number> };
 };
 
-export const caitiffBane = "Sem Perdição de clã. Caitiff começa com Suspeito (1 ponto fora do orçamento) e não pode adquirir Status na criação. Em testes sociais contra Membros que conhecem sua linhagem, o narrador pode descontar 1 ou 2 dados, mesmo que o personagem conquiste Status depois. Elevar uma Disciplina custa 6 × o novo nível em XP.";
+export const caitiffCurse = "Sem Perdição de clã.";
+export const caitiffRules = [
+  "Caitiff começa com Suspeito (1 ponto fora do orçamento) e não pode adquirir Status na criação.",
+  "Em testes sociais contra Membros que conhecem sua linhagem, o narrador pode descontar 1 ou 2 dados, mesmo que o personagem conquiste Status depois.",
+  "Elevar uma Disciplina custa 6 × o novo nível em XP.",
+];
+export const caitiffBane = [caitiffCurse, ...caitiffRules].join(" ");
 
 export function reservedForCaitiff(label: string) {
   return /^(status|suspeito)(?:$|[^a-z0-9])/.test(normalize(label));
@@ -40,7 +46,7 @@ type TraitRow = {
 
 // A soma é só para exibição. Nunca devolva pontos do predador ao orçamento editável.
 export function displayedTraits(rows: TraitRow[], bonus: Record<string, number>, hasChoices = true) {
-  const result: (TraitRow & { predatorDots: number })[] = [];
+  const result: (TraitRow & { predatorDots: number; xpDots: number })[] = [];
   function add(row: TraitRow, predatorDots: number) {
     const name = advantageName(row.custom_label ?? "");
     const match = (predatorDots || advantageEntry(name)) && !repeatable(name) && result.find(other =>
@@ -48,8 +54,9 @@ export function displayedTraits(rows: TraitRow[], bonus: Record<string, number>,
     if (match) {
       match.dots += row.dots;
       match.predatorDots += predatorDots;
+      if (row.source === "xp") match.xpDots += row.dots;
     } else {
-      result.push({ ...row, predatorDots });
+      result.push({ ...row, predatorDots, xpDots: row.source === "xp" ? row.dots : 0 });
     }
   }
   for (const row of rows) {

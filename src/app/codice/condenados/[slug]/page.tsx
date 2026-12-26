@@ -9,7 +9,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { GothicShell } from "@/components/vermillion/gothic-shell";
 import { OrnateFrame } from "@/components/vermillion/ornate-frame";
-import { LINEAGE_LABELS, DISCIPLINE_LABELS } from "@/lib/v5-labels";
+import { SECT_LABELS, LINEAGE_LABELS, DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { getPublicCharacterBySlug } from "@/lib/public-gallery";
 
 import "./profile.css";
@@ -83,7 +83,7 @@ export default async function PersonagemPublicoPage({ params }: { params: Promis
 
           <div className="public-details">
             <header>
-              {lineageLabel && <p className="public-label">{lineageLabel}</p>}
+              {lineageLabel && <p className="public-label">{lineageLabel}{character.sect && " | " + SECT_LABELS[character.sect]}</p>}
               <h1>{character.name}</h1>
               {owner?.username && (
                 <Link href={`/u/${owner.username}`} className="public-author">por @{owner.username}</Link>

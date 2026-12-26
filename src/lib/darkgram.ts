@@ -81,6 +81,7 @@ async function hydrateProfiles(supabase: Supabase, rows: ProfileRow[]): Promise<
 
   const clanName = new Map(clans.map((c) => [c.id, c.name]));
   clanName.set("caitiff", "Caitiff");
+  clanName.set("thin_blood", "Sangue-Ralo");
   const metaById = new Map(meta.map((m) => [m.profile_id, m]));
   const covers = new Map(locations.map((l) => [l.id, l.cover_path]));
   const npcById = new Map(npcs.map((n) => [n.id, n]));

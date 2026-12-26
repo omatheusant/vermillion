@@ -90,7 +90,9 @@ export function WizardStepStory({
   initialVersion,
   initial,
   initialPortraitUrl,
+  concealed,
 }: {
+  concealed: boolean;
   characterId: string;
   initialVersion: number;
   initial: StoryInitial;
@@ -122,7 +124,7 @@ export function WizardStepStory({
 
           <div>
             <h2 className="font-badge text-xs uppercase tracking-[0.1em] text-ink-muted">Perfil público</h2>
-            <p className="mt-2 text-sm text-ink-muted">Depois da publicação, outros jogadores poderão ler estes textos.</p>
+            <p className="mt-2 text-sm text-ink-muted">{concealed ? "Enquanto você declarar outro clã, os textos pessoais ficam restritos a você e à narração. O retrato continua público após a publicação." : "Depois da publicação, outros jogadores poderão ler estes textos."}</p>
             <div className="mt-3">
               <CharacterPortraitUploader
                 characterId={characterId}
@@ -135,11 +137,11 @@ export function WizardStepStory({
               {write("appearance")}
               {write("personality")}
               {write("publicStory")}
-              <details className="space-y-2 text-sm">
+              {!concealed && <details className="space-y-2 text-sm">
                 <summary className="cursor-pointer">Ver como outro jogador</summary>
                 {[["Aparência", values.appearance], ["Personalidade",values.personality], ["História pública",values.publicStory]].map(([name,text]) =>
                   text.trim() && <p key={name} className="whitespace-pre-wrap break-words"><strong>{name}</strong> · {text}</p>)}
-              </details>
+              </details>}
             </div>
           </div>
 

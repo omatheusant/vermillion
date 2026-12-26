@@ -7,7 +7,7 @@ import { bookReference, powers as catalog, ceremonies, rituals } from "@/domain/
 import { AdvantageReference } from "./advantage-reference";
 import { advantageName } from "@/domain/v5/advantages-guide";
 import { calculateXpCost } from "@/domain/v5/calculate-xp-cost";
-import { caitiffBane, displayedTraits } from "@/domain/v5/advantage-rules";
+import { caitiffCurse, caitiffRules, displayedTraits } from "@/domain/v5/advantage-rules";
 import { GuideReference, guideEntry } from "./guide-reference";
 import type { DisciplineId } from "@/domain/v5/types";
 import type { ReactNode } from "react";
@@ -42,7 +42,7 @@ export interface CharacterSheetData {
   bane?: string | null;
   referenceDate?: string;
   courtScore?: number | null;
-  details: Tables<"character_details"> | null;
+  details: (Tables<"character_details"> & { declared_clan?: { name: string } | null }) | null;
   attributes: Pick<Tables<"character_attributes">, "attribute_id" | "value">[];
   skills: Pick<Tables<"character_skills">, "skill_id" | "value">[];
   specializations: Pick<Tables<"character_specializations">, "id" | "skill_id" | "label" | "is_free" | "origin">[];
@@ -50,7 +50,7 @@ export interface CharacterSheetData {
   merits: (Pick<Tables<"character_advantages">, "id" | "kind" | "custom_label" | "dots" | "source"> & {original_label?:string|null})[];
   flaws: (Pick<Tables<"character_flaws">, "id" | "custom_label" | "dots" | "source"> & {original_label?:string|null})[];
   convictions: Pick<Tables<"character_convictions">, "id" | "label">[];
-  touchstones: Pick<Tables<"character_touchstones">, "id" | "conviction_id" | "name" | "bond" | "meaning" | "is_private">[];
+  touchstones: Pick<Tables<"character_touchstones">, "id" | "conviction_id" | "name" | "bond" | "meaning" | "is_private" | "status">[];
   tracks: Tables<"character_tracks"> | null;
   powers?: SheetPower[] | null;
   xpEntries?: XpLedgerEntry[];
@@ -126,12 +126,14 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
   const skillById = Object.fromEntries(skills.map((s) => [s.skill_id, s.value])) as Record<string, number>;
   const granted = bonus.specialty && !skillById[bonus.specialty.skillId] ? bonus.specialty.skillId : null;
   if (granted) skillById[granted] = 1;
-  const lineageLabel = character.lineage === "clan" ? (clanName ?? character.clan_id ?? "—") : LINEAGE_LABELS[character.lineage];
+  const trueLineage = character.lineage === "clan" ? (clanName ?? character.clan_id ?? "—") : LINEAGE_LABELS[character.lineage];
+  const concealed = character.lineage !== "clan" && !!details?.public_clan_id;
+  const lineageLabel = concealed ? details.declared_clan?.name ?? details.public_clan_id : trueLineage;
 
   const historyFields = [
-    { label: "Aparência", value: details?.appearance, isPrivate: false, dropCap: false },
-    { label: "Personalidade", value: details?.personality, isPrivate: false, dropCap: false },
-    { label: "História pública", value: details?.public_story, isPrivate: false, dropCap: false },
+    { label: "Aparência", value: details?.appearance, isPrivate: concealed, dropCap: false },
+    { label: "Personalidade", value: details?.personality, isPrivate: concealed, dropCap: false },
+    { label: "História pública", value: details?.public_story, isPrivate: concealed, dropCap: false },
     { label: "História humana", value: details?.human_history, isPrivate: true, dropCap: true },
     { label: "Relato do Abraço", value: details?.embrace_account, isPrivate: true, dropCap: false },
     { label: "Vida após o Abraço", value: details?.after_embrace, isPrivate: true, dropCap: false },
@@ -142,7 +144,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
   ].filter((f) => f.value);
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       {altar ? (
         <header className="altar-inscription">
           <h1>{character.name || "Personagem sem nome"}</h1>
@@ -192,6 +194,9 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         </header>
       )}
 
+      <p className="text-sm text-ink-muted">{concealed
+        ? "Na publicação, aparecem somente nome, retrato, clã declarado, seita e idade aparente. Os textos pessoais ficam privados."
+        : "Na publicação, aparecem o cabeçalho, os dados de Identidade e os textos públicos de História. As demais informações são privadas."}</p>
       <Tabs defaultValue="perfil">
         <div className="-mx-1 overflow-x-auto border-b border-border/70 px-1 [scrollbar-width:none]">
           <TabsList variant="line" className="h-auto w-max gap-1 p-0">
@@ -231,7 +236,7 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               <CourtStatus key={`${character.id}:${data.courtScore}`} pc={character.id} score={data.courtScore ?? null} />
             </div>
           )}
-          <SheetCard title="Identidade" framed={altar}>
+          <SheetCard title="Identidade" framed={altar} isPrivate={concealed}>
             <dl className="altar-identity divide-y divide-border/40">
               <Row label="Crônica" value={data.chronicleName} />
               <Row label="Nome social" value={details?.social_name} />
@@ -243,8 +248,37 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               {character.sect ? <Row label="Seita" value={SECT_LABELS[character.sect]} /> : null}
             </dl>
           </SheetCard>
+          <SheetCard title="Segredos" framed={altar} isPrivate>
+            <dl className="divide-y divide-border/40">
+              <Row label="Linhagem verdadeira" value={trueLineage} />
+              <Row label="Clã declarado" value={lineageLabel} />
+              {concealed && <Row label="Identidade verdadeira" value="Oculta" />}
+              <Row label="Nome real" value={details?.real_name} />
+              <Row label="Idade real" value={realAgeLabel(details?.birth_date, data.referenceDate, details?.real_age)} />
+              <Row label="Geração" value={details?.generation ? details.generation + "ª" : null} />
+              <Row label="Traços distintivos" value={details?.distinguishing_features} />
+              <Row label="Senhor(a)" value={details?.sire_name} />
+              <Row label="Nascimento" value={details?.birth_date} />
+              <Row label="Data do Abraço" value={details?.embrace_date} />
+              <Row label="Idade ao ser Abraçado" value={age == null ? "Desconhecida" : age + " anos"} />
+            </dl>
+          </SheetCard>
+          <SheetCard title="Crônica e linhagem" framed={altar} isPrivate wide>
+            <dl className="sheet-chronicle grid gap-5 md:grid-cols-2">
+              <Row label="Princípios da crônica" value={data.tenets || "A definir pelo Conselho"} />
+              <Row label="Perdição" value={character.lineage === "caitiff" ? caitiffCurse : data.bane || (character.lineage === "clan" ? "Não informada" : "Sem clã")} />
+              {character.lineage === "caitiff" && (
+                <div className="col-span-full border-t border-border/40 pt-4">
+                  <dt className="text-sm text-ink-muted">Regras de linhagem</dt>
+                  <dd><ul className="list-disc space-y-1 pl-5">
+                    {caitiffRules.map(rule => <li key={rule}>{rule}</li>)}
+                  </ul></dd>
+                </div>
+              )}
+            </dl>
+          </SheetCard>
           {altar && !!data.npcLinks?.length && (
-            <SheetCard title="Vínculos com NPCs" framed isPrivate>
+            <SheetCard title="Vínculos com NPCs" framed isPrivate wide>
               <ul className="divide-y divide-border/40">
                 {data.npcLinks.map(({ id, name, path, score }) => (
                   <li key={id} className="flex items-center gap-3 py-2">
@@ -259,24 +293,6 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               </ul>
             </SheetCard>
           )}
-          <SheetCard title="Segredos" framed={altar} isPrivate>
-            <dl className="divide-y divide-border/40">
-              <Row label="Nome real" value={details?.real_name} />
-              <Row label="Idade real" value={realAgeLabel(details?.birth_date, data.referenceDate, details?.real_age)} />
-              <Row label="Geração" value={details?.generation ? details.generation + "ª" : null} />
-              <Row label="Traços distintivos" value={details?.distinguishing_features} />
-              <Row label="Senhor(a)" value={details?.sire_name} />
-              <Row label="Nascimento" value={details?.birth_date} />
-              <Row label="Data do Abraço" value={details?.embrace_date} />
-              <Row label="Idade ao ser Abraçado" value={age == null ? "Desconhecida" : age + " anos"} />
-            </dl>
-          </SheetCard>
-          <SheetCard title="Crônica e linhagem" framed={altar} isPrivate>
-            <dl className="divide-y divide-border/40">
-              <Row label="Princípios da crônica" value={data.tenets || "A definir pelo Conselho"} />
-              <Row label="Perdição" value={character.lineage === "caitiff" ? caitiffBane : data.bane || (character.lineage === "clan" ? "Não informada" : "Sem clã")} />
-            </dl>
-          </SheetCard>
           {details?.creation_review && <p>Ficha legada · confira a origem dos totais com a narração.</p>}
           {choices.hunt.type && <SheetCard title="Método de caça" framed={altar} isPrivate>
             <p>{method?.name ?? "Recém-Abraçado sem método"}</p>
@@ -356,37 +372,33 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
         {/* Vantagens e defeitos */}
         <TabsContent value="vantagens" data-sheet-tab="vantagens" className="mt-6 grid gap-6 md:grid-cols-2">
           {[
-            { title: "Vantagens", rows: merits, traits: meritRows, budget: data.budget?.merits },
-            { title: "Defeitos", rows: flaws, traits: flawRows, budget: data.budget?.flaws },
-          ].map(({title, rows, traits, budget}) => (
-            <SheetCard key={title} title={title + " · distribuição"} framed={altar}>
-              <p>
+            { title: "Vantagens", icon: ShieldCheck, rows: merits, budget: data.budget?.merits, traits: meritRows, empty: "Nenhuma vantagem.", lineageFlaw: false },
+            { title: "Defeitos", icon: ShieldAlert, rows: flaws, budget: data.budget?.flaws, traits: flawRows, empty: "Nenhum defeito.",
+              lineageFlaw: character.lineage === "caitiff" && !flawRows.some(f => f.custom_label === "Suspeito") },
+          ].map(({title, icon, rows, budget, traits, empty, lineageFlaw}) => (
+            <SheetCard key={title} framed={altar} icon={icon} title={title} summary={
+              <p className="text-sm text-ink-muted">
                 Base {rows.filter(r => r.source === "base_budget").reduce((sum,r) => sum+r.dots,0)}{budget != null && "/" + budget}
                 {" · "}Predador +{traits.reduce((sum,r) => sum+r.predatorDots,0)}
                 {" · "}XP +{rows.filter(r => r.source === "xp").reduce((sum,r) => sum+r.dots,0)}
               </p>
-            </SheetCard>
-          ))}
-          {[
-            { title: "Vantagens", icon: ShieldCheck, traits: meritRows, empty: "Nenhuma vantagem.", lineageFlaw: false },
-            { title: "Defeitos", icon: ShieldAlert, traits: flawRows, empty: "Nenhum defeito.",
-              lineageFlaw: character.lineage === "caitiff" && !flawRows.some(f => f.custom_label === "Suspeito") },
-          ].map(({title, icon, traits, empty, lineageFlaw}) => (
-            <SheetCard key={title} framed={altar} icon={icon} title={title}>
+            }>
               {lineageFlaw && (
-                <div className="py-2.5 text-sm">
-                  Suspeito (●) · {details?.suspect_sect || "Seita não informada"} · 1 ponto de linhagem, fora do orçamento
+                <div className="border-b border-border/40 py-2.5 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><strong>Suspeito</strong><DotRating value={1} max={5} /></div>
+                  <p>{details?.suspect_sect || "Seita não informada"} · 1 ponto de linhagem, fora do orçamento</p>
                   <AdvantageReference name="Suspeito" />
                 </div>
               )}
               {!traits.length && !lineageFlaw && <p className="text-sm text-ink-muted">{empty}</p>}
-              <ul className="divide-y divide-border/40">
+              <ul className="divide-y divide-border/40 text-left [overflow-wrap:break-word]">
                 {traits.map(row => (
                   <li key={row.id} className="py-2.5 text-sm">
-                    <div className="flex items-center justify-between gap-3">
-                      <span>{advantageName(row.custom_label ?? "Personalizado")}{row.original_label && row.original_label !== row.custom_label && " · " + row.original_label}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <strong className="min-w-0 flex-[1_1_12rem]">{advantageName(row.custom_label ?? "Personalizado")}{row.original_label && row.original_label !== row.custom_label && " · " + row.original_label}</strong>
                       <DotRating value={row.dots} max={Math.max(5, row.dots)} />
                     </div>
+                    {row.xpDots > 0 && <p className="text-ink-muted">XP +{row.xpDots}</p>}
                     {row.predatorDots > 0 && (
                       <p className="text-ink-muted">
                         Inclui +{row.predatorDots} do predador
@@ -446,27 +458,20 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
               </div>
             </>
           ) : null}
-          <SheetCard framed={altar} icon={Fingerprint} title="Convicções e Pilares">
+          <SheetCard framed={altar} icon={Fingerprint} title="Convicções e Pilares" isPrivate>
             {convictions.length === 0 ? (
               <p className="text-sm text-ink-muted">Nenhuma convicção registrada.</p>
             ) : (
               <ul className="space-y-4">
-                {convictions.map((c) => {
-                  const touchstone = touchstones.find((t) => t.conviction_id === c.id);
-                  return (
-                    <li key={c.id} className="border-l border-ornament-gold/40 pl-4">
-                      <p className="font-display text-xl text-foreground">{c.label}</p>
-                      {touchstone ? (
-                        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                          Pilar: {touchstone.name}
-                          {touchstone.is_private ? <PrivateBadge /> : null}
-                        </p>
-                      ) : null}
-                    </li>
-                  );
-                })}
+                {convictions.map(c => (
+                  <li key={c.id} className="border-l border-ornament-gold/40 pl-4">
+                    <p className="font-display text-xl text-foreground">{c.label}</p>
+                    {touchstones.filter(t => t.conviction_id === c.id).map(t => <Pillar key={t.id} item={t} />)}
+                  </li>
+                ))}
               </ul>
             )}
+            {touchstones.filter(t => !convictions.some(c => c.id === t.conviction_id)).map(t => <Pillar key={t.id} item={t} />)}
           </SheetCard>
         </TabsContent>
 
@@ -506,6 +511,17 @@ export function CharacterSheet({ data, altar = false }: { data: CharacterSheetDa
           </SheetCard>
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+function Pillar({ item }: { item: CharacterSheetData["touchstones"][number] }) {
+  return (
+    <div className="mt-2 space-y-1 whitespace-pre-wrap break-words text-sm text-ink-muted">
+      <p>Pilar · {item.name} {item.is_private && <PrivateBadge />}</p>
+      {item.bond && <p>Vínculo · {item.bond}</p>}
+      {item.meaning && <p>Significado · {item.meaning}</p>}
+      {item.status && <p>Situação · {item.status}</p>}
     </div>
   );
 }
@@ -584,7 +600,11 @@ function SheetCard({
   children,
   isPrivate,
   action,
+  wide,
+  summary,
 }: {
+  wide?: boolean;
+  summary?: ReactNode;
   title: string;
   children: ReactNode;
   icon?: typeof UserRound;
@@ -593,14 +613,15 @@ function SheetCard({
   action?: ReactNode;
 }) {
   return (
-    <Card className={framed ? "silver-frame" : undefined}>
-      <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle className="flex items-center gap-2.5 text-xl font-normal">
+    <Card className={["min-w-0", framed && "silver-frame", wide && "col-span-full"].filter(Boolean).join(" ")}>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+        <CardTitle className="flex flex-wrap items-center gap-2.5 text-xl font-normal">
           {framed && Icon && <Icon size={17} aria-hidden />}
           {title}
           {isPrivate ? <PrivateBadge /> : null}
         </CardTitle>
         {action}
+        {summary}
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
@@ -608,8 +629,9 @@ function SheetCard({
 }
 
 function Row({ label, value }: { label: string; value?: string | null }) {
+  const stack = (value?.length ?? 0) > 18 || ["Nacionalidade", "Ocupação mortal", "Traços distintivos", "Ambição", "Desejo", "Senhor(a)", "Nome real", "Princípios da crônica", "Perdição"].includes(label);
   return (
-    <div className="grid gap-1 py-3 sm:grid-cols-[150px_1fr] sm:gap-6">
+    <div className={stack ? "sheet-long grid gap-1 py-3 text-left" : "grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-3"}>
       <dt className="text-sm text-ink-muted">{label}</dt>
       <dd className={value ? "min-w-0 whitespace-pre-wrap break-words text-foreground" : "text-ink-muted/70"}>{value || "—"}</dd>
     </div>

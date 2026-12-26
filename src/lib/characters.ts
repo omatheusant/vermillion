@@ -44,7 +44,7 @@ export async function listMyCharacters(): Promise<CharacterSummary[]> {
   const { data, error } = await supabase
     .from("characters")
     .select(
-      "id, name, lineage, status, creation_step, clan:reference_clans(name), details:character_details(concept, apparent_age)",
+      "id, name, lineage, status, creation_step, clan:reference_clans(name), details:character_details(concept, apparent_age, declared_clan:reference_clans!character_details_public_clan_id_fkey(name))",
     )
     .eq("owner_id", user.id)
     .neq("status", "archived")
@@ -62,7 +62,7 @@ export async function listMyCharacters(): Promise<CharacterSummary[]> {
   return (data ?? []).map((row) => ({
     id: row.id,
     name: row.name,
-    clanName: row.clan?.name ?? null,
+    clanName: row.clan?.name ?? row.details?.declared_clan?.name ?? null,
     lineage: row.lineage as CharacterLineage,
     apparentAge: row.details?.apparent_age ?? null,
     concept: row.details?.concept ?? "",

@@ -87,7 +87,7 @@ export async function saveLineageStepAction(
   if (dates.error) return { error: dates.error };
   const clans = new Set((await getClanCatalog(supabase)).map(c => c.id));
   if (input.clanId && !clans.has(input.clanId)) return { error: "Clã inválido." };
-  if (input.publicClanId && (input.lineage !== "caitiff" || !clans.has(input.publicClanId)))
+  if (input.publicClanId && (input.lineage === "clan" || !clans.has(input.publicClanId)))
     return { error: "Clã público inválido." };
   const { data, error } = await supabase.rpc("save_character_lineage", {
     p_character_id: characterId,

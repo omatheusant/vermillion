@@ -15,12 +15,12 @@ beforeAll(async () => {
     create role authenticated; create role anon; create role service_role;
     create schema auth;
     create table auth.users(id uuid primary key, raw_user_meta_data jsonb);
-    create function auth.uid() returns uuid language sql stable as $$ select current_setting('request.viewer',true)::uuid $$;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.viewer',true),'')::uuid $$;
     grant usage on schema auth to authenticated,anon;
     alter default privileges in schema public grant all on tables to authenticated,anon;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) {
-    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|2026122200000[34])/.test(file)) continue;
+    if (!/^(2026111612000[1-8]|202611161[34]|2026111710000[12]|20261119100001|20261122110001|20261216000004|20261219000001|20261220000001|2026122200000[34]|20261224000004)/.test(file)) continue;
     if (file.startsWith("20261220000001")) await db.exec(`
       create schema vm_private;
       create schema storage;
@@ -51,30 +51,47 @@ beforeAll(async () => {
 });
 afterAll(() => db.close());
 
-it("Caitiff mantém a linhagem privada e escolhe como aparece na galeria e no Darkgram", async () => {
-  for (const mask of [null, "brujah"]) {
+it.each(["caitiff","thin_blood"])("%s mantém a linhagem privada na galeria e no Darkgram", async (lineage) => {
+  for (const mask of [null, "brujah", "toreador"]) {
     await db.exec("begin");
     try {
       await login(1);
-      await db.query(`select save_character_lineage($1,1,'caitiff',p_public_clan_id=>$2,p_suspect_sect=>' Camarilla ')`, [id, mask]);
-      expect(await sql("select suspect_sect from character_details")).toEqual([{suspect_sect:"Camarilla"}]);
-      expect(await sql("select lineage, clan_id from characters")).toEqual([{lineage:"caitiff", clan_id:null}]);
+      await db.query(`select save_character_lineage($1,1,$3,p_sect=>'camarilla',p_public_clan_id=>$2,p_suspect_sect=>' Camarilla ')`, [id, mask, lineage]);
+      expect(await sql("select suspect_sect from character_details")).toEqual([{suspect_sect:lineage === "caitiff" ? "Camarilla" : null}]);
+      expect(await sql("select lineage, clan_id from characters")).toEqual([{lineage, clan_id:null}]);
       await db.exec(`reset role; set vermillion.via_rpc='on';
-        update characters set status='published', visibility='public';
+        update character_details set ambition='SEGREDO', public_story='SEGREDO', concept='SEGREDO', real_name='PRIVADO';
+        update characters set name='Vito Sinclair', status='published', visibility='public';
         insert into media_assets(owner_id,character_id,storage_path,mime_type,kind)
           select owner_id,id,'avatar.png','image/png','portrait' from characters;
         insert into storage.objects values ('media','avatar.png');
         insert into social_profiles select id,id,chronicle_id from characters;`);
+      for (const role of ["owner","storyteller","admin"]) {
+        if (role === "admin") await db.exec(`reset role; update chronicle_memberships set role='admin' where user_id='${person(2)}'`);
+        await login(role === "owner" ? 1 : 2);
+        expect(await sql("select lineage,clan_id,public_clan_id,ambition,real_name from characters join character_details on character_id=characters.id"))
+          .toEqual([{lineage,clan_id:null,public_clan_id:mask,ambition:"SEGREDO",real_name:"PRIVADO"}]);
+      }
+      await db.exec("reset role; set request.viewer=''; set role anon");
+      expect(await sql("select * from characters")).toEqual([]);
+      expect(await sql("select * from character_details")).toEqual([]);
+      if (mask) expect(JSON.stringify(await sql("select * from public_characters"))).not.toContain("SEGREDO");
+      await login(4);
+      expect(await sql("select * from character_details")).toEqual([]);
       await login(3);
+      const visible = await sql("select * from public_characters");
+      expect(visible).toMatchObject([{name:"Vito Sinclair",sect:"camarilla",ambition:mask ? null : "SEGREDO"}]);
+      expect(JSON.stringify(visible)).not.toContain("PRIVADO");
+      if (mask) expect(JSON.stringify(visible)).not.toContain("SEGREDO");
       expect(await sql("select * from characters")).toEqual([]);
       expect(await sql("select suspect_sect from character_details")).toEqual([]);
       expect((await sql("select * from public_characters"))[0]).not.toHaveProperty("suspect_sect");
       expect(await sql("select name from storage.objects")).toEqual([{name:"avatar.png"}]);
       expect(await sql("select lineage,clan_id from public_characters")).toEqual([
-        {lineage: mask ? "clan" : "caitiff", clan_id: mask}
+        {lineage: mask ? "clan" : lineage, clan_id: mask}
       ]);
       expect(await sql(`select clan_id from darkgram_profile_meta(array['${id}']::uuid[])`))
-        .toEqual([{clan_id:mask ?? "caitiff"}]);
+        .toEqual([{clan_id:mask ?? lineage}]);
     } finally {
       await db.exec("rollback");
     }

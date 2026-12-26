@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ClanSelector, type ClanOption, type LineageChoice } from "@/components/vermillion/clan-selector";
 import { calendar, realAgeLabel } from "@/domain/v5/creation";
-import { DISCIPLINE_LABELS } from "@/lib/v5-labels";
+import { LINEAGE_LABELS, DISCIPLINE_LABELS } from "@/lib/v5-labels";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { WizardStepFrame } from "@/components/vermillion/wizard-step-frame";
 import { saveLineageStepAction, type Sect } from "@/lib/wizard-actions";
@@ -42,6 +42,8 @@ export function WizardStepLineage({
 }) {
   const [version, setVersion] = useState(initialVersion);
   const [lineage, setLineage] = useState(initial.lineage);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const special = lineage?.lineage === "caitiff" || lineage?.lineage === "thin_blood";
   const [publicClanId, setPublicClanId] = useState(initial.publicClanId);
   const [suspectSect, setSuspectSect] = useState(initial.suspectSect);
   const [birth, setBirth] = useState(initial.birth);
@@ -59,6 +61,8 @@ export function WizardStepLineage({
       "Confira poderes, predador e restrições da nova linhagem na etapa 5. Textos e XP são preservados.",
       "Confirmar troca?",
     ].filter(Boolean).join(" "))) return;
+    setAcknowledged(false);
+    setPublicClanId(null);
     setLineage(choice);
   }
 
@@ -76,24 +80,53 @@ export function WizardStepLineage({
           </div>
 
           <ClanSelector clans={clans} specialPortraits={specialPortraits} value={lineage} onChange={handleLineageChange} />
+          {special && (
+            <section key={lineage.lineage} className={`space-y-3 rounded-lg border p-5 text-sm leading-relaxed motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300 ${lineage.lineage === "caitiff" ? "border-amber-700/60 bg-amber-950/20" : "border-accent-crimson bg-accent-crimson/10"}`}>
+              {lineage.lineage === "caitiff" ? (
+                <>
+                  <p className="text-amber-300">Caitiff · Dificuldade alta</p>
+                  <h2 className="font-display text-xl">Uma eternidade sem linhagem</h2>
+                  <p>Na sociedade vampírica, o sangue carrega prestígio, proteção e pertencimento. Como Caitiff, seu personagem não possui uma linhagem reconhecida e poderá enfrentar preconceito, desconfiança, exclusão política e dificuldades para conquistar o respeito da Corte.</p>
+                  <p>Sua condição também possui particularidades mecânicas, incluindo o Defeito Suspeito, restrições à aquisição de Status positivo durante a criação e custos próprios de evolução de Disciplinas.</p>
+                  <p>Ocultar sua condição pode facilitar sua integração, mas a descoberta desse segredo poderá trazer consequências narrativas.</p>
+                  <p>Recomendado para jogadores confortáveis com intrigas políticas, conflitos sociais e desafios narrativos adicionais.</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-accent-crimson-bright">Sangue-Ralo · Dificuldade muito alta</p>
+                  <h2 className="font-display text-xl">Entre a humanidade e a condenação</h2>
+                  <p>Nem plenamente mortal, nem reconhecido como igual pelos demais vampiros, um Sangue-Ralo ocupa uma posição especialmente vulnerável na sociedade dos Membros. Sua existência poderá ser marcada por discriminação, exploração, perseguição e dificuldades de acesso à proteção e aos privilégios da Camarilla.</p>
+                  <p>Suas capacidades sobrenaturais seguem regras próprias, incluindo particularidades relacionadas às Disciplinas, à Alquimia de Sangue-Ralo, às vantagens, aos defeitos e à sua natureza vampírica.</p>
+                  <p>Ocultar sua verdadeira natureza é possível, mas sustentar essa identidade poderá representar um desafio constante.</p>
+                  <p>Recomendado para jogadores preparados para uma experiência de sobrevivência, vulnerabilidade e elevada complexidade narrativa.</p>
+                </>
+              )}
+              <p className="text-ink-muted">Orientação da Vermillion. A dificuldade não é uma classificação oficial do V5.</p>
+              <label className="flex items-start gap-3">
+                <input type="checkbox" required checked={acknowledged} className="mt-1 size-4 shrink-0 accent-accent-crimson"
+                  onChange={event => setAcknowledged(event.target.checked)} />
+                Estou ciente das dificuldades mecânicas, sociais e narrativas associadas à linhagem escolhida.
+              </label>
+            </section>
+          )}
           {lineage?.lineage === "caitiff" && (
             <FormField label="Suspeito · Em qual seita você é suspeito?" htmlFor="suspectSect">
               <input id="suspectSect" className={fieldInputClassName} required maxLength={200}
                 value={suspectSect} onChange={event => setSuspectSect(event.target.value)} />
             </FormField>
           )}
-          {lineage?.lineage === "caitiff" && (
+          {special && (
             <FormField label="Clã exibido em público" htmlFor="publicClan">
               <select id="publicClan" className={fieldInputClassName} value={publicClanId ?? ""}
                 onChange={event => setPublicClanId(event.target.value || null)} aria-describedby="publicClanHint">
-                <option value="">Caitiff</option>
+                <option value="">{LINEAGE_LABELS[lineage.lineage]}</option>
                 {publicClanId && !clans.some(c => c.id === publicClanId) && (
                   <option value={publicClanId}>{publicClanId} (atual)</option>
                 )}
                 {clans.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               <p className="mt-2 text-sm text-ink-muted" id="publicClanHint">
-                Escolha como se apresentar na galeria e no Darkgram. Você e a narração continuam vendo Caitiff na ficha.
+                Escolha como se apresentar na galeria e no Darkgram. A linhagem verdadeira permanece em Segredos. Ao declarar outro clã, seus textos pessoais ficam privados.
               </p>
             </FormField>
           )}
@@ -162,12 +195,13 @@ export function WizardStepLineage({
           </FormField>
         </div>
       }
-      canContinue={lineage !== null && !error && (lineage.lineage !== "caitiff" || !!suspectSect.trim())}
+      canContinue={lineage !== null && (!special || acknowledged) && !error && (lineage.lineage !== "caitiff" || !!suspectSect.trim())}
       onSave={async () => {
+        if (special && !acknowledged) return { error: "Confirme a ciência das dificuldades da linhagem escolhida." };
         const result = await saveLineageStepAction(characterId, version, {
           lineage: lineage?.lineage ?? "clan",
           clanId: lineage?.lineage === "clan" ? lineage.clanId : null,
-          publicClanId: lineage?.lineage === "caitiff" ? publicClanId : null,
+          publicClanId: special ? publicClanId : null,
           suspectSect: lineage?.lineage === "caitiff" ? suspectSect.trim() : null,
           sireName,
           embraceDate: embraceDate || null,

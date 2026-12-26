@@ -3127,6 +3127,7 @@ export type Database = {
     Views: {
       public_characters: {
         Row: {
+          sect: Database["public"]["Enums"]["character_sect"] | null;
           public_story: string | null;
           ambition: string | null;
           apparent_age: number | null;

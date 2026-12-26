@@ -35,7 +35,7 @@ export async function getCharacterDetails(
   supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
   characterId: string,
 ) {
-  const { data, error } = await supabase.from("character_details").select("*").eq("character_id", characterId).maybeSingle();
+  const { data, error } = await supabase.from("character_details").select("*, declared_clan:reference_clans!character_details_public_clan_id_fkey(name)").eq("character_id", characterId).maybeSingle();
   if (error) throw error;
   return data;
 }
