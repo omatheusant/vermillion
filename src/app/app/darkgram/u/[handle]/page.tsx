@@ -9,6 +9,7 @@ import { PostGrid } from "@/components/darkgram/post-grid";
 import { getDarkgramContext, getProfileByHandle, getStoryGroups } from "@/lib/darkgram";
 import { ProfileStoryAvatar } from "@/components/darkgram/story-tray";
 import { ProfileReportButton } from "@/components/darkgram/profile-report-button";
+import { ProfileMusic } from "@/components/darkgram/profile-music";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { handle } = await params;
@@ -71,6 +72,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
             <p className="font-medium text-foreground">{profile.displayName}</p>
             {!locked && profile.subtitle ? <p className="wrap-anywhere text-ink-muted">{profile.subtitle}</p> : null}
             {profile.bio ? <p className="mt-1.5 whitespace-pre-line text-ink-ivory/85">{profile.bio}</p> : null}
+            {!locked && data.spotifyTrackId ? <ProfileMusic trackId={data.spotifyTrackId} /> : null}
             {codexHref ? (
               <Link href={codexHref} className="link-gilded mt-2 inline-block text-ornament-gold">
                 Ver no Códice

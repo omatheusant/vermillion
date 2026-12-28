@@ -22,13 +22,16 @@ export default async function DarkgramPerfilPage({ searchParams }: { searchParam
   const { npcs, locations } = await getStaffProfileOptions(ctx);
 
   if (editing) {
-    const network = editing.id === ctx.active?.id ? await getNetwork(ctx) : null;
-    const counts = ctx.isStaff && editing.kind !== "character" ? await getProfileCounts(ctx, editing.id) : null;
+    const [network, counts, music] = await Promise.all([
+      editing.id === ctx.active?.id ? getNetwork(ctx) : null,
+      ctx.isStaff && editing.kind !== "character" ? getProfileCounts(ctx, editing.id) : null,
+      ctx.supabase.from("social_profiles").select("spotify_track_id").eq("id", editing.id).single().throwOnError(),
+    ]);
     return (
       <div className="mx-auto max-w-lg">
         <h1 className="font-display text-3xl text-foreground">Editar perfil</h1>
         <div className="mt-6 rounded-sm border border-border/70 bg-card/85 p-5 backdrop-blur-sm md:p-6">
-          <ProfileForm mode={{ kind: "edit", profile: editing }} />
+          <ProfileForm key={editing.id} mode={{ kind: "edit", profile: editing, trackId: music.data.spotify_track_id }} />
         </div>
         {network ? (
           <Network key={network.friends.join()} profile={editing} network={network} />

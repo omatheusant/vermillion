@@ -418,7 +418,7 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
     !data.character_id
       ? Promise.resolve({ data: null })
       : ctx.supabase.from("public_characters").select("slug").eq("id", data.character_id).maybeSingle(),
-    ctx.supabase.from("social_profiles").select("extra_followers, extra_following").eq("id", data.id).single(),
+    ctx.supabase.from("social_profiles").select("extra_followers, extra_following, spotify_track_id").eq("id", data.id).single(),
   ]);
 
   const link = publicLink.data as { slug: string | null } | null;
@@ -428,7 +428,7 @@ export async function getProfileByHandle(ctx: DarkgramContext, handle: string) {
     profile,
     postCount: (await ctx.supabase.rpc("dg_post_count", { author: data.id })).data ?? 0,
     posts: await hydratePosts(ctx, posts.data ?? []),
-    // Exibido = real + extras de cenário (só NPC tem extras).
+    spotifyTrackId: extras.data?.spotify_track_id ?? null,
     followerCount: (followers.count ?? 0) + (extras.data?.extra_followers ?? 0),
     followingCount: (following.count ?? 0) + (extras.data?.extra_following ?? 0),
     realFollowerCount: followers.count ?? 0,

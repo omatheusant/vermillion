@@ -2721,6 +2721,7 @@ export type Database = {
           created_by: string | null;
           display_name: string;
           subtitle: string | null;
+          spotify_track_id: string | null;
           extra_followers: number;
           extra_following: number;
           handle: string;
@@ -2741,6 +2742,7 @@ export type Database = {
           created_by?: string | null;
           display_name: string;
           subtitle: string | null;
+          spotify_track_id?: string | null;
           extra_followers?: number;
           extra_following?: number;
           handle: string;
@@ -2760,6 +2762,7 @@ export type Database = {
           created_by?: string | null;
           display_name?: string;
           subtitle?: string | null;
+          spotify_track_id?: string | null;
           extra_followers?: number;
           extra_following?: number;
           handle?: string;

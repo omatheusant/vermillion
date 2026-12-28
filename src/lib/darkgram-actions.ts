@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDarkgramContext } from "@/lib/darkgram";
+import { invalidTrack, trackPattern } from "@/lib/darkgram-spotify";
 import {
   ACTIVE_PROFILE_COOKIE,
   DARKGRAM_BUCKET,
@@ -76,6 +77,7 @@ const profileSchema = z.object({
     .regex(HANDLE_PATTERN, "O @ precisa ter de 3 a 30 caracteres: letras minúsculas, números, ponto ou _."),
   displayName: z.string().trim().min(1, "O nome é obrigatório.").max(60),
   subtitle: z.string().trim().max(MAX_SUBTITLE).optional(),
+  spotifyTrackId: z.string().regex(trackPattern, invalidTrack).nullish(),
   bio: z.string().trim().max(MAX_BIO),
 });
 
@@ -92,6 +94,7 @@ export async function createProfileAction(input: {
   handle: string;
   displayName: string;
   subtitle?: string;
+  spotifyTrackId?: string | null;
   bio: string;
 }): Promise<DarkgramActionState> {
   const parsed = profileSchema.safeParse(input);
@@ -116,6 +119,7 @@ export async function createProfileAction(input: {
       handle: parsed.data.handle,
       display_name: parsed.data.displayName,
       subtitle: parsed.data.subtitle || null,
+      spotify_track_id: parsed.data.spotifyTrackId,
       bio: parsed.data.bio || null,
       created_by: ctx.userId,
     })
@@ -172,7 +176,7 @@ async function copyCharacterPortrait(
 
 export async function updateProfileAction(
   profileId: string,
-  input: { handle: string; displayName: string; subtitle?: string; bio: string; avatarPath?: string | null },
+  input: z.input<typeof profileSchema> & { avatarPath?: string | null },
 ): Promise<DarkgramActionState> {
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
@@ -180,12 +184,13 @@ export async function updateProfileAction(
   const { data: current } = await ctx.supabase.from("social_profiles").select("avatar_path").eq("id", profileId).maybeSingle();
   if (!current) return { error: "Perfil não encontrado." };
 
-  const patch: { handle: string; display_name: string; subtitle?: string | null; bio: string | null; avatar_path?: string | null } = {
+  const patch: { handle: string; display_name: string; subtitle?: string | null; spotify_track_id?: string | null; bio: string | null; avatar_path?: string | null } = {
     handle: parsed.data.handle,
     display_name: parsed.data.displayName,
     bio: parsed.data.bio || null,
   };
   if (parsed.data.subtitle !== undefined) patch.subtitle = parsed.data.subtitle || null;
+  if (parsed.data.spotifyTrackId !== undefined) patch.spotify_track_id = parsed.data.spotifyTrackId;
   if (input.avatarPath !== undefined) {
     if (input.avatarPath && !input.avatarPath.startsWith(`${profileId}/`)) return { error: "Avatar inválido." };
     patch.avatar_path = input.avatarPath;

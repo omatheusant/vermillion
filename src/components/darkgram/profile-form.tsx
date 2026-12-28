@@ -6,6 +6,8 @@ import { ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormField, fieldInputClassName } from "@/components/vermillion/form-field";
 import { DarkgramAvatar } from "@/components/darkgram/darkgram-avatar";
+import { ProfileMusic } from "@/components/darkgram/profile-music";
+import { invalidTrack, spotifyTrackId, spotifyTrackUrl } from "@/lib/darkgram-spotify";
 import { createClient } from "@/lib/supabase/client";
 import { createProfileAction, updateProfileAction } from "@/lib/darkgram-actions";
 import { DARKGRAM_BUCKET, MAX_BIO, MAX_SUBTITLE, suggestHandle, type DarkgramProfile } from "@/lib/darkgram-types";
@@ -34,7 +36,7 @@ async function squareAvatar(file: File): Promise<Blob> {
 
 type Mode =
   | { kind: "create"; characterId?: string; npcId?: string; locationId?: string; other?: boolean; defaultName: string }
-  | { kind: "edit"; profile: DarkgramProfile };
+  | { kind: "edit"; profile: DarkgramProfile; trackId: string | null };
 
 export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: string }) {
   const router = useRouter();
@@ -44,6 +46,10 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
   const [displayName, setDisplayName] = useState(editing?.displayName ?? (mode.kind === "create" ? mode.defaultName : ""));
   const [subtitle, setSubtitle] = useState(editing?.customSubtitle ?? "");
   const [bio, setBio] = useState(editing?.bio ?? "");
+  const [music, setMusic] = useState(mode.kind === "edit" && mode.trackId ? spotifyTrackUrl(mode.trackId) : "");
+  const trackId = spotifyTrackId(music);
+  const musicError = music.trim() && !trackId ? invalidTrack : undefined;
+  const musicRef = useRef<HTMLInputElement>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(editing?.avatarUrl ?? null);
   const [error, setError] = useState<string>();
@@ -52,10 +58,11 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (musicError) return musicRef.current?.focus();
     setError(undefined);
     startTransition(async () => {
       if (mode.kind === "create") {
-        const result = await createProfileAction({ characterId: mode.characterId, npcId: mode.npcId, locationId: mode.locationId, other: mode.other, handle, displayName, subtitle, bio });
+        const result = await createProfileAction({ characterId: mode.characterId, npcId: mode.npcId, locationId: mode.locationId, other: mode.other, handle, displayName, subtitle, bio, spotifyTrackId: trackId });
         if (result.error || !result.id) return setError(result.error ?? "Não foi possível criar o perfil.");
         if (avatarFile) await uploadAvatar(result.id, result.handle ?? handle);
         router.push(`/app/darkgram/u/${result.handle ?? handle}`);
@@ -68,7 +75,7 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
         if (!uploaded) return;
         avatarPath = uploaded;
       }
-      const result = await updateProfileAction(mode.profile.id, { handle, displayName, subtitle, bio, avatarPath });
+      const result = await updateProfileAction(mode.profile.id, { handle, displayName, subtitle, bio, avatarPath, spotifyTrackId: trackId });
       if (result.error) return setError(result.error);
       router.push(`/app/darkgram/u/${result.handle ?? handle}`);
       router.refresh();
@@ -163,6 +170,33 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
         <p className="text-right text-xs text-ink-muted tabular">
           {bio.length}/{MAX_BIO}
         </p>
+      </FormField>
+
+      <FormField label="Música do perfil (opcional)" htmlFor={`${id}-music`} error={musicError}>
+        <input
+          ref={musicRef}
+          id={`${id}-music`}
+          inputMode="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          className={fieldInputClassName}
+          placeholder="https://open.spotify.com/track/…"
+          value={music}
+          maxLength={2048}
+          onChange={(event) => setMusic(event.target.value)}
+          aria-invalid={!!musicError}
+          aria-describedby={`${id}-music-${musicError ? "error" : "hint"}`}
+        />
+        <p id={`${id}-music-hint`} className="text-xs text-ink-muted">
+          No Spotify, abra a faixa e escolha Compartilhar → Copiar link da música.
+        </p>
+        {trackId ? <ProfileMusic trackId={trackId} /> : null}
+        {music ? (
+          <button type="button" className="py-1 text-xs text-foreground underline underline-offset-4"
+            onClick={() => { setMusic(""); musicRef.current?.focus(); }}>
+            Remover música
+          </button>
+        ) : null}
       </FormField>
 
       {error ? (
