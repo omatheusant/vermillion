@@ -92,7 +92,7 @@ export function PostComposer({
   const [date, setDate] = useState("");
   const [tagged, setTagged] = useState<string[]>([]);
   const [location, setLocation] = useState<PickedLocation>(null);
-  // Só perfis de NPC (operados pela staff) recebem curtidas de cenário.
+  // Só a equipe ajusta curtidas manualmente. Para jogadores o banco calcula na publicação.
   const [likes, setLikes] = useState("");
   const likesId = useId();
   const [status, setStatus] = useState<"idle" | "uploading" | "saving">("idle");

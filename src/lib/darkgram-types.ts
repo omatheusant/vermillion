@@ -53,7 +53,7 @@ export interface DarkgramPost {
   publishedAt: string;
   author: DarkgramProfile;
   media: DarkgramMedia[];
-  /** Real + extras de cenário (posts de NPC). */
+  /** Curtidas reais somadas às de cenário, inclusive as automáticas de jogadores. */
   likeCount: number;
   isPinned: boolean;
   canEdit: boolean;
