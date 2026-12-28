@@ -190,7 +190,7 @@ export function ProfileForm({ mode, submitLabel }: { mode: Mode; submitLabel?: s
         <p id={`${id}-music-hint`} className="text-xs text-ink-muted">
           No Spotify, abra a faixa e escolha Compartilhar → Copiar link da música.
         </p>
-        {trackId ? <ProfileMusic trackId={trackId} /> : null}
+        {trackId ? <ProfileMusic key={trackId} trackId={trackId} preview /> : null}
         {music ? (
           <button type="button" className="py-1 text-xs text-foreground underline underline-offset-4"
             onClick={() => { setMusic(""); musicRef.current?.focus(); }}>

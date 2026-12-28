@@ -10,6 +10,21 @@ import { getDarkgramContext, getProfileByHandle, getStoryGroups } from "@/lib/da
 import { ProfileStoryAvatar } from "@/components/darkgram/story-tray";
 import { ProfileReportButton } from "@/components/darkgram/profile-report-button";
 import { ProfileMusic } from "@/components/darkgram/profile-music";
+import { spotifyTrackUrl } from "@/lib/darkgram-spotify";
+
+async function trackTitle(id: string): Promise<string | undefined> {
+  try {
+    const url = new URL("https://open.spotify.com/oembed");
+    url.searchParams.set("url", spotifyTrackUrl(id));
+    const response = await fetch(url, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(1500) });
+    if (!response.ok) return;
+    const { title } = await response.json();
+    if (typeof title === "string") return title.trim();
+  } catch {
+    // O perfil continua acessível mesmo se os metadados do Spotify falharem.
+    return;
+  }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { handle } = await params;
@@ -27,7 +42,11 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
   // todos os NPCs, e o Ren precisa conseguir seguir a Ivy.
   const canFollow = !!ctx.active && !ctx.active.memorial && profile.id !== ctx.active.id && !profile.memorial;
   const locked = profile.isPrivate && ctx.active?.id !== profile.id && !isFollowing;
-  const [storyGroup] = await getStoryGroups(ctx, profile.id);
+  const trackId = locked ? null : data.spotifyTrackId;
+  const [[storyGroup], title] = await Promise.all([
+    getStoryGroups(ctx, profile.id),
+    trackId ? trackTitle(trackId) : undefined,
+  ]);
 
   return (
     <div className="mx-auto max-w-[935px]">
@@ -72,7 +91,7 @@ export default async function DarkgramProfilePage({ params }: { params: Promise<
             <p className="font-medium text-foreground">{profile.displayName}</p>
             {!locked && profile.subtitle ? <p className="wrap-anywhere text-ink-muted">{profile.subtitle}</p> : null}
             {profile.bio ? <p className="mt-1.5 whitespace-pre-line text-ink-ivory/85">{profile.bio}</p> : null}
-            {!locked && data.spotifyTrackId ? <ProfileMusic trackId={data.spotifyTrackId} /> : null}
+            {trackId ? <ProfileMusic key={trackId} trackId={trackId} title={title} /> : null}
             {codexHref ? (
               <Link href={codexHref} className="link-gilded mt-2 inline-block text-ornament-gold">
                 Ver no Códice
