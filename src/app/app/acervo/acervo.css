@@ -45,7 +45,10 @@
 .acervo-title, .acervo-subtitle, .acervo-pages { display: block; padding-inline: 6%; text-wrap: balance; }
 .acervo-title {
   margin-top: clamp(2.25rem, 6.4cqw, 6.6rem);
-  font: 500 clamp(1rem, 1.45cqw, 1.45rem)/1.35 var(--acervo-title), serif;
+  color: white;
+  font: 600 clamp(.9rem, 1.1cqw, 1.1rem)/1.25 var(--dashboard-sans), sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
 }
 .acervo-subtitle, .acervo-pages { margin-top: .35em; font-size: .925rem; color: #beb6b8; }
 .acervo-pages { font-variant-numeric: tabular-nums; font-size: .85rem; }
